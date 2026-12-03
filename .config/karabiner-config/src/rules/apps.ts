@@ -12,9 +12,9 @@ const keysWithoutApp = workspaceKeys.filter((key) => hotkeys[key] === undefined 
 
 export const appRules: RuleBuilder[] = [
   rule('omniwm: app management').manipulators([
-    // return to the last focused window of the key's apps, then step through their windows
-    // and launch those without one, as one list (see cycle.go); open the first app when
-    // the helper fails, e.g. while OmniWM isn't running
+    // return to the last focused window of the key's apps, then step through the windows of
+    // those that have one, as one list, or launch the first app when none has a window (see
+    // cycle.go); open the first app when the helper fails, e.g. while OmniWM isn't running
     withMapper(hotkeys)((key, bundleIds) =>
       map(deKey(key), hyper).to$(orElse(omniwmHelper('cycle', ...bundleIds), openApp(bundleIds[0]!))),
     ),

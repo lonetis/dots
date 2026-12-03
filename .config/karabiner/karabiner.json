@@ -505,7 +505,7 @@
                 },
                 "to": [
                   {
-                    "shell_command": "~/.config/omniwm/helper/omniwm-helper cycle com.mitchellh.ghostty || open -b 'com.mitchellh.ghostty'"
+                    "shell_command": "~/.config/omniwm/helper/omniwm-helper cycle com.superlogical.rex || open -b 'com.superlogical.rex'"
                   }
                 ]
               },
@@ -1244,7 +1244,7 @@
                 },
                 "to": [
                   {
-                    "shell_command": "~/.config/omniwm/helper/omniwm-helper pull com.mitchellh.ghostty"
+                    "shell_command": "~/.config/omniwm/helper/omniwm-helper pull com.superlogical.rex"
                   }
                 ]
               },
