@@ -3,8 +3,8 @@
     "launcherShortcut": "ctrl+option+shift+cmd+f19",
     "showInMenuBar": false,
     "automaticallyCheckForUpdates": true,
-    "popToRootSeconds": 60,
-    "escapeKeyBehavior": "navigateBackOrClose",
+    "popToRootSeconds": 0,
+    "escapeKeyBehavior": "closeAndPopToRoot",
     "autoSwitchInputSource": null,
     "supportReminders": true,
     "language": "en"
@@ -12,6 +12,7 @@
   "appearance": {
     "theme": "system",
     "animations": true,
+    "iconStyle": "system",
     "interfaceSize": "standard",
     "compactMode": false,
     "compactBarCommands": [
@@ -80,6 +81,8 @@
     "webSearch": false,
     "choices": true,
     "expandsReasoning": false,
+    "usageMenuBar": false,
+    "usageAlerts": true,
     "systemPrompt": "",
     "systemPromptEnabled": true,
     "retentionDays": "forever",
@@ -109,17 +112,18 @@
     "scopes": [
       "~"
     ],
+    "includesHiddenFiles": false,
     "ignorePatterns": [],
     "removedDefaultPatterns": [],
     "showInLauncher": false,
     "commands": {}
   },
   "notes": {
-    "enabled": false,
+    "enabled": true,
     "rendersMarkdown": true,
     "showsFormattingBar": true,
     "showsInMenuBar": false,
-    "folder": null,
+    "folder": "~/Library/Mobile Documents/com~apple~CloudDocs/Tinycast Notes",
     "commands": {}
   },
   "snippets": {
@@ -193,29 +197,19 @@
   "clipboard": {
     "enabled": true,
     "retentionDays": 90,
-    "defaultAction": "paste",
+    "defaultAction": "copy",
     "disabledApps": [
       "com.apple.keychainaccess",
-      "com.apple.Passwords"
+      "com.apple.Passwords",
+      "com.1password.1password",
+      "com.1password.safari"
     ],
-    "commands": {
-      "clipboard-history": {
-        "shortcut": null,
-        "alias": null,
-        "showInLauncher": true
-      }
-    }
+    "commands": {}
   },
   "emoji": {
     "skinTone": "none",
-    "gridColumns": 8,
-    "commands": {
-      "search-emoji": {
-        "shortcut": null,
-        "alias": null,
-        "showInLauncher": true
-      }
-    }
+    "gridColumns": 10,
+    "commands": {}
   },
   "calendar": {
     "showInLauncher": true,

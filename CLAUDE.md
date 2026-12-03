@@ -6,7 +6,7 @@ Personal macOS dotfiles (Apple Silicon, Homebrew in `/opt/homebrew`, German keyb
 
 - Use `yadm`, never plain `git`, for this repo.
 - **Stage every change, never commit or push.** Stage explicit file paths (`yadm add -f -- <path>`), never directories or globs. Only when the user asks for a commit, run `dots commit` (the message is always `update`).
-- Never write secrets, private hostnames or private repo names into a plaintext file ([yadm.md](.docs/yadm.md#secrets-git-crypt)).
+- Never write secrets, private hostnames or private repo names into a plaintext file ([yadm.md](.docs/yadm.md#secrets-git-crypt)). The one exception: private repos of custom Tinycast extensions go in `extensions` in `030-tinycast-extensions.sh`.
 - Don't hand-edit files that an app or a build writes (`app`, `build` and the generated parts of `hybrid` below). Change them in the app or in the sources.
 - Don't run `yadm bootstrap`, `dots init` or `brew bundle`: they prompt for sudo, rebuild the Dock and uninstall software.
 - Before you change a component, read its doc. After the change, update the doc and stage it with the change.

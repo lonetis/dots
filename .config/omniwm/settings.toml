@@ -78,7 +78,7 @@ defaultLayoutType = "dwindle"
 hotkeysEnabled = false
 hyperKeyModifiers = "Control+Option+Shift+Command"
 ipcEnabled = true
-preventSleepEnabled = false
+preventSleepEnabled = true
 systemHyperTrigger = "None"
 updateChecksEnabled = true
 workspaceAutoBackAndForth = false
@@ -1856,7 +1856,7 @@ type = "main"
 [[workspaces]]
 displayName = "G"
 id = "C23B8793-D16D-5238-86E8-07920A4A319A"
-layoutType = "default"
+layoutType = "dwindle"
 name = "17"
 
 [workspaces.monitorAssignment]
@@ -1973,7 +1973,7 @@ type = "main"
 [[workspaces]]
 displayName = "T"
 id = "AE540E80-0B4A-5BE6-92A8-AD1425A3016B"
-layoutType = "default"
+layoutType = "niri"
 name = "30"
 
 [workspaces.monitorAssignment]

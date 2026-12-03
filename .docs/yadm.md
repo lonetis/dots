@@ -28,6 +28,7 @@ Paths marked `filter=git-crypt diff=git-crypt` in `.gitattributes` are encrypted
 
 - Never copy anything from an encrypted file into a plaintext file, a commit message or a doc.
 - Every other file is public: no tokens, API keys, private hostnames or IPs, internal URLs or private repo names. Read secrets at runtime from the environment or 1Password (`op`).
+- The one exception: the SSH URLs of custom Tinycast extensions in bootstrap step `030`, private repos included, so their names are public ([tinycast.md](tinycast.md)).
 
 ## Changing it
 
