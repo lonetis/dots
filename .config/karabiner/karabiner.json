@@ -4203,6 +4203,28 @@
             ]
           },
           {
+            "description": "tinycast: scripts",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "t",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_option",
+                      "left_control"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "open -g -u 'tinycast://extensions/lonetis/tinycast-scripts/run-script'"
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "description": "Simlayer - omniwm",
             "manipulators": [
               {

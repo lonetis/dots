@@ -1,17 +1,22 @@
 #!/usr/bin/env bash
-# @raycast.schemaVersion 1
-# @raycast.title Git Clone Copy
-# @raycast.mode fullOutput
-# @raycast.description Shallow-clones a git repo and copies its contents (without .git) to a destination, overwriting if it exists.
-# @raycast.argument1 { "type": "text", "placeholder": "repo-url" }
-# @raycast.argument2 { "type": "text", "placeholder": "destination-dir" }
-# @raycast.argument3 { "type": "text", "placeholder": "branch / tag (optional)", "optional": true }
+# @title Git Clone Copy
+# @description Shallow-clone a git repository and copy its files (without .git) to a destination,
+# @description replacing the destination if it exists.
+# @icon Download green
+#
+# @arg repository (custom): Git URL of the repository to clone, one of yours on GitHub or any other
+# @values-from gh repo list --limit 1000 --json sshUrl,description --jq '.[] | [.sshUrl, .description // ""] | @tsv'
+# @arg destination: Folder to copy the files to; replaced if it exists
+# @arg branch (optional, custom): Branch or tag to clone; the default branch when skipped
+# @values-from GIT_TERMINAL_PROMPT=0 git ls-remote --heads --tags --refs "$1" | awk '{ ref = $2; kind = sub("^refs/heads/", "", ref) ? "branch" : "tag"; sub("^refs/tags/", "", ref); print ref "\t" kind }'
 
 set -euo pipefail
 
-repo="$1"
+usage="Usage: git-clone-copy.sh <repository> <destination> [branch]"
+repo="${1:?$usage}"
 # Expand a leading ~ and strip a trailing slash so the safety checks below are reliable.
-dest="${2/#\~/$HOME}"
+dest="${2:?$usage}"
+dest="${dest/#\~/$HOME}"
 dest="${dest%/}"
 branch="${3:-}"
 

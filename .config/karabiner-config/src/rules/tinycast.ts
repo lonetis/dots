@@ -20,4 +20,8 @@ export const tinycastRules: RuleBuilder[] = [
     map(deKey('r'), lCtrlAlt).to$(tinycastExtension('lonetis/reponizer/search-repos')), // search repositories
     map(deKey('c'), lCtrlAlt).to$(tinycastExtension('lonetis/reponizer/create-repo')), // create a repository
   ]),
+
+  rule('tinycast: scripts').manipulators([
+    map(deKey('t'), lCtrlAlt).to$(tinycastExtension('lonetis/tinycast-scripts/run-script')), // run a script
+  ]),
 ]

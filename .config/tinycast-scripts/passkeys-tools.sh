@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
-# @raycast.schemaVersion 1
-# @raycast.title Passkeys.Tools Browser
-# @raycast.mode compact
-# @raycast.description Ephemeral Chrome for Testing preconfigured with the Passkeys.Tools Interceptor — attacker (red), victim (yellow), default, or both. Fresh random profile each run, wiped on close.
-# @raycast.argument1 { "type": "text", "placeholder": "Setup: attacker · victim · default · dual" }
+# @title Passkeys.Tools Browser
+# @description Ephemeral Chrome for Testing preconfigured with the Passkeys.Tools Interceptor: attacker
+# @description (red), victim (yellow), default, or both. Fresh random profile each run, wiped on close.
+# @icon Fingerprint purple
+# @output hud
+#
+# @arg setup: Which browsers to launch
+# @value attacker Attacker browser, tinted red
+# @value victim Victim browser, tinted yellow
+# @value default Browser without a preset role
+# @value dual Attacker and victim side by side, sharing remote storage
 
 set -euo pipefail
 
-# Tinycast has no dropdowns, so a choice is typed: the whole value or any unique prefix of
-# it, in any case. Prints the matching choice.
+# Resolves a choice: the whole value or, typed on the terminal, any unique prefix of it, in
+# any case. Prints the matching choice.
 choose() {
     local label="$1" typed="$2" input choice matches=()
     input="$(printf '%s' "$typed" | tr '[:upper:]' '[:lower:]')"

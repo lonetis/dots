@@ -1,11 +1,22 @@
 #!/usr/bin/env bash
-# @raycast.schemaVersion 1
-# @raycast.title Generate Secret
-# @raycast.mode silent
-# @raycast.description Generate a random secret from the chosen character classes and copy it to the clipboard, hidden from clipboard history. Every chosen class appears at least once.
-# @raycast.argument1 { "type": "text", "placeholder": "Length", "optional": true }
-# @raycast.argument2 { "type": "text", "placeholder": "Characters: u l d s h (default ulds)", "optional": true }
-# @raycast.argument3 { "type": "text", "placeholder": "Exclude chars", "optional": true }
+# @title Generate Secret
+# @description Generate a random secret from the chosen character classes and copy it to the
+# @description clipboard, hidden from clipboard history. Every chosen class appears at least once.
+# @icon Key yellow
+# @output hud
+#
+# @arg length (optional, custom): Number of characters; SECRET_LENGTH or 32 when skipped
+# @value 16
+# @value 24
+# @value 48
+# @value 64
+# @arg characters (optional, custom): Character classes: u upper, l lower, d digit, s symbol, h hex; ulds when skipped
+# @value uld Letters and digits, no symbols
+# @value ld Lowercase letters and digits
+# @value d Digits only, like a PIN
+# @value h Hex
+# @arg exclude (optional, custom): Characters to leave out
+# @value Il1O0 Characters that look alike
 
 set -euo pipefail
 

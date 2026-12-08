@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# @raycast.schemaVersion 1
-# @raycast.title Entra User Lookup
-# @raycast.mode fullOutput
-# @raycast.description Look up an Entra ID user via the GetCredentialType endpoint
-# @raycast.argument1 { "type": "text", "placeholder": "Username" }
+# @title Entra User Lookup
+# @description Look up an Entra ID user via the GetCredentialType endpoint.
+# @icon PersonCircle blue
+#
+# @arg username: User principal name or email address, e.g. alice@contoso.com
 
 set -euo pipefail
 
-username="$1"
+username="${1:?Usage: entra-user-lookup.sh <username>}"
 
 # Fail early with a clear message rather than a cryptic one mid-request.
 for cmd in http jq; do

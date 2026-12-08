@@ -1,15 +1,24 @@
 #!/usr/bin/env bash
-# @raycast.schemaVersion 1
-# @raycast.title Burp Chrome
-# @raycast.mode fullOutput
-# @raycast.description Launch a real Google Chrome (Stable/Canary/Dev/Beta) pre-wired for Burp Suite — routes through Burp's proxy, trusts Burp's CA, and opens Burp. Uses your existing Chrome profiles by default, or an isolated fresh/persistent one.
-# @raycast.argument1 { "type": "text", "placeholder": "Browser: chrome · canary · dev · beta" }
-# @raycast.argument2 { "type": "text", "placeholder": "Profile: existing · fresh · persistent" }
+# @title Burp Chrome
+# @description Launch a real Google Chrome (Stable/Canary/Dev/Beta) pre-wired for Burp Suite: routes
+# @description through Burp's proxy, trusts Burp's CA, and opens Burp. Uses your existing Chrome
+# @description profiles by default, or an isolated fresh/persistent one.
+# @icon Bug orange
+#
+# @arg browser: Chrome channel to launch
+# @value chrome Google Chrome
+# @value canary Google Chrome Canary
+# @value dev Google Chrome Dev
+# @value beta Google Chrome Beta
+# @arg profile: Chrome profile to launch with
+# @value existing Your normal profiles of this channel, which must not be running
+# @value fresh A throwaway profile, wiped when the browser closes
+# @value persistent An isolated profile that is kept between runs
 
 set -euo pipefail
 
-# Tinycast has no dropdowns, so a choice is typed: the whole value or any unique prefix of
-# it, in any case. Prints the matching choice.
+# Resolves a choice: the whole value or, typed on the terminal, any unique prefix of it, in
+# any case. Prints the matching choice.
 choose() {
     local label="$1" typed="$2" input choice matches=()
     input="$(printf '%s' "$typed" | tr '[:upper:]' '[:lower:]')"

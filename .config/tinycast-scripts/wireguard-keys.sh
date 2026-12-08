@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# @raycast.schemaVersion 1
-# @raycast.title WireGuard Keys
-# @raycast.mode fullOutput
-# @raycast.description Generate a WireGuard key pair, optionally with a preshared key, or derive the public key of an existing private key. Shows the keys in wg config syntax and copies them to the clipboard, hidden from clipboard history when they include a secret.
-# @raycast.argument1 { "type": "text", "placeholder": "Preshared key: no · yes", "optional": true }
-# @raycast.argument2 { "type": "password", "placeholder": "Private key (derive public key)", "optional": true }
+# @title WireGuard Keys
+# @description Generate a WireGuard key pair, optionally with a preshared key, or derive the public key
+# @description of an existing private key. Shows the keys in wg config syntax and copies them to the
+# @description clipboard, hidden from clipboard history when they include a secret.
+# @icon Lock red
+#
+# @arg preshared-key: Also generate a preshared key
+# @value no Only the key pair
+# @value yes The key pair and a preshared key
+# @arg private-key (optional, secret): Existing private key to derive the public key from; skip to generate a new pair
 
 set -euo pipefail
 
-# Tinycast has no dropdowns, so a choice is typed: the whole value or any unique prefix of
-# it, in any case. Prints the matching choice.
+# Resolves a choice: the whole value or, typed on the terminal, any unique prefix of it, in
+# any case. Prints the matching choice.
 choose() {
     local label="$1" typed="$2" input choice matches=()
     input="$(printf '%s' "$typed" | tr '[:upper:]' '[:lower:]')"
