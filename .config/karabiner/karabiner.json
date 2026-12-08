@@ -493,7 +493,7 @@
               {
                 "type": "basic",
                 "from": {
-                  "key_code": "t",
+                  "key_code": "d",
                   "modifiers": {
                     "mandatory": [
                       "right_command",
@@ -506,6 +506,25 @@
                 "to": [
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.superlogical.rex || open -b 'com.superlogical.rex'"
+                  }
+                ]
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "t",
+                  "modifiers": {
+                    "mandatory": [
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.mitchellh.ghostty || open -b 'com.mitchellh.ghostty'"
                   }
                 ]
               },
@@ -829,25 +848,6 @@
                 "to": [
                   {
                     "shell_command": "omniwmctl command switch-workspace 10"
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "d",
-                  "modifiers": {
-                    "mandatory": [
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command switch-workspace 14"
                   }
                 ]
               },
@@ -1231,7 +1231,7 @@
               {
                 "type": "basic",
                 "from": {
-                  "key_code": "t",
+                  "key_code": "d",
                   "modifiers": {
                     "mandatory": [
                       "left_command",
@@ -1245,6 +1245,26 @@
                 "to": [
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.superlogical.rex"
+                  }
+                ]
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "t",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.mitchellh.ghostty"
                   }
                 ]
               },

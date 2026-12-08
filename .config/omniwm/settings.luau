@@ -171,7 +171,7 @@ local settings: OmniWMSettings = {
             id = "121EE977-5E77-5AE8-9A87-1BFAD901F09F",
         },
         {
-            assignToWorkspace = "30",
+            assignToWorkspace = "14",
             bundleId = "com.superlogical.rex",
             id = "B64F45AA-D758-5E8C-B7CE-F0CA51E8CD53",
         },
@@ -261,7 +261,7 @@ local settings: OmniWMSettings = {
                 red = 0,
             },
         },
-        width = 1,
+        width = 2,
     },
     clipboard = {
         historyEnabled = false,

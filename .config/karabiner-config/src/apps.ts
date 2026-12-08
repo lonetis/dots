@@ -2,7 +2,7 @@ import appsJson from './apps.json' with { type: 'json' }
 import { isWorkspaceKey, workspaceKeys, type WorkspaceKey } from './workspaces.ts'
 
 // apps.json lists the apps with their workspace and, optionally, their key:
-//   { "workspace": "t", "key": "t", "bundleId": "com.superlogical.rex" }
+//   { "workspace": "d", "key": "d", "bundleId": "com.superlogical.rex" }
 // An app's workspace and key are independent of each other and of other apps: several
 // apps can share a workspace, a key, or both. Look a bundle ID up with:
 //   mdls -name kMDItemCFBundleIdentifier -r /Applications/<App>.app
