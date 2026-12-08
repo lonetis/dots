@@ -1,20 +1,22 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { parse } from 'smol-toml'
 import { apps } from './apps.ts'
 import { config } from './config.ts'
+import { readTableList, replaceField, type LuauTable } from './luau.ts'
 import type { Output } from './output.ts'
-import { formatTableArray, getTableArray, replaceTable, type TomlTable } from './toml.ts'
-import { initialMonitor, workspaceKeys, workspaceLabel, workspaceName } from './workspaces.ts'
+import { pinnedMonitor, workspaceKeys, workspaceLabel, workspaceName } from './workspaces.ts'
 
-// Generates two arrays in OmniWM's settings.toml and leaves every other setting alone:
-// - [[workspaces]]: one per workspace key (see workspaces.ts)
-// - [[appRules]]: one assignToWorkspace rule per bundle ID in apps.json. OmniWM applies
+// Generates two lists in OmniWM's settings.luau and leaves every other setting alone:
+// - workspaces: one per workspace key (see workspaces.ts)
+// - appRules: one assignToWorkspace rule per bundle ID in apps.json. OmniWM applies
 //   it only while the app has no windows, so an app's first window lands on its
 //   workspace and later ones open on the active workspace.
 // Settings that OmniWM's Settings window stores in these entries survive the build: a
-// workspace keeps its id, layout and home monitor, and app rules the build didn't
-// generate are kept as they are.
+// workspace keeps its id, layout and home monitor (unless it is pinned to a monitor in
+// workspaces.ts), and app rules the build didn't generate are kept as they are.
+
+// The local that holds the settings table: OmniWM writes `local settings: OmniWMSettings = { … }`.
+const settingsVariable = 'settings'
 
 // Deterministic UUIDs keep generated entries stable across builds and machines.
 function stableUUID(seed: string): string {
@@ -30,9 +32,10 @@ function appRuleId(bundleId: string): string {
   return stableUUID(`app-rule/${bundleId}`)
 }
 
-function generateWorkspaces(existing: TomlTable[]): TomlTable[] {
+function generateWorkspaces(existing: LuauTable[]): LuauTable[] {
   return workspaceKeys.map((key) => {
     const displayName = workspaceLabel(key)
+    const pinned = pinnedMonitor(key)
     const previous = existing.find((workspace) => workspace.displayName === displayName)
     return {
       ...previous,
@@ -40,12 +43,12 @@ function generateWorkspaces(existing: TomlTable[]): TomlTable[] {
       name: workspaceName(key),
       displayName,
       layoutType: previous?.layoutType ?? 'default',
-      monitorAssignment: previous?.monitorAssignment ?? { type: initialMonitor(key) },
+      monitorAssignment: pinned ? { type: pinned } : (previous?.monitorAssignment ?? { type: 'main' }),
     }
   })
 }
 
-function generateAppRules(existing: TomlTable[]): TomlTable[] {
+function generateAppRules(existing: LuauTable[]): LuauTable[] {
   const manualRules = existing.filter((rule) => rule.id !== appRuleId(String(rule.bundleId)))
   const generatedRules = apps.map(({ bundleId, workspace }) => ({
     assignToWorkspace: workspaceName(workspace),
@@ -55,17 +58,16 @@ function generateAppRules(existing: TomlTable[]): TomlTable[] {
   return [...manualRules, ...generatedRules]
 }
 
-/** OmniWM's settings.toml with the generated workspaces and app rules replaced. */
+/** OmniWM's settings.luau with the generated workspaces and app rules replaced. */
 export function omniwmSettingsOutput(): Output {
   const path = config.omniwmSettings
   const text = readFileSync(path, 'utf-8')
   let updated: string
   try {
-    const settings = parse(text, { integersAsBigInt: true })
-    const workspaces = generateWorkspaces(getTableArray(settings, 'workspaces'))
-    const appRules = generateAppRules(getTableArray(settings, 'appRules'))
-    updated = replaceTable(text, 'appRules', formatTableArray('appRules', appRules))
-    updated = replaceTable(updated, 'workspaces', formatTableArray('workspaces', workspaces))
+    const workspaces = generateWorkspaces(readTableList(text, settingsVariable, 'workspaces'))
+    const appRules = generateAppRules(readTableList(text, settingsVariable, 'appRules'))
+    updated = replaceField(text, settingsVariable, 'appRules', appRules)
+    updated = replaceField(updated, settingsVariable, 'workspaces', workspaces)
   } catch (error) {
     throw new Error(`${path}: ${(error as Error).message}`, { cause: error })
   }

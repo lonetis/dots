@@ -14,10 +14,10 @@ import (
 	"time"
 )
 
-// OmniWM's IPC protocol, as omniwmctl 0.8.0 speaks it: one JSON request per connection,
+// OmniWM's IPC protocol, as omniwmctl 0.9.0 speaks it: one JSON request per connection,
 // answered by one JSON line. OmniWM doesn't document it; when an update changes it, point
 // OMNIWM_SOCKET at a socket that logs what omniwmctl sends to see the new requests.
-const protocolVersion = 22
+const protocolVersion = 23
 
 // requestTimeout bounds a request, so a hung OmniWM fails the action instead of blocking it
 // and every press waiting behind it; requests normally take a few milliseconds.

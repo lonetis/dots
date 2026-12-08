@@ -3,7 +3,10 @@
 // covers Homebrew (omniwmctl, node, npm) and ~/.bin. Every value interpolated below is
 // written in this repo, so values are at most wrapped in single quotes, never escaped.
 
-const omniwmHelperPath = '~/.config/omniwm/helper/omniwm-helper'
+import { pinnedKeys } from './workspaces.ts'
+
+// The helper reads its settings from OMNIWM_* variables (config.go in the helper).
+const omniwmHelperPath = `OMNIWM_PINNED_WORKSPACES='${pinnedKeys.join(',')}' ~/.config/omniwm/helper/omniwm-helper`
 
 /** Runs a native OmniWM command, e.g. `omniwm('focus left')`. */
 export function omniwm(command: string): string {

@@ -10,7 +10,7 @@
 //   commands.ts     shell commands the bindings run
 //   conflicts.ts    build-time check for duplicate bindings
 //   karabiner-json.ts             puts the rules into karabiner.json
-//   omniwm-settings.ts, toml.ts   generates the workspaces and app rules in OmniWM's settings.toml
+//   omniwm-settings.ts, luau.ts   generates the workspaces and app rules in OmniWM's settings.luau
 //   output.ts       writes each output when it changed
 //   config.ts       output paths, overridable through the environment
 

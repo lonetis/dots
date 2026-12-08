@@ -33,6 +33,11 @@ func workspaceByRawName(rawName string, all []workspace) (workspace, error) {
 	return workspace{}, fmt.Errorf("no workspace %q", rawName)
 }
 
+// isPinned reports whether the workspace must stay on its display (OMNIWM_PINNED_WORKSPACES).
+func (e *env) isPinned(w workspace) bool {
+	return slices.Contains(e.config.pinnedLabels, cmp.Or(w.DisplayName, w.RawName))
+}
+
 func currentWorkspace(all []workspace) (workspace, error) {
 	for _, w := range all {
 		if w.IsCurrent {

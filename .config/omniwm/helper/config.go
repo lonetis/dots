@@ -5,16 +5,18 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 )
 
 // config holds the OMNIWM_* environment variables; loadConfig has their defaults.
 type config struct {
-	appsJSON           string  // apps with their workspace and Karabiner key
-	socket             string  // OmniWM's IPC socket; omniwmctl reads the same variable
-	stateDir           string  // short-lived pull and send state
-	fallbackKey        string  // workspace for apps missing from apps.json
-	pullRestoreSeconds float64 // a repeated pull within this time sends the last pulled window back
-	followSeconds      float64 // pressing a send key again within this time follows the window
+	appsJSON           string   // apps with their workspace and Karabiner key
+	socket             string   // OmniWM's IPC socket; omniwmctl reads the same variable
+	stateDir           string   // short-lived pull and send state
+	fallbackKey        string   // workspace for apps missing from apps.json
+	pinnedLabels       []string // display names of the workspaces never moved to another display
+	pullRestoreSeconds float64  // a repeated pull within this time sends the last pulled window back
+	followSeconds      float64  // pressing a send key again within this time follows the window
 }
 
 func loadConfig() (config, error) {
@@ -27,6 +29,12 @@ func loadConfig() (config, error) {
 		socket:      envOr("OMNIWM_SOCKET", filepath.Join(home, "Library/Application Support/com.barut.OmniWM/ipc.sock")),
 		stateDir:    envOr("OMNIWM_HELPER_STATE_DIR", filepath.Join(home, ".local/state/omniwm-helper")),
 		fallbackKey: envOr("OMNIWM_FALLBACK_WORKSPACE", "q"),
+	}
+	// Comma-separated workspace keys; the Karabiner build sets them from workspaces.ts.
+	for _, key := range strings.Split(os.Getenv("OMNIWM_PINNED_WORKSPACES"), ",") {
+		if key = strings.TrimSpace(key); key != "" {
+			cfg.pinnedLabels = append(cfg.pinnedLabels, strings.ToUpper(key))
+		}
 	}
 	if cfg.pullRestoreSeconds, err = envSeconds("OMNIWM_PULL_RESTORE_SECONDS", 5); err != nil {
 		return config{}, err

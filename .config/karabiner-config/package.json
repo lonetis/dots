@@ -13,8 +13,7 @@
     "update": "npm update"
   },
   "dependencies": {
-    "karabiner.ts": "^1.38.0",
-    "smol-toml": "^1.9.1"
+    "karabiner.ts": "^1.38.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

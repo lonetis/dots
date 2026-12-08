@@ -16,9 +16,11 @@ export type WorkspaceKey = (typeof workspaceKeys)[number]
 
 export type MonitorAssignment = 'main' | 'secondary' | 'tertiary'
 
-// Home monitor of a workspace when the build first creates it. A home changed later in
-// OmniWM's Settings window survives the build.
-const initialMonitors: Partial<Record<WorkspaceKey, MonitorAssignment>> = {
+// Workspaces pinned to a monitor: the build always makes it their home, and the OmniWM
+// helper never moves them to another display. Every other workspace starts on the main
+// monitor, and a home changed later in OmniWM's Settings window survives the build.
+const pinnedMonitors: Partial<Record<WorkspaceKey, MonitorAssignment>> = {
+  '7': 'main',
   '8': 'secondary',
   '9': 'tertiary',
 }
@@ -37,6 +39,10 @@ export function workspaceLabel(key: WorkspaceKey): string {
   return key.toUpperCase()
 }
 
-export function initialMonitor(key: WorkspaceKey): MonitorAssignment {
-  return initialMonitors[key] ?? 'main'
+/** The monitor the workspace is pinned to, if it is pinned. */
+export function pinnedMonitor(key: WorkspaceKey): MonitorAssignment | undefined {
+  return pinnedMonitors[key]
 }
+
+/** The keys of the pinned workspaces, in workspace bar order. */
+export const pinnedKeys = workspaceKeys.filter((key) => pinnedMonitors[key] !== undefined)

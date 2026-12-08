@@ -23,7 +23,7 @@ Every keybinding lives here, including all of OmniWM's ([omniwm.md](omniwm.md)).
 | `src/apps.json`, `apps.ts`, `workspaces.ts` | Workspace keys, and each app's workspace and key, see [omniwm.md](omniwm.md#workspaces-and-apps) |
 | `src/conflicts.ts` | Fails the build when two bindings share a trigger and conditions |
 | `src/karabiner-json.ts` | Puts the rules into `karabiner.json` |
-| `src/omniwm-settings.ts`, `src/toml.ts` | Generate `[[workspaces]]` and the `assignToWorkspace` `[[appRules]]` of OmniWM's `settings.toml`; `toml.ts` formats them in OmniWM's layout with smol-toml's `stringify()` |
+| `src/omniwm-settings.ts`, `src/luau.ts` | Generate `workspaces` and the `assignToWorkspace` entries of `appRules` in OmniWM's `settings.luau`; `luau.ts` parses those two table literals and writes them back in OmniWM's layout, leaving the rest of the file as it was |
 | `src/output.ts` | Writes each output only when it changed |
 | `src/config.ts` | Output paths, overridable with `KARABINER_JSON`, `KARABINER_PROFILE`, `OMNIWM_SETTINGS` |
 
@@ -32,13 +32,13 @@ Every keybinding lives here, including all of OmniWM's ([omniwm.md](omniwm.md)).
 - Hyper is Caps Lock, mapped to right ⌘⌥⌃⇧. Rules tell left and right modifiers apart, so a left modifier on top of Hyper gives a separate set of bindings. Karabiner applies the first matching rule.
 - Simlayers: hold one key and press another. Each trigger key has exactly one simlayer: `a` OmniWM, `k` Karabiner, `s` symbols, `r` Tinycast, space (navigation and programming symbols), `,` System Settings, `.` emoji.
 - Shell commands run with `/bin/sh` and the PATH from `karabiner_environment`. Tinycast deeplinks open with `open -g`, so the app in front keeps focus.
-- The build (`npm run build`) type-checks with `tsc`, builds the OmniWM helper with Go (`npm run helper`, see [omniwm.md](omniwm.md#helper)), then runs `node src/index.ts`. Node runs the TypeScript natively, so local imports carry their `.ts` extension and only erasable syntax is allowed (`tsconfig.json` enforces both). It stops before writing anything when type checking fails, the helper doesn't build, `apps.json` is invalid, two bindings conflict, either output can't be read or the profile is missing, and it writes each output only when it changed. karabiner.ts's own `writeToProfile()` can't be used: its ES module build calls `require()`.
+- The build (`npm run build`) type-checks with `tsc`, builds the OmniWM helper with Go (`npm run helper`, see [omniwm.md](omniwm.md#helper)), then runs `node src/index.ts`. Node runs the TypeScript natively, so local imports carry their `.ts` extension and only erasable syntax is allowed (`tsconfig.json` enforces both). It stops before writing anything when type checking fails, the helper doesn't build, `apps.json` is invalid, two bindings conflict, either output can't be read, `workspaces` or `appRules` in `settings.luau` isn't a literal table, or the profile is missing, and it writes each output only when it changed. karabiner.ts's own `writeToProfile()` can't be used: its ES module build calls `require()`.
 - TypeScript stays on 6 because the `typescript-lsp` plugin needs `tsserver` ([claude-code.md](claude-code.md)).
 
 ## Changing it
 
 - Wrap every key in `deKey()`, reuse the modifier constants and the command builders, and add bindings to the file of their area. To use a simlayer trigger that's taken, add to its file in `src/layers/`.
-- Build with `npm run build` in `~/.config/karabiner-config`, then stage the sources and both outputs together. Never edit the rules in `karabiner.json` or the generated parts of `settings.toml` by hand.
+- Build with `npm run build` in `~/.config/karabiner-config`, then stage the sources and both outputs together. Never edit the rules in `karabiner.json` or the generated parts of `settings.luau` by hand.
 - Test build without touching the live configs: point `KARABINER_JSON` and `OMNIWM_SETTINGS` at copies.
 - `npm run update` updates packages within their ranges and rewrites `package-lock.json`; a new major version needs `npm install <package>@latest`. The `k` simlayer's `r` updates and rebuilds; its output is lost, so run the build in a terminal to see why one failed.
 
