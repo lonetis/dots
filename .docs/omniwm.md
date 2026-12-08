@@ -51,7 +51,7 @@
 - Only append to `workspaceKeys`. Inserting a key renumbers every later workspace, and OmniWM keeps windows on their workspace *number* across a reload.
 - Every write of `settings.luau` makes OmniWM reload, which drops runtime workspace-to-monitor moves; the build skips unchanged writes for this reason.
 - Helper: edit its Go files and run the Karabiner build, or `npm run helper` in `~/.config/karabiner-config` to rebuild only the helper. Bindings use the new program at once.
-- Track only files you add under `shell/`. The `a` simlayer opens the folder (`c`) and restarts OmniWM (`r`).
+- Track only files you add under `shell/`.
 
 ## Per-machine setup
 

@@ -60,12 +60,3 @@ export function systemSettings(pane?: string): string {
 export function notify(title: string): string {
   return `osascript -e 'display notification with title "${title}"'`
 }
-
-/** Quits the app, waits up to 10 s for it to exit, launches it again and reports the outcome. */
-export function restartApp(app: string): string {
-  return [
-    `osascript -e 'quit app "${app}"'`,
-    `for _ in $(seq 50); do pgrep -xq '${app}' || break; sleep 0.2; done`,
-    `if pgrep -xq '${app}'; then ${notify(`${app} did not quit`)}; else open -a '${app}' && ${notify(`restarted ${app}`)}; fi`,
-  ].join('; ')
-}

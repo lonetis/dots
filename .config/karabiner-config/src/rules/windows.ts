@@ -10,49 +10,38 @@ import { deKey, hyper, lCmd, lCmdHyper, lCmdShiftHyper, lCtrlHyper } from '../ke
 
 export const windowRules: RuleBuilder[] = [
   rule('omniwm: window management').manipulators([
-    // focus
-    map(deKey('↑'), hyper).to$(omniwm('focus up')),
-    map(deKey('↓'), hyper).to$(omniwm('focus down')),
-    map(deKey('←'), hyper).to$(omniwm('focus left')),
-    map(deKey('→'), hyper).to$(omniwm('focus right')),
-    // move (niri: swap columns left / right, reorder within the column up / down)
-    map(deKey('↑'), lCmdHyper).to$(omniwm('move up')),
-    map(deKey('↓'), lCmdHyper).to$(omniwm('move down')),
-    map(deKey('←'), lCmdHyper).to$(omniwm('move left')),
-    map(deKey('→'), lCmdHyper).to$(omniwm('move right')),
-    // join (niri only: consume into / expel from columns; no fallback, moving is ⌘ + Hyper + arrow)
-    map(deKey('↑'), lCmdShiftHyper).to$(omniwm('consume-window-into-column')),
-    map(deKey('↓'), lCmdShiftHyper).to$(omniwm('expel-window-from-column')),
-    map(deKey('←'), lCmdShiftHyper).to$(omniwm('consume-or-expel-window-left')),
-    map(deKey('→'), lCmdShiftHyper).to$(omniwm('consume-or-expel-window-right')),
+    map(deKey('↑'), hyper).to$(omniwm('focus up')).description('focus up'),
+    map(deKey('↓'), hyper).to$(omniwm('focus down')).description('focus down'),
+    map(deKey('←'), hyper).to$(omniwm('focus left')).description('focus left'),
+    map(deKey('→'), hyper).to$(omniwm('focus right')).description('focus right'),
+    // niri: swap columns left / right, reorder within the column up / down
+    map(deKey('↑'), lCmdHyper).to$(omniwm('move up')).description('move up'),
+    map(deKey('↓'), lCmdHyper).to$(omniwm('move down')).description('move down'),
+    map(deKey('←'), lCmdHyper).to$(omniwm('move left')).description('move left'),
+    map(deKey('→'), lCmdHyper).to$(omniwm('move right')).description('move right'),
+    // niri only, no fallback: moving is ⌘ + Hyper + arrow
+    map(deKey('↑'), lCmdShiftHyper).to$(omniwm('consume-window-into-column')).description('join the column'),
+    map(deKey('↓'), lCmdShiftHyper).to$(omniwm('expel-window-from-column')).description('leave the column'),
+    map(deKey('←'), lCmdShiftHyper).to$(omniwm('consume-or-expel-window-left')).description('join or leave the column to the left'),
+    map(deKey('→'), lCmdShiftHyper).to$(omniwm('consume-or-expel-window-right')).description('join or leave the column to the right'),
 
-    // resize (niri: column width; dwindle: focused window)
-    map(deKey('+'), lCmdHyper).to$(orElse(omniwm('set-container-primary-span +10%'), omniwm('resize-focused grow'))),
-    map(deKey('-'), lCmdHyper).to$(orElse(omniwm('set-container-primary-span -10%'), omniwm('resize-focused shrink'))),
-    // balance
-    map(deKey('b'), lCtrlHyper).to$(omniwm('balance-sizes')),
-    // cycle size presets (1/3, 1/2, 2/3)
-    map(deKey('#'), lCmdHyper).to$(omniwm('cycle-size forward')),
+    // niri: column width; dwindle: focused window
+    map(deKey('+'), lCmdHyper).to$(orElse(omniwm('set-container-primary-span +10%'), omniwm('resize-focused grow'))).description('grow'),
+    map(deKey('-'), lCmdHyper).to$(orElse(omniwm('set-container-primary-span -10%'), omniwm('resize-focused shrink'))).description('shrink'),
+    map(deKey('b'), lCtrlHyper).to$(omniwm('balance-sizes')).description('balance sizes'),
+    map(deKey('#'), lCmdHyper).to$(omniwm('cycle-size forward')).description('cycle size presets (1/3, 1/2, 2/3)'),
 
-    // fullscreen within OmniWM
-    map(deKey('f'), lCtrlHyper).to$(omniwm('toggle-fullscreen')),
-    // minimize
-    map(deKey('m'), lCtrlHyper).to(deKey('m'), lCmd),
+    map(deKey('f'), lCtrlHyper).to$(omniwm('toggle-fullscreen')).description('fullscreen within omniwm'),
+    map(deKey('m'), lCtrlHyper).to(deKey('m'), lCmd).description('minimize'),
 
-    // close the window
-    map(deKey('w'), lCtrlHyper).to$(omniwm('close-focused-window')),
-    // close every other window on the workspace
-    map(deKey('⌫'), lCtrlHyper).to$(omniwmHelper('close-others')),
+    map(deKey('w'), lCtrlHyper).to$(omniwm('close-focused-window')).description('close the window'),
+    map(deKey('⌫'), lCtrlHyper).to$(omniwmHelper('close-others')).description('close every other window on the workspace'),
   ]),
 
   rule('omniwm: layout management').manipulators([
-    // tiling / floating
-    map(deKey('t'), lCtrlHyper).to$(omniwm('toggle-focused-window-floating')),
-    // raise every floating window above the tiled ones
-    map(deKey('r'), lCtrlHyper).to$(omniwm('raise-all-floating-windows')),
-    // niri / dwindle
-    map(deKey('l'), lCtrlHyper).to$(omniwm('toggle-workspace-layout')),
-    // niri: tabbed column
-    map(deKey('c'), lCtrlHyper).to$(omniwm('toggle-column-tabbed')),
+    map(deKey('t'), lCtrlHyper).to$(omniwm('toggle-focused-window-floating')).description('tiling / floating'),
+    map(deKey('r'), lCtrlHyper).to$(omniwm('raise-all-floating-windows')).description('raise every floating window above the tiled ones'),
+    map(deKey('l'), lCtrlHyper).to$(omniwm('toggle-workspace-layout')).description('niri / dwindle'),
+    map(deKey('c'), lCtrlHyper).to$(omniwm('toggle-column-tabbed')).description('niri: tabbed column'),
   ]),
 ]

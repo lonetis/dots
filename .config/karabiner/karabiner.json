@@ -31,7 +31,8 @@
                       "right_shift"
                     ]
                   }
-                ]
+                ],
+                "description": "caps lock becomes right ⌘⌥⌃⇧"
               }
             ]
           },
@@ -53,7 +54,8 @@
                     "key_code": "mission_control",
                     "halt": true
                   }
-                ]
+                ],
+                "description": "tap for ⇥, hold for mission control"
               }
             ]
           },
@@ -75,6 +77,7 @@
                     "key_code": "mission_control"
                   }
                 ],
+                "description": "mission control instead of the app switcher",
                 "conditions": [
                   {
                     "type": "device_if",
@@ -111,7 +114,8 @@
                   {
                     "shell_command": "open -b com.apple.screenshot.launcher"
                   }
-                ]
+                ],
+                "description": "the screenshot app instead of the area capture"
               }
             ]
           },
@@ -135,7 +139,8 @@
                   {
                     "shell_command": "omniwmctl command open-command-palette windows"
                   }
-                ]
+                ],
+                "description": "search all windows"
               },
               {
                 "type": "basic",
@@ -155,7 +160,8 @@
                   {
                     "shell_command": "omniwmctl command toggle-overview"
                   }
-                ]
+                ],
+                "description": "overview of all workspaces"
               }
             ]
           },
@@ -179,7 +185,8 @@
                   {
                     "shell_command": "omniwmctl command toggle-quake-terminal"
                   }
-                ]
+                ],
+                "description": "show or hide the quake terminal"
               }
             ]
           },
@@ -203,7 +210,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.apple.ActivityMonitor || open -b 'com.apple.ActivityMonitor'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.apple.ActivityMonitor"
               },
               {
                 "type": "basic",
@@ -222,7 +230,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.microsoft.Excel || open -b 'com.microsoft.Excel'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.microsoft.Excel"
               },
               {
                 "type": "basic",
@@ -241,7 +250,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.install4j.6592-1155-2163-3973.70 || open -b 'com.install4j.6592-1155-2163-3973.70'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.install4j.6592-1155-2163-3973.70"
               },
               {
                 "type": "basic",
@@ -260,7 +270,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.microsoft.VSCode || open -b 'com.microsoft.VSCode'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.microsoft.VSCode"
               },
               {
                 "type": "basic",
@@ -279,7 +290,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.apple.finder || open -b 'com.apple.finder'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.apple.finder"
               },
               {
                 "type": "basic",
@@ -298,7 +310,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle org.mozilla.firefox || open -b 'org.mozilla.firefox'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of org.mozilla.firefox"
               },
               {
                 "type": "basic",
@@ -317,7 +330,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.google.Chrome || open -b 'com.google.Chrome'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.google.Chrome"
               },
               {
                 "type": "basic",
@@ -336,7 +350,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.openai.codex || open -b 'com.openai.codex'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.openai.codex"
               },
               {
                 "type": "basic",
@@ -355,7 +370,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.apple.iCal || open -b 'com.apple.iCal'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.apple.iCal"
               },
               {
                 "type": "basic",
@@ -374,7 +390,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.anthropic.claudefordesktop || open -b 'com.anthropic.claudefordesktop'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.anthropic.claudefordesktop"
               },
               {
                 "type": "basic",
@@ -393,7 +410,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.apple.mail || open -b 'com.apple.mail'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.apple.mail"
               },
               {
                 "type": "basic",
@@ -412,7 +430,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.apple.Notes || open -b 'com.apple.Notes'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.apple.Notes"
               },
               {
                 "type": "basic",
@@ -431,7 +450,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle us.zoom.xos || open -b 'us.zoom.xos'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of us.zoom.xos"
               },
               {
                 "type": "basic",
@@ -450,7 +470,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.microsoft.Powerpoint || open -b 'com.microsoft.Powerpoint'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.microsoft.Powerpoint"
               },
               {
                 "type": "basic",
@@ -469,7 +490,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.apple.reminders || open -b 'com.apple.reminders'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.apple.reminders"
               },
               {
                 "type": "basic",
@@ -488,7 +510,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.tinyspeck.slackmacgap || open -b 'com.tinyspeck.slackmacgap'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.tinyspeck.slackmacgap"
               },
               {
                 "type": "basic",
@@ -507,7 +530,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.superlogical.rex || open -b 'com.superlogical.rex'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.superlogical.rex"
               },
               {
                 "type": "basic",
@@ -526,7 +550,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.mitchellh.ghostty || open -b 'com.mitchellh.ghostty'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.mitchellh.ghostty"
               },
               {
                 "type": "basic",
@@ -545,7 +570,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.utmapp.UTM || open -b 'com.utmapp.UTM'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.utmapp.UTM"
               },
               {
                 "type": "basic",
@@ -564,7 +590,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.microsoft.Word || open -b 'com.microsoft.Word'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.microsoft.Word"
               },
               {
                 "type": "basic",
@@ -583,7 +610,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.apple.Preview || open -b 'com.apple.Preview'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.apple.Preview"
               },
               {
                 "type": "basic",
@@ -602,7 +630,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.apple.Safari || open -b 'com.apple.Safari'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.apple.Safari"
               },
               {
                 "type": "basic",
@@ -621,7 +650,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.apple.dt.Xcode || open -b 'com.apple.dt.Xcode'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.apple.dt.Xcode"
               },
               {
                 "type": "basic",
@@ -640,7 +670,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle com.google.Chrome.canary || open -b 'com.google.Chrome.canary'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of com.google.Chrome.canary"
               },
               {
                 "type": "basic",
@@ -659,7 +690,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper cycle org.zotero.zotero || open -b 'org.zotero.zotero'"
                   }
-                ]
+                ],
+                "description": "cycle through the windows of org.zotero.zotero"
               },
               {
                 "type": "basic",
@@ -678,7 +710,8 @@
                   {
                     "shell_command": "omniwmctl command switch-workspace 1"
                   }
-                ]
+                ],
+                "description": "switch to workspace 1"
               },
               {
                 "type": "basic",
@@ -697,7 +730,8 @@
                   {
                     "shell_command": "omniwmctl command switch-workspace 2"
                   }
-                ]
+                ],
+                "description": "switch to workspace 2"
               },
               {
                 "type": "basic",
@@ -716,7 +750,8 @@
                   {
                     "shell_command": "omniwmctl command switch-workspace 3"
                   }
-                ]
+                ],
+                "description": "switch to workspace 3"
               },
               {
                 "type": "basic",
@@ -735,7 +770,8 @@
                   {
                     "shell_command": "omniwmctl command switch-workspace 4"
                   }
-                ]
+                ],
+                "description": "switch to workspace 4"
               },
               {
                 "type": "basic",
@@ -754,7 +790,8 @@
                   {
                     "shell_command": "omniwmctl command switch-workspace 5"
                   }
-                ]
+                ],
+                "description": "switch to workspace 5"
               },
               {
                 "type": "basic",
@@ -773,7 +810,8 @@
                   {
                     "shell_command": "omniwmctl command switch-workspace 6"
                   }
-                ]
+                ],
+                "description": "switch to workspace 6"
               },
               {
                 "type": "basic",
@@ -792,7 +830,8 @@
                   {
                     "shell_command": "omniwmctl command switch-workspace 7"
                   }
-                ]
+                ],
+                "description": "switch to workspace 7"
               },
               {
                 "type": "basic",
@@ -811,7 +850,8 @@
                   {
                     "shell_command": "omniwmctl command switch-workspace 8"
                   }
-                ]
+                ],
+                "description": "switch to workspace 8"
               },
               {
                 "type": "basic",
@@ -830,7 +870,8 @@
                   {
                     "shell_command": "omniwmctl command switch-workspace 9"
                   }
-                ]
+                ],
+                "description": "switch to workspace 9"
               },
               {
                 "type": "basic",
@@ -849,7 +890,8 @@
                   {
                     "shell_command": "omniwmctl command switch-workspace 10"
                   }
-                ]
+                ],
+                "description": "switch to workspace 0"
               },
               {
                 "type": "basic",
@@ -868,7 +910,8 @@
                   {
                     "shell_command": "omniwmctl command switch-workspace 18"
                   }
-                ]
+                ],
+                "description": "switch to workspace H"
               },
               {
                 "type": "basic",
@@ -887,7 +930,8 @@
                   {
                     "shell_command": "omniwmctl command switch-workspace 20"
                   }
-                ]
+                ],
+                "description": "switch to workspace J"
               },
               {
                 "type": "basic",
@@ -906,7 +950,8 @@
                   {
                     "shell_command": "omniwmctl command switch-workspace 27"
                   }
-                ]
+                ],
+                "description": "switch to workspace Q"
               },
               {
                 "type": "basic",
@@ -926,7 +971,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.apple.ActivityMonitor"
                   }
-                ]
+                ],
+                "description": "pull a window of com.apple.ActivityMonitor to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -946,7 +992,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.microsoft.Excel"
                   }
-                ]
+                ],
+                "description": "pull a window of com.microsoft.Excel to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -966,7 +1013,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.install4j.6592-1155-2163-3973.70"
                   }
-                ]
+                ],
+                "description": "pull a window of com.install4j.6592-1155-2163-3973.70 to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -986,7 +1034,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.microsoft.VSCode"
                   }
-                ]
+                ],
+                "description": "pull a window of com.microsoft.VSCode to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1006,7 +1055,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.apple.finder"
                   }
-                ]
+                ],
+                "description": "pull a window of com.apple.finder to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1026,7 +1076,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull org.mozilla.firefox"
                   }
-                ]
+                ],
+                "description": "pull a window of org.mozilla.firefox to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1046,7 +1097,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.google.Chrome"
                   }
-                ]
+                ],
+                "description": "pull a window of com.google.Chrome to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1066,7 +1118,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.openai.codex"
                   }
-                ]
+                ],
+                "description": "pull a window of com.openai.codex to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1086,7 +1139,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.apple.iCal"
                   }
-                ]
+                ],
+                "description": "pull a window of com.apple.iCal to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1106,7 +1160,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.anthropic.claudefordesktop"
                   }
-                ]
+                ],
+                "description": "pull a window of com.anthropic.claudefordesktop to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1126,7 +1181,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.apple.mail"
                   }
-                ]
+                ],
+                "description": "pull a window of com.apple.mail to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1146,7 +1202,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.apple.Notes"
                   }
-                ]
+                ],
+                "description": "pull a window of com.apple.Notes to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1166,7 +1223,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull us.zoom.xos"
                   }
-                ]
+                ],
+                "description": "pull a window of us.zoom.xos to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1186,7 +1244,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.microsoft.Powerpoint"
                   }
-                ]
+                ],
+                "description": "pull a window of com.microsoft.Powerpoint to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1206,7 +1265,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.apple.reminders"
                   }
-                ]
+                ],
+                "description": "pull a window of com.apple.reminders to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1226,7 +1286,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.tinyspeck.slackmacgap"
                   }
-                ]
+                ],
+                "description": "pull a window of com.tinyspeck.slackmacgap to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1246,7 +1307,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.superlogical.rex"
                   }
-                ]
+                ],
+                "description": "pull a window of com.superlogical.rex to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1266,7 +1328,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.mitchellh.ghostty"
                   }
-                ]
+                ],
+                "description": "pull a window of com.mitchellh.ghostty to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1286,7 +1349,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.utmapp.UTM"
                   }
-                ]
+                ],
+                "description": "pull a window of com.utmapp.UTM to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1306,7 +1370,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.microsoft.Word"
                   }
-                ]
+                ],
+                "description": "pull a window of com.microsoft.Word to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1326,7 +1391,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.apple.Preview"
                   }
-                ]
+                ],
+                "description": "pull a window of com.apple.Preview to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1346,7 +1412,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.apple.Safari"
                   }
-                ]
+                ],
+                "description": "pull a window of com.apple.Safari to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1366,7 +1433,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.apple.dt.Xcode"
                   }
-                ]
+                ],
+                "description": "pull a window of com.apple.dt.Xcode to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1386,7 +1454,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull com.google.Chrome.canary"
                   }
-                ]
+                ],
+                "description": "pull a window of com.google.Chrome.canary to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1406,7 +1475,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper pull org.zotero.zotero"
                   }
-                ]
+                ],
+                "description": "pull a window of org.zotero.zotero to the workspace under the pointer"
               },
               {
                 "type": "basic",
@@ -1425,7 +1495,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper toggle com.1password.1password"
                   }
-                ]
+                ],
+                "description": "show or hide 1password on top of the current workspace"
               }
             ]
           },
@@ -1450,7 +1521,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon 1"
                   }
-                ]
+                ],
+                "description": "pull workspace 1 to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1470,7 +1542,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon 2"
                   }
-                ]
+                ],
+                "description": "pull workspace 2 to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1490,7 +1563,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon 3"
                   }
-                ]
+                ],
+                "description": "pull workspace 3 to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1510,7 +1584,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon 4"
                   }
-                ]
+                ],
+                "description": "pull workspace 4 to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1530,7 +1605,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon 5"
                   }
-                ]
+                ],
+                "description": "pull workspace 5 to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1550,7 +1626,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon 6"
                   }
-                ]
+                ],
+                "description": "pull workspace 6 to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1570,7 +1647,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon 7"
                   }
-                ]
+                ],
+                "description": "pull workspace 7 to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1590,7 +1668,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon 8"
                   }
-                ]
+                ],
+                "description": "pull workspace 8 to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1610,7 +1689,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon 9"
                   }
-                ]
+                ],
+                "description": "pull workspace 9 to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1630,7 +1710,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon 0"
                   }
-                ]
+                ],
+                "description": "pull workspace 0 to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1650,7 +1731,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon a"
                   }
-                ]
+                ],
+                "description": "pull workspace A to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1670,7 +1752,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon b"
                   }
-                ]
+                ],
+                "description": "pull workspace B to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1690,7 +1773,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon c"
                   }
-                ]
+                ],
+                "description": "pull workspace C to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1710,7 +1794,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon d"
                   }
-                ]
+                ],
+                "description": "pull workspace D to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1730,7 +1815,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon e"
                   }
-                ]
+                ],
+                "description": "pull workspace E to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1750,7 +1836,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon f"
                   }
-                ]
+                ],
+                "description": "pull workspace F to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1770,7 +1857,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon g"
                   }
-                ]
+                ],
+                "description": "pull workspace G to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1790,7 +1878,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon h"
                   }
-                ]
+                ],
+                "description": "pull workspace H to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1810,7 +1899,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon i"
                   }
-                ]
+                ],
+                "description": "pull workspace I to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1830,7 +1920,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon j"
                   }
-                ]
+                ],
+                "description": "pull workspace J to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1850,7 +1941,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon k"
                   }
-                ]
+                ],
+                "description": "pull workspace K to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1870,7 +1962,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon l"
                   }
-                ]
+                ],
+                "description": "pull workspace L to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1890,7 +1983,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon m"
                   }
-                ]
+                ],
+                "description": "pull workspace M to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1910,7 +2004,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon n"
                   }
-                ]
+                ],
+                "description": "pull workspace N to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1930,7 +2025,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon o"
                   }
-                ]
+                ],
+                "description": "pull workspace O to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1950,7 +2046,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon p"
                   }
-                ]
+                ],
+                "description": "pull workspace P to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1970,7 +2067,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon q"
                   }
-                ]
+                ],
+                "description": "pull workspace Q to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -1990,7 +2088,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon r"
                   }
-                ]
+                ],
+                "description": "pull workspace R to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -2010,7 +2109,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon s"
                   }
-                ]
+                ],
+                "description": "pull workspace S to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -2030,7 +2130,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon t"
                   }
-                ]
+                ],
+                "description": "pull workspace T to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -2050,7 +2151,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon u"
                   }
-                ]
+                ],
+                "description": "pull workspace U to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -2070,7 +2172,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon v"
                   }
-                ]
+                ],
+                "description": "pull workspace V to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -2090,7 +2193,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon w"
                   }
-                ]
+                ],
+                "description": "pull workspace W to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -2110,7 +2214,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon x"
                   }
-                ]
+                ],
+                "description": "pull workspace X to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -2130,7 +2235,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon y"
                   }
-                ]
+                ],
+                "description": "pull workspace Y to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -2150,7 +2256,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon z"
                   }
-                ]
+                ],
+                "description": "pull workspace Z to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -2170,7 +2277,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon ä"
                   }
-                ]
+                ],
+                "description": "pull workspace Ä to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -2190,7 +2298,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon ö"
                   }
-                ]
+                ],
+                "description": "pull workspace Ö to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -2210,7 +2319,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper summon ü"
                   }
-                ]
+                ],
+                "description": "pull workspace Ü to the display under the pointer"
               },
               {
                 "type": "basic",
@@ -2231,7 +2341,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window 1"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace 1"
               },
               {
                 "type": "basic",
@@ -2252,7 +2363,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window 2"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace 2"
               },
               {
                 "type": "basic",
@@ -2273,7 +2385,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window 3"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace 3"
               },
               {
                 "type": "basic",
@@ -2294,7 +2407,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window 4"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace 4"
               },
               {
                 "type": "basic",
@@ -2315,7 +2429,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window 5"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace 5"
               },
               {
                 "type": "basic",
@@ -2336,7 +2451,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window 6"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace 6"
               },
               {
                 "type": "basic",
@@ -2357,7 +2473,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window 7"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace 7"
               },
               {
                 "type": "basic",
@@ -2378,7 +2495,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window 8"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace 8"
               },
               {
                 "type": "basic",
@@ -2399,7 +2517,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window 9"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace 9"
               },
               {
                 "type": "basic",
@@ -2420,7 +2539,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window 0"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace 0"
               },
               {
                 "type": "basic",
@@ -2441,7 +2561,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window a"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace A"
               },
               {
                 "type": "basic",
@@ -2462,7 +2583,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window b"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace B"
               },
               {
                 "type": "basic",
@@ -2483,7 +2605,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window c"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace C"
               },
               {
                 "type": "basic",
@@ -2504,7 +2627,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window d"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace D"
               },
               {
                 "type": "basic",
@@ -2525,7 +2649,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window e"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace E"
               },
               {
                 "type": "basic",
@@ -2546,7 +2671,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window f"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace F"
               },
               {
                 "type": "basic",
@@ -2567,7 +2693,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window g"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace G"
               },
               {
                 "type": "basic",
@@ -2588,7 +2715,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window h"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace H"
               },
               {
                 "type": "basic",
@@ -2609,7 +2737,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window i"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace I"
               },
               {
                 "type": "basic",
@@ -2630,7 +2759,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window j"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace J"
               },
               {
                 "type": "basic",
@@ -2651,7 +2781,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window k"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace K"
               },
               {
                 "type": "basic",
@@ -2672,7 +2803,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window l"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace L"
               },
               {
                 "type": "basic",
@@ -2693,7 +2825,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window m"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace M"
               },
               {
                 "type": "basic",
@@ -2714,7 +2847,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window n"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace N"
               },
               {
                 "type": "basic",
@@ -2735,7 +2869,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window o"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace O"
               },
               {
                 "type": "basic",
@@ -2756,7 +2891,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window p"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace P"
               },
               {
                 "type": "basic",
@@ -2777,7 +2913,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window q"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace Q"
               },
               {
                 "type": "basic",
@@ -2798,7 +2935,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window r"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace R"
               },
               {
                 "type": "basic",
@@ -2819,7 +2957,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window s"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace S"
               },
               {
                 "type": "basic",
@@ -2840,7 +2979,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window t"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace T"
               },
               {
                 "type": "basic",
@@ -2861,7 +3001,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window u"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace U"
               },
               {
                 "type": "basic",
@@ -2882,7 +3023,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window v"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace V"
               },
               {
                 "type": "basic",
@@ -2903,7 +3045,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window w"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace W"
               },
               {
                 "type": "basic",
@@ -2924,7 +3067,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window x"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace X"
               },
               {
                 "type": "basic",
@@ -2945,7 +3089,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window y"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace Y"
               },
               {
                 "type": "basic",
@@ -2966,7 +3111,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window z"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace Z"
               },
               {
                 "type": "basic",
@@ -2987,7 +3133,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window ä"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace Ä"
               },
               {
                 "type": "basic",
@@ -3008,7 +3155,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window ö"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace Ö"
               },
               {
                 "type": "basic",
@@ -3029,7 +3177,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window ü"
                   }
-                ]
+                ],
+                "description": "send the focused window to workspace Ü"
               },
               {
                 "type": "basic",
@@ -3048,7 +3197,8 @@
                   {
                     "shell_command": "omniwmctl command switch-workspace back-and-forth"
                   }
-                ]
+                ],
+                "description": "previous workspace"
               },
               {
                 "type": "basic",
@@ -3067,7 +3217,8 @@
                   {
                     "shell_command": "omniwmctl command focus previous || omniwmctl command switch-workspace back-and-forth"
                   }
-                ]
+                ],
+                "description": "previous window, or previous workspace when that window is gone"
               },
               {
                 "type": "basic",
@@ -3087,7 +3238,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper send-window default"
                   }
-                ]
+                ],
+                "description": "send the focused window to its app's workspace"
               },
               {
                 "type": "basic",
@@ -3107,7 +3259,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper move-all-to-default"
                   }
-                ]
+                ],
+                "description": "move every window to its app's workspace"
               }
             ]
           },
@@ -3128,7 +3281,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad toggle 1"
                   }
-                ]
+                ],
+                "description": "show or hide scratchpad 1"
               },
               {
                 "type": "basic",
@@ -3144,7 +3298,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad toggle 2"
                   }
-                ]
+                ],
+                "description": "show or hide scratchpad 2"
               },
               {
                 "type": "basic",
@@ -3160,7 +3315,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad toggle 3"
                   }
-                ]
+                ],
+                "description": "show or hide scratchpad 3"
               },
               {
                 "type": "basic",
@@ -3176,7 +3332,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad toggle 4"
                   }
-                ]
+                ],
+                "description": "show or hide scratchpad 4"
               },
               {
                 "type": "basic",
@@ -3192,7 +3349,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad toggle 5"
                   }
-                ]
+                ],
+                "description": "show or hide scratchpad 5"
               },
               {
                 "type": "basic",
@@ -3208,7 +3366,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad toggle 6"
                   }
-                ]
+                ],
+                "description": "show or hide scratchpad 6"
               },
               {
                 "type": "basic",
@@ -3224,7 +3383,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad toggle 7"
                   }
-                ]
+                ],
+                "description": "show or hide scratchpad 7"
               },
               {
                 "type": "basic",
@@ -3240,7 +3400,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad toggle 8"
                   }
-                ]
+                ],
+                "description": "show or hide scratchpad 8"
               },
               {
                 "type": "basic",
@@ -3256,7 +3417,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad toggle 9"
                   }
-                ]
+                ],
+                "description": "show or hide scratchpad 9"
               },
               {
                 "type": "basic",
@@ -3272,7 +3434,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad toggle 10"
                   }
-                ]
+                ],
+                "description": "show or hide scratchpad 10"
               },
               {
                 "type": "basic",
@@ -3289,7 +3452,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad assign 1"
                   }
-                ]
+                ],
+                "description": "assign the focused window to scratchpad 1, or take it out again"
               },
               {
                 "type": "basic",
@@ -3306,7 +3470,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad assign 2"
                   }
-                ]
+                ],
+                "description": "assign the focused window to scratchpad 2, or take it out again"
               },
               {
                 "type": "basic",
@@ -3323,7 +3488,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad assign 3"
                   }
-                ]
+                ],
+                "description": "assign the focused window to scratchpad 3, or take it out again"
               },
               {
                 "type": "basic",
@@ -3340,7 +3506,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad assign 4"
                   }
-                ]
+                ],
+                "description": "assign the focused window to scratchpad 4, or take it out again"
               },
               {
                 "type": "basic",
@@ -3357,7 +3524,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad assign 5"
                   }
-                ]
+                ],
+                "description": "assign the focused window to scratchpad 5, or take it out again"
               },
               {
                 "type": "basic",
@@ -3374,7 +3542,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad assign 6"
                   }
-                ]
+                ],
+                "description": "assign the focused window to scratchpad 6, or take it out again"
               },
               {
                 "type": "basic",
@@ -3391,7 +3560,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad assign 7"
                   }
-                ]
+                ],
+                "description": "assign the focused window to scratchpad 7, or take it out again"
               },
               {
                 "type": "basic",
@@ -3408,7 +3578,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad assign 8"
                   }
-                ]
+                ],
+                "description": "assign the focused window to scratchpad 8, or take it out again"
               },
               {
                 "type": "basic",
@@ -3425,7 +3596,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad assign 9"
                   }
-                ]
+                ],
+                "description": "assign the focused window to scratchpad 9, or take it out again"
               },
               {
                 "type": "basic",
@@ -3442,7 +3614,8 @@
                   {
                     "shell_command": "omniwmctl command scratchpad assign 10"
                   }
-                ]
+                ],
+                "description": "assign the focused window to scratchpad 10, or take it out again"
               }
             ]
           },
@@ -3466,7 +3639,8 @@
                   {
                     "shell_command": "omniwmctl command focus up"
                   }
-                ]
+                ],
+                "description": "focus up"
               },
               {
                 "type": "basic",
@@ -3485,7 +3659,8 @@
                   {
                     "shell_command": "omniwmctl command focus down"
                   }
-                ]
+                ],
+                "description": "focus down"
               },
               {
                 "type": "basic",
@@ -3504,7 +3679,8 @@
                   {
                     "shell_command": "omniwmctl command focus left"
                   }
-                ]
+                ],
+                "description": "focus left"
               },
               {
                 "type": "basic",
@@ -3523,7 +3699,8 @@
                   {
                     "shell_command": "omniwmctl command focus right"
                   }
-                ]
+                ],
+                "description": "focus right"
               },
               {
                 "type": "basic",
@@ -3543,7 +3720,8 @@
                   {
                     "shell_command": "omniwmctl command move up"
                   }
-                ]
+                ],
+                "description": "move up"
               },
               {
                 "type": "basic",
@@ -3563,7 +3741,8 @@
                   {
                     "shell_command": "omniwmctl command move down"
                   }
-                ]
+                ],
+                "description": "move down"
               },
               {
                 "type": "basic",
@@ -3583,7 +3762,8 @@
                   {
                     "shell_command": "omniwmctl command move left"
                   }
-                ]
+                ],
+                "description": "move left"
               },
               {
                 "type": "basic",
@@ -3603,7 +3783,8 @@
                   {
                     "shell_command": "omniwmctl command move right"
                   }
-                ]
+                ],
+                "description": "move right"
               },
               {
                 "type": "basic",
@@ -3624,7 +3805,8 @@
                   {
                     "shell_command": "omniwmctl command consume-window-into-column"
                   }
-                ]
+                ],
+                "description": "join the column"
               },
               {
                 "type": "basic",
@@ -3645,7 +3827,8 @@
                   {
                     "shell_command": "omniwmctl command expel-window-from-column"
                   }
-                ]
+                ],
+                "description": "leave the column"
               },
               {
                 "type": "basic",
@@ -3666,7 +3849,8 @@
                   {
                     "shell_command": "omniwmctl command consume-or-expel-window-left"
                   }
-                ]
+                ],
+                "description": "join or leave the column to the left"
               },
               {
                 "type": "basic",
@@ -3687,7 +3871,8 @@
                   {
                     "shell_command": "omniwmctl command consume-or-expel-window-right"
                   }
-                ]
+                ],
+                "description": "join or leave the column to the right"
               },
               {
                 "type": "basic",
@@ -3707,7 +3892,8 @@
                   {
                     "shell_command": "omniwmctl command set-container-primary-span +10% || omniwmctl command resize-focused grow"
                   }
-                ]
+                ],
+                "description": "grow"
               },
               {
                 "type": "basic",
@@ -3727,7 +3913,8 @@
                   {
                     "shell_command": "omniwmctl command set-container-primary-span -10% || omniwmctl command resize-focused shrink"
                   }
-                ]
+                ],
+                "description": "shrink"
               },
               {
                 "type": "basic",
@@ -3747,7 +3934,8 @@
                   {
                     "shell_command": "omniwmctl command balance-sizes"
                   }
-                ]
+                ],
+                "description": "balance sizes"
               },
               {
                 "type": "basic",
@@ -3767,7 +3955,8 @@
                   {
                     "shell_command": "omniwmctl command cycle-size forward"
                   }
-                ]
+                ],
+                "description": "cycle size presets (1/3, 1/2, 2/3)"
               },
               {
                 "type": "basic",
@@ -3787,7 +3976,8 @@
                   {
                     "shell_command": "omniwmctl command toggle-fullscreen"
                   }
-                ]
+                ],
+                "description": "fullscreen within omniwm"
               },
               {
                 "type": "basic",
@@ -3810,7 +4000,8 @@
                       "left_command"
                     ]
                   }
-                ]
+                ],
+                "description": "minimize"
               },
               {
                 "type": "basic",
@@ -3830,7 +4021,8 @@
                   {
                     "shell_command": "omniwmctl command close-focused-window"
                   }
-                ]
+                ],
+                "description": "close the window"
               },
               {
                 "type": "basic",
@@ -3850,7 +4042,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper close-others"
                   }
-                ]
+                ],
+                "description": "close every other window on the workspace"
               }
             ]
           },
@@ -3875,7 +4068,8 @@
                   {
                     "shell_command": "omniwmctl command toggle-focused-window-floating"
                   }
-                ]
+                ],
+                "description": "tiling / floating"
               },
               {
                 "type": "basic",
@@ -3895,7 +4089,8 @@
                   {
                     "shell_command": "omniwmctl command raise-all-floating-windows"
                   }
-                ]
+                ],
+                "description": "raise every floating window above the tiled ones"
               },
               {
                 "type": "basic",
@@ -3915,7 +4110,8 @@
                   {
                     "shell_command": "omniwmctl command toggle-workspace-layout"
                   }
-                ]
+                ],
+                "description": "niri / dwindle"
               },
               {
                 "type": "basic",
@@ -3935,7 +4131,8 @@
                   {
                     "shell_command": "omniwmctl command toggle-column-tabbed"
                   }
-                ]
+                ],
+                "description": "niri: tabbed column"
               }
             ]
           },
@@ -3960,7 +4157,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper move-window-to-display prev"
                   }
-                ]
+                ],
+                "description": "move the focused window to the display on the left"
               },
               {
                 "type": "basic",
@@ -3980,7 +4178,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper move-window-to-display next"
                   }
-                ]
+                ],
+                "description": "move the focused window to the display on the right"
               },
               {
                 "type": "basic",
@@ -4000,7 +4199,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper move-workspace prev"
                   }
-                ]
+                ],
+                "description": "move the focused workspace to the display on the left"
               },
               {
                 "type": "basic",
@@ -4020,7 +4220,8 @@
                   {
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper move-workspace next"
                   }
-                ]
+                ],
+                "description": "move the focused workspace to the display on the right"
               }
             ]
           },
@@ -4125,7 +4326,8 @@
                       "shift"
                     ]
                   }
-                ]
+                ],
+                "description": "toggle the launcher"
               },
               {
                 "type": "basic",
@@ -4142,7 +4344,8 @@
                   {
                     "shell_command": "open -g -u 'tinycast://command/clipboard-history'"
                   }
-                ]
+                ],
+                "description": "clipboard history"
               },
               {
                 "type": "basic",
@@ -4159,7 +4362,103 @@
                   {
                     "shell_command": "open -g -u 'tinycast://command/search-emoji'"
                   }
-                ]
+                ],
+                "description": "emojis"
+              }
+            ]
+          },
+          {
+            "description": "tinycast: search",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "d",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_option",
+                      "left_control"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "open -g -u 'tinycast://extensions/GastroGeek/folder-search/search'"
+                  }
+                ],
+                "description": "folders"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "f",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_option",
+                      "left_control"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "open -g -u 'tinycast://command/search-files'"
+                  }
+                ],
+                "description": "files"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "m",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_option",
+                      "left_control"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "open -g -u 'tinycast://command/search-menu-items'"
+                  }
+                ],
+                "description": "menu items of the app in front"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "s",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_option",
+                      "left_control"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "open -g -u 'tinycast://extensions/thomas/downloads-manager/manage-downloads'"
+                  }
+                ],
+                "description": "screenshots"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "y",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_option",
+                      "left_control"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "open -g -u 'tinycast://extensions/reckoning-dev/zotero/commandSearchZotero'"
+                  }
+                ],
+                "description": "zotero"
               }
             ]
           },
@@ -4181,7 +4480,8 @@
                   {
                     "shell_command": "open -g -u 'tinycast://extensions/lonetis/reponizer/search-repos'"
                   }
-                ]
+                ],
+                "description": "search repositories"
               },
               {
                 "type": "basic",
@@ -4198,7 +4498,8 @@
                   {
                     "shell_command": "open -g -u 'tinycast://extensions/lonetis/reponizer/create-repo'"
                   }
-                ]
+                ],
+                "description": "create a repository"
               }
             ]
           },
@@ -4220,17 +4521,18 @@
                   {
                     "shell_command": "open -g -u 'tinycast://extensions/lonetis/tinycast-scripts/run-script'"
                   }
-                ]
+                ],
+                "description": "run a script"
               }
             ]
           },
           {
-            "description": "Simlayer - omniwm",
+            "description": "Simlayer - dotfiles",
             "manipulators": [
               {
                 "type": "basic",
                 "from": {
-                  "key_code": "c",
+                  "key_code": "e",
                   "modifiers": {
                     "optional": [
                       "any"
@@ -4239,13 +4541,14 @@
                 },
                 "to": [
                   {
-                    "shell_command": "code ~/.config/omniwm"
+                    "shell_command": "dots edit"
                   }
                 ],
+                "description": "edit the dotfiles in vs code",
                 "conditions": [
                   {
                     "type": "variable_if",
-                    "name": "omniwm",
+                    "name": "dotfiles",
                     "value": 1
                   }
                 ]
@@ -4253,150 +4556,7 @@
               {
                 "type": "basic",
                 "from": {
-                  "key_code": "r",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "osascript -e 'quit app \"OmniWM\"'; for _ in $(seq 50); do pgrep -xq 'OmniWM' || break; sleep 0.2; done; if pgrep -xq 'OmniWM'; then osascript -e 'display notification with title \"OmniWM did not quit\"'; else open -a 'OmniWM' && osascript -e 'display notification with title \"restarted OmniWM\"'; fi"
-                  }
-                ],
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "omniwm",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "parameters": {
-                  "basic.simultaneous_threshold_milliseconds": 300
-                },
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "omniwm",
-                      "value": 1
-                    }
-                  },
-                  {
-                    "shell_command": "code ~/.config/omniwm"
-                  }
-                ],
-                "from": {
-                  "simultaneous": [
-                    {
-                      "key_code": "a"
-                    },
-                    {
-                      "key_code": "c"
-                    }
-                  ],
-                  "simultaneous_options": {
-                    "detect_key_down_uninterruptedly": true,
-                    "key_down_order": "strict",
-                    "key_up_order": "strict_inverse",
-                    "key_up_when": "any",
-                    "to_after_key_up": [
-                      {
-                        "set_variable": {
-                          "name": "omniwm",
-                          "value": 0
-                        }
-                      }
-                    ]
-                  },
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "basic",
-                "parameters": {
-                  "basic.simultaneous_threshold_milliseconds": 300
-                },
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "omniwm",
-                      "value": 1
-                    }
-                  },
-                  {
-                    "shell_command": "osascript -e 'quit app \"OmniWM\"'; for _ in $(seq 50); do pgrep -xq 'OmniWM' || break; sleep 0.2; done; if pgrep -xq 'OmniWM'; then osascript -e 'display notification with title \"OmniWM did not quit\"'; else open -a 'OmniWM' && osascript -e 'display notification with title \"restarted OmniWM\"'; fi"
-                  }
-                ],
-                "from": {
-                  "simultaneous": [
-                    {
-                      "key_code": "a"
-                    },
-                    {
-                      "key_code": "r"
-                    }
-                  ],
-                  "simultaneous_options": {
-                    "detect_key_down_uninterruptedly": true,
-                    "key_down_order": "strict",
-                    "key_up_order": "strict_inverse",
-                    "key_up_when": "any",
-                    "to_after_key_up": [
-                      {
-                        "set_variable": {
-                          "name": "omniwm",
-                          "value": 0
-                        }
-                      }
-                    ]
-                  },
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                }
-              }
-            ]
-          },
-          {
-            "description": "Simlayer - karabiner",
-            "manipulators": [
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "c",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "code ~/.config/karabiner-config"
-                  }
-                ],
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "karabiner",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "r",
+                  "key_code": "k",
                   "modifiers": {
                     "optional": [
                       "any"
@@ -4408,10 +4568,11 @@
                     "shell_command": "cd ~/.config/karabiner-config && npm run update && npm run build && osascript -e 'display notification with title \"reloaded karabiner config\"' || osascript -e 'display notification with title \"karabiner config build failed\"'"
                   }
                 ],
+                "description": "update the packages within their version ranges and rebuild the karabiner config",
                 "conditions": [
                   {
                     "type": "variable_if",
-                    "name": "karabiner",
+                    "name": "dotfiles",
                     "value": 1
                   }
                 ]
@@ -4424,21 +4585,21 @@
                 "to": [
                   {
                     "set_variable": {
-                      "name": "karabiner",
+                      "name": "dotfiles",
                       "value": 1
                     }
                   },
                   {
-                    "shell_command": "code ~/.config/karabiner-config"
+                    "shell_command": "dots edit"
                   }
                 ],
                 "from": {
                   "simultaneous": [
                     {
-                      "key_code": "k"
+                      "key_code": "d"
                     },
                     {
-                      "key_code": "c"
+                      "key_code": "e"
                     }
                   ],
                   "simultaneous_options": {
@@ -4449,7 +4610,7 @@
                     "to_after_key_up": [
                       {
                         "set_variable": {
-                          "name": "karabiner",
+                          "name": "dotfiles",
                           "value": 0
                         }
                       }
@@ -4470,7 +4631,7 @@
                 "to": [
                   {
                     "set_variable": {
-                      "name": "karabiner",
+                      "name": "dotfiles",
                       "value": 1
                     }
                   },
@@ -4481,10 +4642,10 @@
                 "from": {
                   "simultaneous": [
                     {
-                      "key_code": "k"
+                      "key_code": "d"
                     },
                     {
-                      "key_code": "r"
+                      "key_code": "k"
                     }
                   ],
                   "simultaneous_options": {
@@ -4495,7 +4656,7 @@
                     "to_after_key_up": [
                       {
                         "set_variable": {
-                          "name": "karabiner",
+                          "name": "dotfiles",
                           "value": 0
                         }
                       }
@@ -5551,770 +5712,6 @@
             ]
           },
           {
-            "description": "Simlayer - tinycast",
-            "manipulators": [
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "c",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "open -g -u 'tinycast://extensions/thomas/visual-studio-code/index'"
-                  }
-                ],
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "tinycast",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "d",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "open -g -u 'tinycast://extensions/GastroGeek/folder-search/search'"
-                  }
-                ],
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "tinycast",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "e",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "open -g -u 'tinycast://command/search-emoji'"
-                  }
-                ],
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "tinycast",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "l",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "open -g -u 'tinycast://command/my-schedule'"
-                  }
-                ],
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "tinycast",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "m",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "open -g -u 'tinycast://command/search-menu-items'"
-                  }
-                ],
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "tinycast",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "q",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "open -g -u 'tinycast://extensions/mblode/quick-event/index'"
-                  }
-                ],
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "tinycast",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "s",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "open -g -u 'tinycast://command/search-files?fallbackText=~%2FDocuments%2FScreenshots%2F'"
-                  }
-                ],
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "tinycast",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "t",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "open -g -u 'tinycast://command/search-snippets'"
-                  }
-                ],
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "tinycast",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "v",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "open -g -u 'tinycast://extensions/SamuelNitsche/tunnelblick/index'"
-                  }
-                ],
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "tinycast",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "y",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "open -g -u 'tinycast://extensions/reckoning-dev/zotero/commandSearchZotero'"
-                  }
-                ],
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "tinycast",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "spacebar",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "open -g -u 'tinycast://command/search-files'"
-                  }
-                ],
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "tinycast",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "parameters": {
-                  "basic.simultaneous_threshold_milliseconds": 300
-                },
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "tinycast",
-                      "value": 1
-                    }
-                  },
-                  {
-                    "shell_command": "open -g -u 'tinycast://extensions/thomas/visual-studio-code/index'"
-                  }
-                ],
-                "from": {
-                  "simultaneous": [
-                    {
-                      "key_code": "r"
-                    },
-                    {
-                      "key_code": "c"
-                    }
-                  ],
-                  "simultaneous_options": {
-                    "detect_key_down_uninterruptedly": true,
-                    "key_down_order": "strict",
-                    "key_up_order": "strict_inverse",
-                    "key_up_when": "any",
-                    "to_after_key_up": [
-                      {
-                        "set_variable": {
-                          "name": "tinycast",
-                          "value": 0
-                        }
-                      }
-                    ]
-                  },
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "basic",
-                "parameters": {
-                  "basic.simultaneous_threshold_milliseconds": 300
-                },
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "tinycast",
-                      "value": 1
-                    }
-                  },
-                  {
-                    "shell_command": "open -g -u 'tinycast://extensions/GastroGeek/folder-search/search'"
-                  }
-                ],
-                "from": {
-                  "simultaneous": [
-                    {
-                      "key_code": "r"
-                    },
-                    {
-                      "key_code": "d"
-                    }
-                  ],
-                  "simultaneous_options": {
-                    "detect_key_down_uninterruptedly": true,
-                    "key_down_order": "strict",
-                    "key_up_order": "strict_inverse",
-                    "key_up_when": "any",
-                    "to_after_key_up": [
-                      {
-                        "set_variable": {
-                          "name": "tinycast",
-                          "value": 0
-                        }
-                      }
-                    ]
-                  },
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "basic",
-                "parameters": {
-                  "basic.simultaneous_threshold_milliseconds": 300
-                },
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "tinycast",
-                      "value": 1
-                    }
-                  },
-                  {
-                    "shell_command": "open -g -u 'tinycast://command/search-emoji'"
-                  }
-                ],
-                "from": {
-                  "simultaneous": [
-                    {
-                      "key_code": "r"
-                    },
-                    {
-                      "key_code": "e"
-                    }
-                  ],
-                  "simultaneous_options": {
-                    "detect_key_down_uninterruptedly": true,
-                    "key_down_order": "strict",
-                    "key_up_order": "strict_inverse",
-                    "key_up_when": "any",
-                    "to_after_key_up": [
-                      {
-                        "set_variable": {
-                          "name": "tinycast",
-                          "value": 0
-                        }
-                      }
-                    ]
-                  },
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "basic",
-                "parameters": {
-                  "basic.simultaneous_threshold_milliseconds": 300
-                },
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "tinycast",
-                      "value": 1
-                    }
-                  },
-                  {
-                    "shell_command": "open -g -u 'tinycast://command/my-schedule'"
-                  }
-                ],
-                "from": {
-                  "simultaneous": [
-                    {
-                      "key_code": "r"
-                    },
-                    {
-                      "key_code": "l"
-                    }
-                  ],
-                  "simultaneous_options": {
-                    "detect_key_down_uninterruptedly": true,
-                    "key_down_order": "strict",
-                    "key_up_order": "strict_inverse",
-                    "key_up_when": "any",
-                    "to_after_key_up": [
-                      {
-                        "set_variable": {
-                          "name": "tinycast",
-                          "value": 0
-                        }
-                      }
-                    ]
-                  },
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "basic",
-                "parameters": {
-                  "basic.simultaneous_threshold_milliseconds": 300
-                },
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "tinycast",
-                      "value": 1
-                    }
-                  },
-                  {
-                    "shell_command": "open -g -u 'tinycast://command/search-menu-items'"
-                  }
-                ],
-                "from": {
-                  "simultaneous": [
-                    {
-                      "key_code": "r"
-                    },
-                    {
-                      "key_code": "m"
-                    }
-                  ],
-                  "simultaneous_options": {
-                    "detect_key_down_uninterruptedly": true,
-                    "key_down_order": "strict",
-                    "key_up_order": "strict_inverse",
-                    "key_up_when": "any",
-                    "to_after_key_up": [
-                      {
-                        "set_variable": {
-                          "name": "tinycast",
-                          "value": 0
-                        }
-                      }
-                    ]
-                  },
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "basic",
-                "parameters": {
-                  "basic.simultaneous_threshold_milliseconds": 300
-                },
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "tinycast",
-                      "value": 1
-                    }
-                  },
-                  {
-                    "shell_command": "open -g -u 'tinycast://extensions/mblode/quick-event/index'"
-                  }
-                ],
-                "from": {
-                  "simultaneous": [
-                    {
-                      "key_code": "r"
-                    },
-                    {
-                      "key_code": "q"
-                    }
-                  ],
-                  "simultaneous_options": {
-                    "detect_key_down_uninterruptedly": true,
-                    "key_down_order": "strict",
-                    "key_up_order": "strict_inverse",
-                    "key_up_when": "any",
-                    "to_after_key_up": [
-                      {
-                        "set_variable": {
-                          "name": "tinycast",
-                          "value": 0
-                        }
-                      }
-                    ]
-                  },
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "basic",
-                "parameters": {
-                  "basic.simultaneous_threshold_milliseconds": 300
-                },
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "tinycast",
-                      "value": 1
-                    }
-                  },
-                  {
-                    "shell_command": "open -g -u 'tinycast://command/search-files?fallbackText=~%2FDocuments%2FScreenshots%2F'"
-                  }
-                ],
-                "from": {
-                  "simultaneous": [
-                    {
-                      "key_code": "r"
-                    },
-                    {
-                      "key_code": "s"
-                    }
-                  ],
-                  "simultaneous_options": {
-                    "detect_key_down_uninterruptedly": true,
-                    "key_down_order": "strict",
-                    "key_up_order": "strict_inverse",
-                    "key_up_when": "any",
-                    "to_after_key_up": [
-                      {
-                        "set_variable": {
-                          "name": "tinycast",
-                          "value": 0
-                        }
-                      }
-                    ]
-                  },
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "basic",
-                "parameters": {
-                  "basic.simultaneous_threshold_milliseconds": 300
-                },
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "tinycast",
-                      "value": 1
-                    }
-                  },
-                  {
-                    "shell_command": "open -g -u 'tinycast://command/search-snippets'"
-                  }
-                ],
-                "from": {
-                  "simultaneous": [
-                    {
-                      "key_code": "r"
-                    },
-                    {
-                      "key_code": "t"
-                    }
-                  ],
-                  "simultaneous_options": {
-                    "detect_key_down_uninterruptedly": true,
-                    "key_down_order": "strict",
-                    "key_up_order": "strict_inverse",
-                    "key_up_when": "any",
-                    "to_after_key_up": [
-                      {
-                        "set_variable": {
-                          "name": "tinycast",
-                          "value": 0
-                        }
-                      }
-                    ]
-                  },
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "basic",
-                "parameters": {
-                  "basic.simultaneous_threshold_milliseconds": 300
-                },
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "tinycast",
-                      "value": 1
-                    }
-                  },
-                  {
-                    "shell_command": "open -g -u 'tinycast://extensions/SamuelNitsche/tunnelblick/index'"
-                  }
-                ],
-                "from": {
-                  "simultaneous": [
-                    {
-                      "key_code": "r"
-                    },
-                    {
-                      "key_code": "v"
-                    }
-                  ],
-                  "simultaneous_options": {
-                    "detect_key_down_uninterruptedly": true,
-                    "key_down_order": "strict",
-                    "key_up_order": "strict_inverse",
-                    "key_up_when": "any",
-                    "to_after_key_up": [
-                      {
-                        "set_variable": {
-                          "name": "tinycast",
-                          "value": 0
-                        }
-                      }
-                    ]
-                  },
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "basic",
-                "parameters": {
-                  "basic.simultaneous_threshold_milliseconds": 300
-                },
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "tinycast",
-                      "value": 1
-                    }
-                  },
-                  {
-                    "shell_command": "open -g -u 'tinycast://extensions/reckoning-dev/zotero/commandSearchZotero'"
-                  }
-                ],
-                "from": {
-                  "simultaneous": [
-                    {
-                      "key_code": "r"
-                    },
-                    {
-                      "key_code": "y"
-                    }
-                  ],
-                  "simultaneous_options": {
-                    "detect_key_down_uninterruptedly": true,
-                    "key_down_order": "strict",
-                    "key_up_order": "strict_inverse",
-                    "key_up_when": "any",
-                    "to_after_key_up": [
-                      {
-                        "set_variable": {
-                          "name": "tinycast",
-                          "value": 0
-                        }
-                      }
-                    ]
-                  },
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "basic",
-                "parameters": {
-                  "basic.simultaneous_threshold_milliseconds": 300
-                },
-                "to": [
-                  {
-                    "set_variable": {
-                      "name": "tinycast",
-                      "value": 1
-                    }
-                  },
-                  {
-                    "shell_command": "open -g -u 'tinycast://command/search-files'"
-                  }
-                ],
-                "from": {
-                  "simultaneous": [
-                    {
-                      "key_code": "r"
-                    },
-                    {
-                      "key_code": "spacebar"
-                    }
-                  ],
-                  "simultaneous_options": {
-                    "detect_key_down_uninterruptedly": true,
-                    "key_down_order": "strict",
-                    "key_up_order": "strict_inverse",
-                    "key_up_when": "any",
-                    "to_after_key_up": [
-                      {
-                        "set_variable": {
-                          "name": "tinycast",
-                          "value": 0
-                        }
-                      }
-                    ]
-                  },
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                }
-              }
-            ]
-          },
-          {
             "description": "Simlayer - space fn",
             "manipulators": [
               {
@@ -6335,6 +5732,7 @@
                     ]
                   }
                 ],
+                "description": "[",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -6361,6 +5759,7 @@
                     ]
                   }
                 ],
+                "description": "]",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -6387,6 +5786,7 @@
                     ]
                   }
                 ],
+                "description": "|",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -6413,6 +5813,7 @@
                     ]
                   }
                 ],
+                "description": "{",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -6439,6 +5840,7 @@
                     ]
                   }
                 ],
+                "description": "}",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -6465,6 +5867,7 @@
                     ]
                   }
                 ],
+                "description": "(",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -6491,6 +5894,7 @@
                     ]
                   }
                 ],
+                "description": ")",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -6518,6 +5922,7 @@
                     ]
                   }
                 ],
+                "description": "\\",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -6794,6 +6199,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"```\n```\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "code block",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -7790,6 +7196,7 @@
                     "shell_command": "open -u 'x-apple.systempreferences:com.apple.Sound-Settings.extension'"
                   }
                 ],
+                "description": "audio",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -7813,6 +7220,7 @@
                     "shell_command": "open -u 'x-apple.systempreferences:com.apple.BluetoothSettings'"
                   }
                 ],
+                "description": "bluetooth",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -7836,6 +7244,7 @@
                     "shell_command": "open -u 'x-apple.systempreferences:com.apple.Displays-Settings.extension'"
                   }
                 ],
+                "description": "displays",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -7859,6 +7268,7 @@
                     "shell_command": "open -u 'x-apple.systempreferences:com.apple.Network-Settings.extension'"
                   }
                 ],
+                "description": "network",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -7882,6 +7292,7 @@
                     "shell_command": "open -u 'x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension'"
                   }
                 ],
+                "description": "privacy & security",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8508,6 +7919,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"⚠️\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "alert",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8531,6 +7943,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"😁\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "beaming",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8554,6 +7967,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"✅\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "check",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8577,6 +7991,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"🤷‍♂️\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "don't know",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8600,6 +8015,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"🤯\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "exploding",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8623,6 +8039,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"😃\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "grinning",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8646,6 +8063,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"❤️\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "heart",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8669,6 +8087,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"ℹ️\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "info",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8692,6 +8111,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"😂\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "joy",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8715,6 +8135,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"👌\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "ok",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8738,6 +8159,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"🫠\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "melting",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8761,6 +8183,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"👎\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "no",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8784,6 +8207,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"🆗\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "ok",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8807,6 +8231,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"❓\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "question mark",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8830,6 +8255,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"🤣\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "rolling",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8853,6 +8279,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"🙂\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "smile",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8876,6 +8303,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"🙃\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "upside down",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8899,6 +8327,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"😉\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "wink",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8922,6 +8351,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"❌\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "cross",
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -8945,6 +8375,7 @@
                     "shell_command": "osascript -e '\nset prev to the clipboard\nset the clipboard to \"👍\"\ntell application \"System Events\"\n  keystroke \"v\" using command down\n  delay 0.1\nend tell\nset the clipboard to prev'"
                   }
                 ],
+                "description": "yes",
                 "conditions": [
                   {
                     "type": "variable_if",

@@ -12,22 +12,20 @@ const mxMaster3 = ifDevice([
 
 export const systemRules: RuleBuilder[] = [
   rule('hyper key').manipulators([
-    // Caps Lock becomes right ⌘⌥⌃⇧, so left modifiers can add to it (see keys.ts)
-    map('caps_lock', '?<⌘⌥⌃⇧').to('>⌘', '>⌥⌃⇧'),
+    // right modifiers, so left modifiers can add to it (see keys.ts)
+    map('caps_lock', '?<⌘⌥⌃⇧').to('>⌘', '>⌥⌃⇧').description('caps lock becomes right ⌘⌥⌃⇧'),
   ]),
 
   rule('mission control').manipulators([
-    // tap for ⇥, hold for Mission Control
-    map(deKey('⇥')).toAfterKeyUp(deKey('⇥')).toIfHeldDown({ key_code: 'mission_control', halt: true }),
+    map(deKey('⇥')).toAfterKeyUp(deKey('⇥')).toIfHeldDown({ key_code: 'mission_control', halt: true }).description('tap for ⇥, hold for mission control'),
   ]),
 
   rule('logitech mx master 3: thumb button', mxMaster3).manipulators([
-    // the thumb button sends ⌘⇥, which opens Mission Control instead of the app switcher
-    map(deKey('⇥'), lCmd).to('mission_control'),
+    // the thumb button sends ⌘⇥
+    map(deKey('⇥'), lCmd).to('mission_control').description('mission control instead of the app switcher'),
   ]),
 
   rule('macos shortcuts').manipulators([
-    // the Screenshot app instead of the area capture
-    map(deKey('4'), lCmdShift).to$('open -b com.apple.screenshot.launcher'),
+    map(deKey('4'), lCmdShift).to$('open -b com.apple.screenshot.launcher').description('the screenshot app instead of the area capture'),
   ]),
 ]

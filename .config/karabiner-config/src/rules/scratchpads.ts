@@ -8,13 +8,13 @@ const scratchpadKeys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'] as con
 
 export const scratchpadRules: RuleBuilder[] = [
   rule('omniwm: scratchpad management').manipulators([
-    // show or hide the scratchpad
     withMapper(scratchpadKeys)((key, index) =>
-      map(deKey(key), rCmd).to$(omniwm(`scratchpad toggle ${index + 1}`)),
+      map(deKey(key), rCmd).to$(omniwm(`scratchpad toggle ${index + 1}`)).description(`show or hide scratchpad ${index + 1}`),
     ),
-    // assign the focused window to the scratchpad, or take it out again
     withMapper(scratchpadKeys)((key, index) =>
-      map(deKey(key), rCmdAlt).to$(omniwm(`scratchpad assign ${index + 1}`)),
+      map(deKey(key), rCmdAlt)
+        .to$(omniwm(`scratchpad assign ${index + 1}`))
+        .description(`assign the focused window to scratchpad ${index + 1}, or take it out again`),
     ),
   ]),
 ]

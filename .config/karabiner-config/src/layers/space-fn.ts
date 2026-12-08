@@ -4,14 +4,14 @@ import { deKey, lAlt, lAltShift, lShift } from '../keys.ts'
 // Programming symbols and navigation under the right hand and WASD. The targets are the
 // key combinations that type each symbol on the German layout.
 export const spaceFnLayer = simlayer(deKey('␣'), 'space fn').manipulators([
-  map(deKey(',')).to(deKey('5'), lAlt), // [
-  map(deKey('.')).to(deKey('6'), lAlt), // ]
-  map(deKey('-')).to(deKey('7'), lAlt), // |
-  map(deKey('ö')).to(deKey('8'), lAlt), // {
-  map(deKey('ä')).to(deKey('9'), lAlt), // }
-  map(deKey('ü')).to(deKey('8'), lShift), // (
-  map(deKey('+')).to(deKey('9'), lShift), // )
-  map(deKey('ß')).to(deKey('7'), lAltShift), // \
+  map(deKey(',')).to(deKey('5'), lAlt).description('['),
+  map(deKey('.')).to(deKey('6'), lAlt).description(']'),
+  map(deKey('-')).to(deKey('7'), lAlt).description('|'),
+  map(deKey('ö')).to(deKey('8'), lAlt).description('{'),
+  map(deKey('ä')).to(deKey('9'), lAlt).description('}'),
+  map(deKey('ü')).to(deKey('8'), lShift).description('('),
+  map(deKey('+')).to(deKey('9'), lShift).description(')'),
+  map(deKey('ß')).to(deKey('7'), lAltShift).description('\\'),
 
   map(deKey('w')).to(deKey('↑')),
   map(deKey('a')).to(deKey('←')),
@@ -27,5 +27,5 @@ export const spaceFnLayer = simlayer(deKey('␣'), 'space fn').manipulators([
   map(deKey('⏎')).to(deKey('⏎')),
   map(deKey('b')).to(deKey('␣')),
   map(deKey('t')).toPaste(' → '),
-  map(deKey('c')).toPaste('```\n```'), // code block
+  map(deKey('c')).toPaste('```\n```').description('code block'),
 ])

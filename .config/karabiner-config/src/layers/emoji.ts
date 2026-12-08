@@ -19,24 +19,24 @@ export const emojiLayer = simlayer(deKey('.'), 'emoji').manipulators([
   map(deKey('↑')).toPaste('⬆️'),
   map(deKey('↓')).toPaste('⬇️'),
 
-  map(deKey('a')).toPaste('⚠️'), // alert
-  map(deKey('b')).toPaste('😁'), // beaming
-  map(deKey('c')).toPaste('✅'), // check
-  map(deKey('d')).toPaste('🤷‍♂️'), // don't know
-  map(deKey('e')).toPaste('🤯'), // exploding
-  map(deKey('g')).toPaste('😃'), // grinning
-  map(deKey('h')).toPaste('❤️'), // heart
-  map(deKey('i')).toPaste('ℹ️'), // info
-  map(deKey('j')).toPaste('😂'), // joy
-  map(deKey('k')).toPaste('👌'), // ok
-  map(deKey('m')).toPaste('🫠'), // melting
-  map(deKey('n')).toPaste('👎'), // no
-  map(deKey('o')).toPaste('🆗'), // ok
-  map(deKey('q')).toPaste('❓'), // question mark
-  map(deKey('r')).toPaste('🤣'), // rolling
-  map(deKey('s')).toPaste('🙂'), // smile
-  map(deKey('u')).toPaste('🙃'), // upside down
-  map(deKey('w')).toPaste('😉'), // wink
-  map(deKey('x')).toPaste('❌'), // cross
-  map(deKey('y')).toPaste('👍'), // yes
+  map(deKey('a')).toPaste('⚠️').description('alert'),
+  map(deKey('b')).toPaste('😁').description('beaming'),
+  map(deKey('c')).toPaste('✅').description('check'),
+  map(deKey('d')).toPaste('🤷‍♂️').description("don't know"),
+  map(deKey('e')).toPaste('🤯').description('exploding'),
+  map(deKey('g')).toPaste('😃').description('grinning'),
+  map(deKey('h')).toPaste('❤️').description('heart'),
+  map(deKey('i')).toPaste('ℹ️').description('info'),
+  map(deKey('j')).toPaste('😂').description('joy'),
+  map(deKey('k')).toPaste('👌').description('ok'),
+  map(deKey('m')).toPaste('🫠').description('melting'),
+  map(deKey('n')).toPaste('👎').description('no'),
+  map(deKey('o')).toPaste('🆗').description('ok'),
+  map(deKey('q')).toPaste('❓').description('question mark'),
+  map(deKey('r')).toPaste('🤣').description('rolling'),
+  map(deKey('s')).toPaste('🙂').description('smile'),
+  map(deKey('u')).toPaste('🙃').description('upside down'),
+  map(deKey('w')).toPaste('😉').description('wink'),
+  map(deKey('x')).toPaste('❌').description('cross'),
+  map(deKey('y')).toPaste('👍').description('yes'),
 ])

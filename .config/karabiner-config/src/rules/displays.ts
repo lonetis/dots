@@ -9,11 +9,9 @@ import { deKey, lAltHyper, lCmdHyper } from '../keys.ts'
 
 export const displayRules: RuleBuilder[] = [
   rule('omniwm: display management').manipulators([
-    // move the focused window to the display on the left / right
-    map(deKey(','), lCmdHyper).to$(omniwmHelper('move-window-to-display', 'prev')),
-    map(deKey('.'), lCmdHyper).to$(omniwmHelper('move-window-to-display', 'next')),
-    // move the focused workspace to the display on the left / right
-    map(deKey(','), lAltHyper).to$(omniwmHelper('move-workspace', 'prev')),
-    map(deKey('.'), lAltHyper).to$(omniwmHelper('move-workspace', 'next')),
+    map(deKey(','), lCmdHyper).to$(omniwmHelper('move-window-to-display', 'prev')).description('move the focused window to the display on the left'),
+    map(deKey('.'), lCmdHyper).to$(omniwmHelper('move-window-to-display', 'next')).description('move the focused window to the display on the right'),
+    map(deKey(','), lAltHyper).to$(omniwmHelper('move-workspace', 'prev')).description('move the focused workspace to the display on the left'),
+    map(deKey('.'), lAltHyper).to$(omniwmHelper('move-workspace', 'next')).description('move the focused workspace to the display on the right'),
   ]),
 ]
