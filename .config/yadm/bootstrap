@@ -42,8 +42,8 @@ setup_sudo() {
   printf '#!/bin/sh\nexec cat "%s/pw"\n' "$SUDO_ASKPASS_DIR" >"$SUDO_ASKPASS_DIR/askpass"
   chmod 700 "$SUDO_ASKPASS_DIR/askpass"
 
-  local attempt password
-  for attempt in 1 2 3; do
+  local password
+  for _ in 1 2 3; do
     IFS= read -rs -p "Administrator password (asked once, reused for all steps): " password </dev/tty
     echo >/dev/tty
     (umask 177 && printf '%s\n' "$password" >"$SUDO_ASKPASS_DIR/pw")

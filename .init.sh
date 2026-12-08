@@ -7,19 +7,22 @@ set -euo pipefail
 DOTS_REPO_HTTPS="https://github.com/lonetis/dots.git"
 DOTS_REPO_SSH="git@github.com:lonetis/dots.git"
 
-if ! command -v brew >/dev/null 2>&1; then
+# Checked by path, not on PATH: a fresh shell doesn't have Homebrew on PATH yet, even when
+# an earlier, interrupted run installed it.
+BREW="/opt/homebrew/bin/brew"
+
+if [[ ! -x "$BREW" ]]; then
   echo "Installing Homebrew..."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 else
   echo "Homebrew already installed."
 fi
 
-if [[ -x /opt/homebrew/bin/brew ]]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-else
-  echo "brew not found in PATH after installation." >&2
+if [[ ! -x "$BREW" ]]; then
+  echo "Error: $BREW not found after installing Homebrew." >&2
   exit 1
 fi
+eval "$("$BREW" shellenv)"
 
 if ! command -v yadm >/dev/null 2>&1; then
   echo "Installing yadm..."

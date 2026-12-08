@@ -8,8 +8,8 @@ Personal macOS dotfiles (Apple Silicon, Homebrew in `/opt/homebrew`, German keyb
 - **Stage every change, never commit or push.** Stage explicit file paths (`yadm add -f -- <path>`), never directories or globs. Only when the user asks for a commit, run `dots commit` (the message is always `update`).
 - Never write secrets, private hostnames or private repo names into a plaintext file ([yadm.md](.docs/yadm.md#secrets-git-crypt)). The one exception: private repos of custom Tinycast extensions go in `extensions` in `030-tinycast-extensions.sh`.
 - Don't hand-edit files that an app or a build writes (`app`, `build` and the generated parts of `hybrid` below). Change them in the app or in the sources.
-- Don't run `yadm bootstrap`, `dots init` or `brew bundle`: they prompt for sudo, rebuild the Dock and uninstall software.
-- Before you change a component, read its doc. After the change, update the doc and stage it with the change.
+- Don't run `yadm bootstrap`, `dots init`, `brew bundle install` (or a bare `brew bundle`) or `brew bundle cleanup --force`: they prompt for sudo, rebuild the Dock and uninstall software. The read-only `brew bundle` commands in [homebrew.md](.docs/homebrew.md) are fine.
+- Before you change a component, read its doc. After the change, run `dots check` and fix what it reports, then update the doc and stage it with the change.
 - Of the `code` plugin's skills, only `code:conventions` applies here.
 
 ## Docs
@@ -20,7 +20,7 @@ Personal macOS dotfiles (Apple Silicon, Homebrew in `/opt/homebrew`, German keyb
 | [bootstrap.md](.docs/bootstrap.md) | `.init.sh`, `yadm bootstrap` and its steps, macOS defaults, Dock, PATH for GUI apps |
 | [homebrew.md](.docs/homebrew.md) | `.Brewfile`: all installed software |
 | [zsh.md](.docs/zsh.md) | `.zprofile`, `.zshrc` |
-| [bin.md](.docs/bin.md) | `~/.bin`: `dots`, `model` |
+| [bin.md](.docs/bin.md) | `~/.bin`: `dots` (including `dots check`), `model` |
 | [git.md](.docs/git.md) | `.gitconfig`, commit signing, git-get and `.git-repos` |
 | [ssh.md](.docs/ssh.md) | `.ssh/config`, 1Password SSH agent |
 | [karabiner.md](.docs/karabiner.md) | Karabiner-Elements: every keybinding, written in TypeScript |
@@ -47,6 +47,6 @@ Every doc in `.docs/` covers one component and has the same sections. New docs f
 ```
 
 - **Tracked**: `yes`, `no` or `🔒` (tracked and encrypted with git-crypt).
-- **Managed by**: `manual` (written by hand: edit it), `app` (the app writes it from its settings window or TUI and rewrites it on every change: change it there, then review and stage the rewrite), `build` (generated from sources in this repo: edit the sources and rebuild) or `hybrid` (several of these; the Purpose column says which part comes from where).
+- **Managed by**: `manual` (written by hand: edit it), `app` (the app writes it from its settings window or TUI and rewrites it on every change: change it there, then review and stage the rewrite), `build` (generated from sources in this repo: edit the sources and rebuild) or `hybrid` (several of these; the Purpose column says which part comes from where). An untracked file names the program that writes it instead (`npm`, `zsh`, `bootstrap`, …).
 
-To add a tool: put its config under `~/.config/<tool>/` when the tool supports that, add the tool to `.Brewfile`, stage only config files (no caches or state), add a `bootstrap.d` step when setup needs more than files, and write its doc. `README.md` stays user-facing and covers bootstrap only.
+To add a tool: put its config under `~/.config/<tool>/` when the tool supports that, add the tool to `.Brewfile`, stage only config files (no caches or state), add a `bootstrap.d` step when setup needs more than files, and write its doc. A new check belongs in `dots check` ([bin.md](.docs/bin.md)). `README.md` stays user-facing and covers bootstrap only.

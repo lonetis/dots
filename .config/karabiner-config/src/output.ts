@@ -17,3 +17,13 @@ export function writeOutput({ label, path, text, updated }: Output): void {
   writeFileSync(path, updated, 'utf-8')
   console.log(`✓ ${label} updated.`)
 }
+
+/** Reports whether the output already holds what the sources generate; writes nothing. */
+export function checkOutput({ label, path, text, updated }: Output): boolean {
+  if (updated === text) {
+    console.log(`✓ ${label}: up to date.`)
+    return true
+  }
+  console.error(`✗ ${label}: differs from what the sources generate; npm run build rewrites ${path}.`)
+  return false
+}

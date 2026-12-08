@@ -7,8 +7,9 @@
     "node": ">=26"
   },
   "scripts": {
-    "build": "npm run check && npm run helper && node src/index.ts",
-    "check": "tsc",
+    "build": "npm run typecheck && npm run helper && node src/index.ts",
+    "check": "npm run typecheck && go -C ../omniwm/helper vet && KARABINER_CHECK=1 node src/index.ts",
+    "typecheck": "tsc",
     "helper": "go -C ../omniwm/helper vet && go -C ../omniwm/helper build -trimpath -ldflags='-s -w' -o omniwm-helper .",
     "update": "npm update"
   },

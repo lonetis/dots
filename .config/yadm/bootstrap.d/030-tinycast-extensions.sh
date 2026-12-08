@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# A glob over an empty folder expands to nothing instead of to itself.
+shopt -s nullglob
 
 # Custom Raycast extensions, built from source and installed into Tinycast, which runs Raycast
 # extensions. Each repo gets its own checkout managed by this script (separate from any dev

@@ -129,6 +129,8 @@ brew "rclone"
 brew "rust"
 # Web crawling & scraping framework
 brew "scrapy"
+# Static analysis and lint tool, for (ba)sh scripts
+brew "shellcheck"
 # Simple keystroke visualizer
 brew "showkey"
 # SOcket CAT: netcat on steroids

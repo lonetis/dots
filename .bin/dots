@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-warn() { printf '\033[31m%s\033[0m\n' "$*" >&2; }
+# Colors only on a terminal, so piped output (and agents reading it) gets plain text.
+if [[ -t 1 ]]; then
+  green=$'\033[32m' red=$'\033[31m' reset=$'\033[0m'
+else
+  green='' red='' reset=''
+fi
+
+warn() { printf '%s%s%s\n' "$red" "$*" "$reset" >&2; }
 
 usage() {
   cat <<EOF
@@ -10,6 +17,7 @@ dots — yadm dotfiles helper
 Usage:
   dots status        Show yadm working-tree status
   dots diff          Review all changes in hunk (terminal diff viewer)
+  dots check         Lint scripts, check the Karabiner build and git-crypt
   dots edit          Open yadm-managed dotfiles in VS Code
   dots add <path>... Stage files into yadm (bypasses gitignore via -f)
   dots commit        Commit staged changes with message "update"
@@ -27,6 +35,85 @@ cmd_diff() {
   # yadm enter exports GIT_DIR/GIT_WORK_TREE so hunk sees the yadm repo; untracked
   # files are excluded because the work tree is all of $HOME.
   yadm enter hunk diff HEAD --exclude-untracked
+}
+
+check_shell_scripts() {
+  local tracked path scripts=() shebang='^#!.*[/ ](ba)?sh$'
+  tracked="$(yadm ls-files)" || return 1
+  while IFS= read -r path; do
+    if [[ "$(head -n 1 "$path" 2>/dev/null)" =~ $shebang ]]; then
+      scripts+=("$path")
+    fi
+  done <<<"$tracked"
+
+  if command -v shellcheck >/dev/null 2>&1; then
+    shellcheck --severity=warning "${scripts[@]}"
+    return
+  fi
+  for path in "${scripts[@]}"; do
+    bash -n "$path" || return 1
+  done
+  echo "shellcheck isn't installed (it's in .Brewfile), so only the syntax was checked"
+  return 1
+}
+
+# Bootstrap runs its steps, the Tinycast Scripts extension its scripts and Karabiner
+# ~/.bin by executing the file, so a lost executable bit breaks them.
+check_executable_bits() {
+  local staged meta path failed=0
+  staged="$(yadm ls-files --stage)" || return 1
+  while IFS=$'\t' read -r meta path; do
+    if [[ "$(head -c 2 "$path" 2>/dev/null)" == '#!' && ("${meta%% *}" != 100755 || ! -x "$path") ]]; then
+      echo "$path has a shebang but isn't executable: chmod +x it, then stage it"
+      failed=1
+    fi
+  done <<<"$staged"
+  return "$failed"
+}
+
+check_karabiner() {
+  local dir="$HOME/.config/karabiner-config"
+  if [[ ! -d "$dir/node_modules" ]]; then
+    echo "$dir has no node_modules: run npm ci there"
+    return 1
+  fi
+  npm --prefix "$dir" run --silent check
+}
+
+# git-crypt status exits 0 even when a file that .gitattributes marks for encryption was
+# committed or staged in plaintext; it only prints a warning.
+check_encryption() {
+  local output
+  output="$(yadm git-crypt status -e 2>&1)" || { printf '%s\n' "$output"; return 1; }
+  if grep -q 'WARNING' <<<"$output"; then
+    printf '%s\n' "$output"
+    return 1
+  fi
+}
+
+# Runs one check and prints its result, with the check's output when it fails.
+run_check() {
+  local label="$1" output
+  shift
+  if output="$("$@" 2>&1)"; then
+    printf '%s✓%s %s\n' "$green" "$reset" "$label"
+    return 0
+  fi
+  printf '%s✗%s %s\n' "$red" "$reset" "$label"
+  if [[ -n "$output" ]]; then
+    printf '%s\n' "$output" | sed 's/^/    /'
+  fi
+  return 1
+}
+
+cmd_check() {
+  local failed=0
+  cd "$HOME"
+  run_check "shell scripts (shellcheck)" check_shell_scripts || failed=1
+  run_check "executable bits" check_executable_bits || failed=1
+  run_check "karabiner config, omniwm helper and generated files" check_karabiner || failed=1
+  run_check "git-crypt encryption" check_encryption || failed=1
+  return "$failed"
 }
 
 cmd_edit() {
@@ -69,6 +156,7 @@ cmd_init() {
 case "${1:-}" in
   status)            cmd_status ;;
   diff)              cmd_diff ;;
+  check)             cmd_check ;;
   edit)              cmd_edit ;;
   add)               shift; cmd_add "$@" ;;
   commit)            cmd_commit ;;

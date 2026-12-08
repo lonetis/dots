@@ -35,6 +35,7 @@ Paths marked `filter=git-crypt diff=git-crypt` in `.gitattributes` are encrypted
 | Task | Command |
 |---|---|
 | Show status | `yadm status` |
+| Check scripts, the Karabiner build and encryption | `dots check` |
 | List tracked files / check one | `yadm list -a` / `yadm ls-files --error-unmatch <path>` |
 | Review changes | `yadm diff`, `yadm diff --cached` |
 | Stage a new file, or edits inside a directory | `yadm add -f -- <path>` |

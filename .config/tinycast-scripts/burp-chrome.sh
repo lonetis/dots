@@ -222,7 +222,9 @@ case "$trust" in
         if [[ -n "$ca_pem" ]]; then
             fp="$(openssl x509 -in "$ca_pem" -noout -fingerprint -sha1 | sed 's/.*=//; s/://g')"
             [[ -f "$keychain" ]] || keychain="login.keychain"
-            if security find-certificate -a -Z "$keychain" 2>/dev/null | grep -qi "$fp"; then
+            # A here-string, not a pipe: under pipefail, grep -q quitting at the first
+            # match can kill `security` with SIGPIPE and fail the whole test.
+            if grep -qi "$fp" <<<"$(security find-certificate -a -Z "$keychain" 2>/dev/null)"; then
                 trust_note="Burp CA already trusted in $(basename "$keychain")."
             elif echo "Adding Burp CA to $(basename "$keychain") — authorize the prompt…" \
                  && security add-trusted-cert -r trustRoot -p ssl -k "$keychain" "$ca_pem"; then
@@ -244,7 +246,8 @@ esac
 if [[ "$isolated" == "1" ]]; then echo "Launching $name → profile: $profile"; else echo "Launching $name → your existing $name profiles"; fi
 # `open -n` forces a SEPARATE Chrome instance even when Chrome is already running.
 # Launching the binary directly (or `open` without -n) would just focus the running
-# Chrome and drop our flags. The unique --user-data-dir keeps this instance isolated.
+# Chrome and drop our flags. A fresh or persistent profile's own --user-data-dir keeps
+# the instance isolated.
 open -na "$chrome_app" --args "${chrome_args[@]}" "$start_url"
 
 if [[ "$wipe_profile" == "1" ]]; then

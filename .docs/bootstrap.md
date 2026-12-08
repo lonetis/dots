@@ -19,7 +19,7 @@ Sets up a Mac from scratch, or brings an existing one up to date: Homebrew, yadm
 | `011-brew-update.sh` | `brew update` |
 | `012-brew-bundle.sh` | `brew bundle install --global`, then `brew bundle cleanup --global --force`, which **uninstalls everything not in `.Brewfile`** |
 | `013-brew-cleanup.sh` | `brew cleanup --prune=all`, `brew autoremove` |
-| `020-dock.sh` | Rebuilds the Dock with `dockutil` |
+| `020-dock.sh` | Rebuilds the Dock with `dockutil`, leaving out (with a warning) apps that aren't installed |
 | `030-tinycast-extensions.sh` | Installs the latest custom Raycast extensions into Tinycast, uninstalls removed ones and restarts Tinycast, see [tinycast.md](tinycast.md) |
 | `031-omniwm-helper.sh` | Builds the OmniWM helper, which isn't tracked, see [omniwm.md](omniwm.md#helper) |
 
@@ -29,6 +29,7 @@ Sets up a Mac from scratch, or brings an existing one up to date: Homebrew, yadm
 - `bootstrap` asks for the admin password once and validates it. It exports a `SUDO_ASKPASS` helper and keeps the sudo timestamp fresh, because brew resets it on every call, so steps can use plain `sudo`. It puts Homebrew's directories on PATH, so the steps after `000` find a Homebrew installed there, then runs every `bootstrap.d/*.sh` in sort order and stops at the first failing step, including one that isn't executable.
 - Prefix ranges: `000–009` prerequisites (Homebrew itself first) and system settings, `010–019` Homebrew packages, `020–029` Dock, `030–039` apps built from source.
 - `002-path.sh` holds the one PATH for GUI contexts. launchd's user PATH (`launchctl config user path`) applies after a reboot; Karabiner reads its file at once.
+- `020-dock.sh` checks each app before adding it, because `dockutil` adds a missing app as a dead `?` icon.
 
 ## Changing it
 
@@ -40,4 +41,5 @@ Sets up a Mac from scratch, or brings an existing one up to date: Homebrew, yadm
 
 - The git-crypt key at `~/.git-crypt` before the first run ([yadm.md](yadm.md)).
 - Sign in to the App Store before `brew bundle` installs the `mas` apps.
+- Install Rex (`/Applications/Rex.app`, Hyper + d) by hand: Homebrew has no cask for it. Step `020` leaves it out of the Dock until it's there.
 - Everything else that bootstrap can't do is listed in the doc of each component.

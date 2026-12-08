@@ -3,8 +3,6 @@ set -euo pipefail
 
 # Manual: https://github.com/kcrawford/dockutil
 
-dockutil --remove all --no-restart
-
 apps=(
   "/Applications/Safari.app"
   "/Applications/Google Chrome.app"
@@ -14,7 +12,7 @@ apps=(
   "/Applications/Claude.app"
   "/Applications/ChatGPT.app"
   "/Applications/Visual Studio Code.app"
-  "/Applications/Rex Beta.app"
+  "/Applications/Rex.app"
   "/Applications/Burp Suite.app"
   "/System/Applications/TextEdit.app"
   "/Applications/Xcode.app"
@@ -30,15 +28,18 @@ apps=(
   "/System/Applications/System Settings.app"
 )
 
-# Apps
+dockutil --remove all --no-restart
+
+# dockutil adds a missing app as a dead "?" icon, so skip apps that aren't installed (yet).
 for app in "${apps[@]}"; do
-  dockutil --add "$app" --no-restart
+  if [[ -d "$app" ]]; then
+    dockutil --add "$app" --no-restart
+  else
+    echo "Warning: $app is not installed, leaving it out of the Dock" >&2
+  fi
 done
 
-# Apps folder
 dockutil --add /Applications --view grid --display folder --sort name --no-restart
-
-# Downloads folder
-dockutil --add ~/Library/Mobile\ Documents/com\~apple\~CloudDocs/Downloads --view grid --display folder --sort dateadded --no-restart
+dockutil --add "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Downloads" --view grid --display folder --sort dateadded --no-restart
 
 killall Dock

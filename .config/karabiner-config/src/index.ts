@@ -11,8 +11,8 @@
 //   conflicts.ts    build-time check for duplicate bindings
 //   karabiner-json.ts             puts the rules into karabiner.json
 //   omniwm-settings.ts, luau.ts   generates the workspaces and app rules in OmniWM's settings.luau
-//   output.ts       writes each output when it changed
-//   config.ts       output paths, overridable through the environment
+//   output.ts       writes each output when it changed, or only checks it
+//   config.ts       output paths and check mode, set through the environment
 
 import { complexModifications } from 'karabiner.ts'
 import { config } from './config.ts'
@@ -20,7 +20,7 @@ import { assertNoConflicts } from './conflicts.ts'
 import { karabinerJsonOutput } from './karabiner-json.ts'
 import { layers } from './layers/index.ts'
 import { omniwmSettingsOutput } from './omniwm-settings.ts'
-import { writeOutput } from './output.ts'
+import { checkOutput, writeOutput } from './output.ts'
 import { rules } from './rules/index.ts'
 
 const parameters = {
@@ -33,4 +33,10 @@ const karabinerRules = complexModifications([...rules, ...layers], parameters)
 assertNoConflicts(karabinerRules.rules)
 
 const outputs = [omniwmSettingsOutput(), karabinerJsonOutput(config.karabinerJson, config.karabinerProfile, karabinerRules)]
-outputs.forEach(writeOutput)
+if (config.checkOnly) {
+  // Every output is checked, so one run reports all that are out of date.
+  const results = outputs.map(checkOutput)
+  if (results.includes(false)) process.exitCode = 1
+} else {
+  outputs.forEach(writeOutput)
+}

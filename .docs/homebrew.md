@@ -18,8 +18,9 @@
 ## Changing it
 
 - Add or remove entries in the format above. Homebrew disabled `brew bundle dump --describe`, so write the comment yourself.
-- To find what's missing, compare a plain `brew bundle dump --file=<tmp>` with `.Brewfile`. `brew bundle cleanup --global` without `--force` only lists what bootstrap would remove.
-- Don't run `brew bundle` or bootstrap unless the user asks; agents never run `brew bundle cleanup --force`.
+- An entry you add is installed by the next bootstrap. When it's needed sooner, install just that package (`brew install <name>`, `brew install --cask <name>`, …), so the Brewfile and the machine agree.
+- These are read-only and safe to run: `brew bundle dump --file=<tmp>`, to compare with `.Brewfile` and find what's missing, and `brew bundle cleanup --global` without `--force`, which lists what bootstrap would remove. `brew bundle check --global` also fails when an npm package is merely outdated, so it doesn't show drift.
+- Don't run `brew bundle install` (or a bare `brew bundle`) or bootstrap unless the user asks; agents never run `brew bundle cleanup --force`.
 
 ## Per-machine setup
 
