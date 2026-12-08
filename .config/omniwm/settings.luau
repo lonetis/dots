@@ -1839,10 +1839,10 @@ local settings: OmniWMSettings = {
         widgets = {},
     },
     statusBar = {
-        enabled = true,
+        enabled = false,
         showAppNames = false,
-        showIcon = true,
-        showLayout = false,
+        showIcon = false,
+        showLayout = true,
         showWorkspaceName = false,
         useWorkspaceId = false,
     },
@@ -2162,7 +2162,7 @@ local settings: OmniWMSettings = {
         {
             displayName = "T",
             id = "AE540E80-0B4A-5BE6-92A8-AD1425A3016B",
-            layoutType = "niri",
+            layoutType = "dwindle",
             monitorAssignment = {
                 type = "main",
             },
