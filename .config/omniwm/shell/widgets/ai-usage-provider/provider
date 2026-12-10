@@ -15,7 +15,9 @@ claude_config=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
 ccstatusline_cache=${AI_USAGE_CCSTATUSLINE_CACHE:-$HOME/.cache/ccstatusline/usage-$(print -rn -- $claude_config | shasum -a 256 | cut -c1-16)}
 work_environment=${AI_USAGE_WORK_ENVIRONMENT:-obpmof5e6ahyvo33iwr7ukqxc4}
 work_token_variable=${AI_USAGE_WORK_TOKEN_VARIABLE:-NDS_CLAUDE_CODE_OAUTH_TOKEN}
-work_model=${AI_USAGE_WORK_MODEL:-claude-haiku-5-5}
+work_model=${AI_USAGE_WORK_MODEL:-claude-fable-5-2}
+# The model's own weekly limit in the headers names no model, so it gets the model's family name.
+work_model_name=${(C)${${work_model#claude-}%%-*}}
 codex_auth=${CODEX_HOME:-$HOME/.codex}/auth.json
 
 # In bar order; each id has a fetch_<id> function, a name for the popout, an optional badge for
@@ -28,7 +30,8 @@ typeset -A apps=(claude_private com.anthropic.claudefordesktop claude_work com.a
 
 # The last limits each account reported and when; they stay on the bar, dimmed, while its fetch fails.
 typeset -A limits updated errors
-# Set by every fetch_<id>: a JSON array of {seconds, percent, resetsAt}, or the error message.
+# Set by every fetch_<id>: a JSON array of {seconds, percent, resetsAt, scope}, or the error message.
+# `scope` names the model a limit applies to; limits without one apply to every model.
 fetched=
 manual=0
 private_blocked_until=0
@@ -92,7 +95,8 @@ fetch_claude_private() {
         # A cache that holds an error yields nothing and falls through to the endpoint.
         if (( EPOCHSECONDS - cache_mtime < interval )) && fetched=$(jq -c "$jq_epoch"'select(.error == null) | [
                 (select(.sessionResetAt != null) | {seconds: 18000, percent: .sessionUsage, resetsAt: (.sessionResetAt | epoch)}),
-                (select(.weeklyUsage != null) | {seconds: 604800, percent: .weeklyUsage, resetsAt: (.weeklyResetAt | epoch)})]
+                (select(.weeklyUsage != null) | {seconds: 604800, percent: .weeklyUsage, resetsAt: (.weeklyResetAt | epoch)}),
+                (select(.fableUsage != null) | {seconds: 604800, percent: .fableUsage, resetsAt: (.fableResetAt | epoch), scope: "Fable"})]
             ' -- $ccstatusline_cache.json 2>/dev/null) && [[ -n $fetched ]]; then
             return 0
         fi
@@ -128,7 +132,9 @@ fetch_claude_private() {
     }
     fetched=$(jq -c "$jq_epoch"'[
         (.five_hour | select(.utilization != null) | {seconds: 18000, percent: .utilization, resetsAt: (.resets_at | epoch)}),
-        (.seven_day | select(.utilization != null) | {seconds: 604800, percent: .utilization, resetsAt: (.resets_at | epoch)})]
+        (.seven_day | select(.utilization != null) | {seconds: 604800, percent: .utilization, resetsAt: (.resets_at | epoch)}),
+        (.limits[]? | select(.group == "weekly" and .scope.model.display_name != null)
+            | {seconds: 604800, percent: (.percent_precise // .percent), resetsAt: (.resets_at | epoch), scope: .scope.model.display_name})]
     ' <<<"$response") || {
         fetched="Unexpected answer from the Claude usage endpoint"
         return 1
@@ -136,7 +142,8 @@ fetch_claude_private() {
 }
 
 # The NDS token from 1Password only has the user:inference scope, which the usage endpoint
-# refuses, so a 1-token message reads the limits from its rate limit headers instead. The token
+# refuses, so a 1-token message reads the limits from its rate limit headers instead. Sent to
+# Fable, the headers also carry Fable's own weekly limit as the window `7d_<code>`. The token
 # stays in memory: 1Password asks once per start, and again only after a click, never on a timer.
 fetch_claude_work() {
     local headers
@@ -163,13 +170,14 @@ fetch_claude_work() {
         fetched=$headers
         return 1
     }
-    fetched=$(jq -Rnc '
-        [inputs | capture("^anthropic-ratelimit-unified-(?<window>[0-9]+[hd])-(?<field>utilization|reset): *(?<value>[0-9.]+)"; "i")]
-        | group_by(.window)
+    fetched=$(jq -Rnc --arg model_name "$work_model_name" '
+        [inputs | capture("^anthropic-ratelimit-unified-(?<window>[0-9]+[hd])(?<scoped>_[a-z0-9]+)?-(?<field>utilization|reset): *(?<value>[0-9.]+)"; "i")]
+        | group_by([.window, .scoped])
         | map(.[0].window as $window | {
             seconds: (($window[:-1] | tonumber) * (if $window[-1:] == "h" then 3600 else 86400 end)),
             percent: ((map(select(.field == "utilization"))[0].value | tonumber) * 100),
-            resetsAt: (map(select(.field == "reset"))[0].value | tonumber)})
+            resetsAt: (map(select(.field == "reset"))[0].value | tonumber),
+            scope: (if .[0].scoped == null then null else $model_name end)})
     ' <<<"${headers//$'\r'/}") || {
         fetched="Unexpected rate limit headers from the Claude API"
         return 1
@@ -209,7 +217,7 @@ publish() {
         [[ -n ${errors[$id]+set} ]] || continue
         accounts+=("$(jq -nc --arg id $id --arg name ${names[$id]} --arg badge "${badges[$id]:-}" --arg app ${apps[$id]} \
             --argjson limits "${limits[$id]:-[]}" --argjson updated "${updated[$id]:-null}" --arg error "${errors[$id]}" '
-            {id: $id, name: $name, app: $app, limits: ($limits | sort_by(.seconds) | map(with_entries(select(.value != null))))}
+            {id: $id, name: $name, app: $app, limits: ($limits | sort_by(.seconds, .scope // "") | map(with_entries(select(.value != null))))}
             + (if $badge == "" then {} else {badge: $badge} end)
             + (if $updated == null then {} else {updatedAt: $updated} end)
             + (if $error == "" then {} else {error: $error} end)')")

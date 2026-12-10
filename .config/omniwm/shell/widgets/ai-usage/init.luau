@@ -1,5 +1,6 @@
 -- Bar readout of the usage limits of the Claude and ChatGPT accounts: each account's app icon, its
--- badge and the percentage of every limit, shortest window first. A click opens the details. The
+-- badge and the percentage of every limit that applies to all models, shortest window first. A
+-- click opens the details, which add the limits of single models such as Fable. The
 -- ai-usage-provider component's program pushes the accounts here with `shell trigger`.
 
 local look = require("../lib/look")
@@ -40,17 +41,21 @@ local function accountRow(ctx: Context, account)
         row[#row + 1] = look.text{ text = account.badge, size = look.px(ctx, "small"), weight = "semibold",
             role = "secondary" }
     end
-    for index, limit in account.limits do
-        if index > 1 then
-            row[#row + 1] = look.text{ text = "·", size = size, role = "secondary" }
+    local shown = 0
+    for _, limit in account.limits do
+        if not limit.scope then
+            if shown > 0 then
+                row[#row + 1] = look.text{ text = "·", size = size, role = "secondary" }
+            end
+            row[#row + 1] = look.text{ text = ctx.format.percent(limit.percent / 100), size = size,
+                color = color(account, limit) }
+            shown += 1
         end
-        row[#row + 1] = look.text{ text = ctx.format.percent(limit.percent / 100), size = size,
-            color = color(account, limit) }
     end
     if account.error then
         row[#row + 1] = look.glyph{ name = "exclamationmark.triangle", size = look.px(ctx, "small"),
             color = "secondaryForeground" }
-    elseif #account.limits == 0 then
+    elseif shown == 0 then
         row[#row + 1] = look.text{ text = "—", size = size }
     end
     return ui.row(row)
@@ -67,14 +72,22 @@ function render(ctx: Context)
     return look.bar(ctx, content)
 end
 
+local function window(seconds: number): string
+    if seconds == 604800 then
+        return "weekly"
+    end
+    if seconds % 3600 == 0 then
+        return string.format("%d-hour", seconds // 3600)
+    end
+    return string.format("%d-minute", seconds // 60)
+end
+
 local function title(limit): string
-    if limit.seconds == 604800 then
-        return "Weekly limit"
+    local name = window(limit.seconds) .. " limit"
+    if limit.scope then
+        return limit.scope .. " " .. name
     end
-    if limit.seconds % 3600 == 0 then
-        return string.format("%d-hour limit", limit.seconds // 3600)
-    end
-    return string.format("%d-minute limit", limit.seconds // 60)
+    return string.upper(string.sub(name, 1, 1)) .. string.sub(name, 2)
 end
 
 local function remaining(seconds: number): string
