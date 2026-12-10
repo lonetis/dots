@@ -13,9 +13,9 @@ return {
                 "scratchpads",
             },
             trailing = {
+                "meters",
                 "ai-usage-provider",
                 "ai-usage",
-                "meters",
             },
             workspaceBar = {
                 fullWidth = true,
