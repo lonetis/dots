@@ -1,0 +1,138 @@
+-- Bar readout of the usage limits of the Claude and ChatGPT accounts: each account's app icon, its
+-- badge and the percentage of every limit, shortest window first. A click opens the details. The
+-- ai-usage-provider component's program pushes the accounts here with `shell trigger`.
+
+local look = require("../lib/look")
+
+local HOT = 90
+local TRACK = "foreground/0.08"
+
+function trigger(_ctx: Context, event)
+    if event.name ~= "accounts" then
+        return
+    end
+    local accounts, err = json.decode(event.value or "")
+    if err then
+        omniwm.log("ai-usage: invalid accounts: " .. err)
+        return
+    end
+    local ok, storeErr = omniwm.store.set("accounts", accounts)
+    if not ok then
+        omniwm.log("ai-usage: saving the accounts failed: " .. tostring(storeErr))
+    end
+end
+
+local function accounts(): { any }
+    return omniwm.store.get("accounts") or {}
+end
+
+local function color(account, limit): string?
+    return if limit.percent >= HOT then "warning" elseif account.error then "secondaryForeground" else nil
+end
+
+local function accountRow(ctx: Context, account)
+    local scale = look.scale(ctx)
+    local size = look.px(ctx, "text")
+    local icon = look.px(ctx, "symbol")
+    local row = { key = account.id, gap = 3 * scale,
+        ui.icon{ app = account.app, w = icon, h = icon, placeholder = "sparkles" } }
+    if account.badge then
+        row[#row + 1] = look.text{ text = account.badge, size = look.px(ctx, "small"), weight = "semibold",
+            role = "secondary" }
+    end
+    for index, limit in account.limits do
+        if index > 1 then
+            row[#row + 1] = look.text{ text = "·", size = size, role = "secondary" }
+        end
+        row[#row + 1] = look.text{ text = ctx.format.percent(limit.percent / 100), size = size,
+            color = color(account, limit) }
+    end
+    if account.error then
+        row[#row + 1] = look.glyph{ name = "exclamationmark.triangle", size = look.px(ctx, "small"),
+            color = "secondaryForeground" }
+    elseif #account.limits == 0 then
+        row[#row + 1] = look.text{ text = "—", size = size }
+    end
+    return ui.row(row)
+end
+
+function render(ctx: Context)
+    local content = { gap = 12 * look.scale(ctx), onClick = ui.popout, help = "Show AI usage" }
+    for _, account in accounts() do
+        content[#content + 1] = accountRow(ctx, account)
+    end
+    if #content == 0 then
+        content[1] = look.text{ text = "AI usage …", size = look.px(ctx, "text"), role = "secondary" }
+    end
+    return look.bar(ctx, content)
+end
+
+local function title(limit): string
+    if limit.seconds == 604800 then
+        return "Weekly limit"
+    end
+    if limit.seconds % 3600 == 0 then
+        return string.format("%d-hour limit", limit.seconds // 3600)
+    end
+    return string.format("%d-minute limit", limit.seconds // 60)
+end
+
+local function remaining(seconds: number): string
+    local days = seconds // 86400
+    local hours = (seconds % 86400) // 3600
+    local minutes = (seconds % 3600) // 60
+    if days > 0 then
+        return string.format("%dd %dh", days, hours)
+    end
+    if hours > 0 then
+        return string.format("%dh %dm", hours, minutes)
+    end
+    return string.format("%dm", math.max(minutes, 1))
+end
+
+local function limitBlock(ctx: Context, account, limit, inner: number)
+    local resets = if limit.resetsAt
+        then "Resets " .. (ctx.format.date(limit.resetsAt, "EEEjmm") or "?")
+            .. " · in " .. remaining(math.max(limit.resetsAt - ctx.data.seconds, 0))
+        else "No window running"
+    return ui.column{ w = inner, gap = 6, center = false,
+        ui.row{ w = inner, gap = 8,
+            look.text{ text = title(limit), size = 13, grow = 1 },
+            look.text{ text = ctx.format.percent(limit.percent / 100), size = 13, weight = "medium",
+                color = color(account, limit) } },
+        ui.progress{ value = math.clamp(limit.percent / 100, 0, 1), w = inner, h = 4, radius = 2, fill = TRACK,
+            color = if limit.percent >= HOT then "warning" else "accent" },
+        look.text{ text = resets, size = 11, color = "secondaryForeground", maxWidth = inner } }
+end
+
+local function accountGroup(ctx: Context, account, width: number, inner: number)
+    local header = { w = inner, gap = 8,
+        ui.icon{ app = account.app, w = 18, h = 18, placeholder = "sparkles" },
+        look.text{ text = account.name, size = 13, weight = "semibold", grow = 1 } }
+    if account.updatedAt then
+        header[#header + 1] = look.text{ text = "Updated " .. (ctx.format.date(account.updatedAt, "jmm") or "?"),
+            size = 11, color = "secondaryForeground" }
+    end
+    local group = { key = account.id, w = width, gap = 12, ui.row(header) }
+    for _, limit in account.limits do
+        group[#group + 1] = limitBlock(ctx, account, limit, inner)
+    end
+    if account.error then
+        group[#group + 1] = look.text{ text = account.error, size = 11, color = "warning", maxWidth = inner, lines = 3 }
+    end
+    return look.group(group)
+end
+
+function popout(ctx: Context)
+    local width = look.panelWidth("ai-usage")
+    local inner = width - 24
+    local props = { w = width + 32, pad = 16, gap = 12, scroll = true }
+    for _, account in accounts() do
+        props[#props + 1] = accountGroup(ctx, account, width, inner)
+    end
+    if #props == 0 then
+        props[1] = look.group{ w = width,
+            look.text{ text = "Waiting for the AI usage program …", size = 13, color = "secondaryForeground" } }
+    end
+    return look.panel(ctx, props)
+end

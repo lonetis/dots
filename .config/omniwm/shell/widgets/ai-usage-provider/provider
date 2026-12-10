@@ -1,0 +1,274 @@
+#!/bin/zsh
+# Program of the ai-usage-provider component (.docs/omniwm.md). Fetches the usage limits of the
+# accounts below every AI_USAGE_INTERVAL seconds and pushes them to the ai-usage widget with
+# `omniwmctl shell trigger`, because only components can run a program and only widgets can open
+# a popout. Speaks OmniShell's JSON Lines protocol on stdin and stdout: it publishes the state
+# topic `attention` while it needs a click, and the click's `refresh` action asks 1Password again.
+
+setopt no_unset pipe_fail
+zmodload zsh/zselect zsh/datetime zsh/stat
+
+interval=${AI_USAGE_INTERVAL:-300}
+widget=${AI_USAGE_WIDGET:-ai-usage}
+rate_limit_backoff=${AI_USAGE_RATE_LIMIT_BACKOFF:-900}
+claude_config=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+ccstatusline_cache=${AI_USAGE_CCSTATUSLINE_CACHE:-$HOME/.cache/ccstatusline/usage-$(print -rn -- $claude_config | shasum -a 256 | cut -c1-16)}
+work_environment=${AI_USAGE_WORK_ENVIRONMENT:-obpmof5e6ahyvo33iwr7ukqxc4}
+work_token_variable=${AI_USAGE_WORK_TOKEN_VARIABLE:-NDS_CLAUDE_CODE_OAUTH_TOKEN}
+work_model=${AI_USAGE_WORK_MODEL:-claude-haiku-5-5}
+codex_auth=${CODEX_HOME:-$HOME/.codex}/auth.json
+
+# In bar order; each id has a fetch_<id> function, a name for the popout, an optional badge for
+# the bar and the bundle id of its app icon.
+account_ids=(claude_private claude_work chatgpt)
+typeset -A names=(claude_private 'Claude private' claude_work 'Claude work' chatgpt ChatGPT)
+typeset -A badges=(claude_private P claude_work W)
+typeset -A apps=(claude_private com.anthropic.claudefordesktop claude_work com.anthropic.claudefordesktop
+    chatgpt com.openai.codex)
+
+# The last limits each account reported and when; they stay on the bar, dimmed, while its fetch fails.
+typeset -A limits updated errors
+# Set by every fetch_<id>: a JSON array of {seconds, percent, resetsAt}, or the error message.
+fetched=
+manual=0
+private_blocked_until=0
+work_token=
+work_token_asked=0
+
+# capture <command…>: prints the command's output; when it fails, prints the first line of its
+# error output instead, or of its output for commands like omniwmctl that report errors there,
+# and fails.
+capture() {
+    local error_file output message
+    error_file=$(mktemp) || return 1
+    if output=$("$@" 2>"$error_file"); then
+        rm -f -- "$error_file"
+        print -r -- "$output"
+    else
+        message=$(head -n 1 -- "$error_file")
+        rm -f -- "$error_file"
+        message=${message:-${output%%$'\n'*}}
+        print -r -- "$1: ${message:-failed}"
+        return 1
+    fi
+}
+
+# request <url> [curl options…]: sends the header lines on stdin, which keeps tokens out of the
+# process list, prints the response and fails with a message unless the server answers 2xx.
+request() {
+    local url=$1 response code
+    shift
+    response=$(curl --silent --show-error --max-time 20 --header @- --write-out '\n%{http_code}' "$@" -- "$url" 2>&1) || {
+        print -r -- "${response%%$'\n'*}"
+        return 1
+    }
+    code=${response##*$'\n'}
+    response=${response%$'\n'*}
+    if (( code < 200 || code > 299 )); then
+        print -r -- "HTTP $code$(jq -r 'try (.error.message // .detail // .message) catch empty
+            | select(type == "string") | ": " + .' <<<"$response" 2>/dev/null)"
+        return 1
+    fi
+    print -r -- "$response"
+}
+
+# The ISO 8601 timestamps of the Claude usage endpoint, also in ccstatusline's cache, as epochs,
+# rounded to the second: a window resetting at 20:59:59.63 shows as 21:00.
+jq_epoch='def epoch: if . == null then null else (.[0:19] + "Z" | fromdateiso8601)
+    + ((.[19:] | capture("^\\.(?<fraction>[0-9]+)") | "0." + .fraction | tonumber | round)? // 0)
+    - (.[-6:] | if test("^[+-][0-9]{2}:[0-9]{2}$")
+        then (if .[0:1] == "-" then -1 else 1 end) * ((.[1:3] | tonumber) * 3600 + (.[4:6] | tonumber) * 60)
+        else 0 end) end;'
+
+# The usage endpoint allows only a few requests per account and answers HTTP 429 with
+# `retry-after: 0`. ccstatusline polls it with the same login every 3 minutes while Claude Code
+# runs, so its cache comes first and the endpoint is only asked while Claude Code is idle. Only
+# Claude Code refreshes the short-lived token: refreshing rotates the refresh token, which would
+# log Claude Code out.
+fetch_claude_private() {
+    local cache_mtime blocked credentials token expires response
+    if [[ -r $ccstatusline_cache.json ]]; then
+        cache_mtime=$(zstat +mtime -- $ccstatusline_cache.json) || cache_mtime=0
+        # A cache that holds an error yields nothing and falls through to the endpoint.
+        if (( EPOCHSECONDS - cache_mtime < interval )) && fetched=$(jq -c "$jq_epoch"'select(.error == null) | [
+                (select(.sessionResetAt != null) | {seconds: 18000, percent: .sessionUsage, resetsAt: (.sessionResetAt | epoch)}),
+                (select(.weeklyUsage != null) | {seconds: 604800, percent: .weeklyUsage, resetsAt: (.weeklyResetAt | epoch)})]
+            ' -- $ccstatusline_cache.json 2>/dev/null) && [[ -n $fetched ]]; then
+            return 0
+        fi
+    fi
+    # ccstatusline's lock holds `blockedUntil` after it was rate-limited itself.
+    if [[ -r $ccstatusline_cache.lock ]]; then
+        blocked=$(jq -r '.blockedUntil // 0 | floor' -- $ccstatusline_cache.lock 2>/dev/null) || blocked=0
+        (( ${blocked:-0} > private_blocked_until )) && private_blocked_until=$blocked
+    fi
+    if (( private_blocked_until > EPOCHSECONDS )); then
+        fetched="Anthropic rate-limits the usage endpoint, next try at $(strftime %H:%M $private_blocked_until)"
+        return 1
+    fi
+    credentials=$(capture security find-generic-password -s 'Claude Code-credentials' -w) || {
+        fetched=$credentials
+        return 1
+    }
+    token=$(jq -r '.claudeAiOauth.accessToken // empty' <<<"$credentials")
+    expires=$(jq -r '.claudeAiOauth.expiresAt // 0' <<<"$credentials")
+    if [[ -z $token ]] || (( expires / 1000 <= EPOCHSECONDS )); then
+        fetched="Claude Code login expired: run claude to renew it"
+        return 1
+    fi
+    response=$(request https://api.anthropic.com/api/oauth/usage --header 'anthropic-beta: oauth-2025-04-20' \
+        <<<"Authorization: Bearer $token") || {
+        if [[ $response == 'HTTP 429'* ]]; then
+            private_blocked_until=$(( EPOCHSECONDS + rate_limit_backoff ))
+            fetched="Anthropic rate-limits the usage endpoint, next try at $(strftime %H:%M $private_blocked_until)"
+        else
+            fetched=$response
+        fi
+        return 1
+    }
+    fetched=$(jq -c "$jq_epoch"'[
+        (.five_hour | select(.utilization != null) | {seconds: 18000, percent: .utilization, resetsAt: (.resets_at | epoch)}),
+        (.seven_day | select(.utilization != null) | {seconds: 604800, percent: .utilization, resetsAt: (.resets_at | epoch)})]
+    ' <<<"$response") || {
+        fetched="Unexpected answer from the Claude usage endpoint"
+        return 1
+    }
+}
+
+# The NDS token from 1Password only has the user:inference scope, which the usage endpoint
+# refuses, so a 1-token message reads the limits from its rate limit headers instead. The token
+# stays in memory: 1Password asks once per start, and again only after a click, never on a timer.
+fetch_claude_work() {
+    local headers
+    if [[ -z $work_token ]]; then
+        if (( work_token_asked && ! manual )); then
+            fetched="No token from 1Password: click the ⚠ beside the usage to ask again"
+            return 1
+        fi
+        work_token_asked=1
+        work_token=$(capture op run --no-masking --environment "$work_environment" -- printenv "$work_token_variable") || {
+            fetched=$work_token
+            work_token=
+            return 1
+        }
+    fi
+    headers=$(request https://api.anthropic.com/v1/messages --dump-header - --output /dev/null \
+        --header 'anthropic-version: 2023-06-01' --header 'anthropic-beta: oauth-2025-04-20' \
+        --header 'content-type: application/json' \
+        --data "$(jq -nc --arg model $work_model '{model: $model, max_tokens: 1,
+            system: "You are Claude Code, Anthropic'\''s official CLI for Claude.",
+            messages: [{role: "user", content: "."}]}')" \
+        <<<"Authorization: Bearer $work_token") || {
+        [[ $headers == 'HTTP 401'* ]] && work_token=
+        fetched=$headers
+        return 1
+    }
+    fetched=$(jq -Rnc '
+        [inputs | capture("^anthropic-ratelimit-unified-(?<window>[0-9]+[hd])-(?<field>utilization|reset): *(?<value>[0-9.]+)"; "i")]
+        | group_by(.window)
+        | map(.[0].window as $window | {
+            seconds: (($window[:-1] | tonumber) * (if $window[-1:] == "h" then 3600 else 86400 end)),
+            percent: ((map(select(.field == "utilization"))[0].value | tonumber) * 100),
+            resetsAt: (map(select(.field == "reset"))[0].value | tonumber)})
+    ' <<<"${headers//$'\r'/}") || {
+        fetched="Unexpected rate limit headers from the Claude API"
+        return 1
+    }
+}
+
+# Codex's ChatGPT login, which the Codex CLI refreshes.
+fetch_chatgpt() {
+    local token account response
+    if [[ ! -r $codex_auth ]]; then
+        fetched="No Codex login: run codex login"
+        return 1
+    fi
+    token=$(jq -r '.tokens.access_token // empty' "$codex_auth")
+    account=$(jq -r '.tokens.account_id // empty' "$codex_auth")
+    if [[ -z $token ]]; then
+        fetched="The Codex login isn't a ChatGPT login: run codex login"
+        return 1
+    fi
+    response=$(request https://chatgpt.com/backend-api/wham/usage --header "ChatGPT-Account-Id: $account" \
+        <<<"Authorization: Bearer $token") || {
+        fetched=$response
+        return 1
+    }
+    fetched=$(jq -c '[.rate_limit.primary_window, .rate_limit.secondary_window | select(. != null)
+        | {seconds: .limit_window_seconds, percent: .used_percent, resetsAt: .reset_at}]' <<<"$response") || {
+        fetched="Unexpected answer from the ChatGPT usage endpoint"
+        return 1
+    }
+}
+
+# Pushes every account fetched so far to the widget. Null fields are left out because Luau
+# receives JSON null as a value that isn't nil.
+publish() {
+    local id accounts=() output
+    for id in $account_ids; do
+        [[ -n ${errors[$id]+set} ]] || continue
+        accounts+=("$(jq -nc --arg id $id --arg name ${names[$id]} --arg badge "${badges[$id]:-}" --arg app ${apps[$id]} \
+            --argjson limits "${limits[$id]:-[]}" --argjson updated "${updated[$id]:-null}" --arg error "${errors[$id]}" '
+            {id: $id, name: $name, app: $app, limits: ($limits | sort_by(.seconds) | map(with_entries(select(.value != null))))}
+            + (if $badge == "" then {} else {badge: $badge} end)
+            + (if $updated == null then {} else {updatedAt: $updated} end)
+            + (if $error == "" then {} else {error: $error} end)')")
+    done
+    output=$(capture omniwmctl shell trigger "$widget" accounts "$(jq -nc '[inputs]' <<<"${(F)accounts}")") \
+        || print -r -u 2 -- "Pushing to the $widget widget failed: $output"
+    if (( work_token_asked )) && [[ -z $work_token ]]; then
+        jq -nc '["state", "attention", "Click to ask 1Password for the work account'\''s token again"]'
+    else
+        jq -nc '["state", "attention", null]'
+    fi
+}
+
+# Publishes after every account, so one that waits for 1Password doesn't hold up the others.
+refresh() {
+    local id
+    for id in $account_ids; do
+        if fetch_$id; then
+            limits[$id]=$fetched
+            updated[$id]=$EPOCHSECONDS
+            errors[$id]=
+        else
+            errors[$id]=$fetched
+            print -r -u 2 -- "$id: $fetched"
+        fi
+        publish
+    done
+}
+
+# handle <frame>: answers an action frame from OmniShell.
+handle() {
+    local request action
+    request=$(jq -r 'select(.[0] == "action") | .[1]' <<<"$1" 2>/dev/null) || return 1
+    action=$(jq -r 'select(.[0] == "action") | .[2]' <<<"$1" 2>/dev/null) || return 1
+    case $action in
+        refresh)
+            manual=1
+            refresh
+            manual=0
+            jq -nc --arg request $request '["result", $request, true, null]'
+            ;;
+        '') print -r -u 2 -- "Ignored frame: $1" ;;
+        *) jq -nc --arg request $request --arg action $action '["result", $request, false, "Unknown action \($action)"]' ;;
+    esac
+}
+
+refresh
+while true; do
+    zselect -t $(( interval * 100 )) -r 0
+    case $? in
+        0)
+            # OmniWM closes stdin before it stops the provider.
+            IFS= read -r line || exit 0
+            handle "$line" || print -r -u 2 -- "Invalid frame: $line"
+            ;;
+        1) refresh ;;
+        *)
+            print -r -u 2 -- "Waiting for stdin failed"
+            exit 1
+            ;;
+    esac
+done

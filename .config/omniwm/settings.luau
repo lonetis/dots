@@ -1831,7 +1831,17 @@ local settings: OmniWMSettings = {
         labels = {},
     },
     shellPermissions = {
-        programs = {},
+        programs = {
+            {
+                command = {
+                    "provider",
+                },
+                denied = false,
+                name = "ai-usage-provider",
+                sha256 = "949570bc2b6d764158459c35032b5c2effab2935fd6257813de052e5d4389bcc",
+                source = "/Users/louis/.config/omniwm/shell/widgets/ai-usage-provider",
+            },
+        },
         services = {
             lyrics = true,
             weather = true,
