@@ -179,6 +179,8 @@ cask "1password"
 cask "1password-cli@beta"
 # View, print, and comment on PDF documents
 cask "adobe-acrobat-reader"
+# Terminal interface for Antigravity agents
+cask "antigravity-cli"
 # Tool to flash OS images to SD cards & USB drives
 cask "balenaetcher"
 # Web browser focusing on privacy

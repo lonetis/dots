@@ -6,7 +6,6 @@
   "permissions": {
     "defaultMode": "bypassPermissions"
   },
-  "model": "opus",
   "hooks": {
     "SessionStart": [
       {
@@ -46,6 +45,30 @@
   },
   "extraKnownMarketplaces": {},
   "effortLevel": "xhigh",
+  "pluginConfigs": {
+    "cc-plugin-agents-md@builtin": {
+      "options": {
+        "instructionFiles": "claude-md-and-agents-md"
+      }
+    }
+  },
+  "tui": "fullscreen",
+  "voice": {
+    "enabled": true
+  },
+  "skipDangerousModePermissionPrompt": true,
+  "skipWorkflowUsageWarning": true,
+  "claudeMdExcludes": [
+    "/Users/*/CLAUDE.md"
+  ],
+  "editorMode": "normal",
+  "preferredNotifChannel": "ghostty",
+  "autoCompactEnabled": true,
+  "switchModelsOnFlag": true,
+  "teammateMode": "auto",
+  "remoteControlAtStartup": true,
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "xhigh",
@@ -87,30 +110,6 @@
     }
   },
   "askUserQuestionTimeout": "never",
-  "pluginConfigs": {
-    "cc-plugin-agents-md@builtin": {
-      "options": {
-        "instructionFiles": "claude-md-and-agents-md"
-      }
-    }
-  },
-  "tui": "fullscreen",
-  "voice": {
-    "enabled": true
-  },
   "timeFormat": "auto",
-  "skipDangerousModePermissionPrompt": true,
-  "skipWorkflowUsageWarning": true,
-  "claudeMdExcludes": [
-    "/Users/*/CLAUDE.md"
-  ],
-  "editorMode": "normal",
-  "preferredNotifChannel": "ghostty",
-  "autoCompactEnabled": true,
-  "idleCompaction": false,
-  "switchModelsOnFlag": true,
-  "teammateMode": "auto",
-  "remoteControlAtStartup": true,
-  "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true
+  "idleCompaction": false
 }

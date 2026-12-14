@@ -21,12 +21,13 @@ work_model_name=${(C)${${work_model#claude-}%%-*}}
 codex_auth=${CODEX_HOME:-$HOME/.codex}/auth.json
 
 # In bar order; each id has a fetch_<id> function, a name for the popout, an optional badge for
-# the bar and the bundle id of its app icon.
-account_ids=(claude_private claude_work chatgpt)
-typeset -A names=(claude_private 'Claude private' claude_work 'Claude work' chatgpt ChatGPT)
+# the bar, and as its icon either the bundle id of its app or, without an installed app, an SF Symbol.
+account_ids=(claude_private claude_work chatgpt antigravity)
+typeset -A names=(claude_private 'Claude private' claude_work 'Claude work' chatgpt ChatGPT antigravity Antigravity)
 typeset -A badges=(claude_private P claude_work W)
 typeset -A apps=(claude_private com.anthropic.claudefordesktop claude_work com.anthropic.claudefordesktop
     chatgpt com.openai.codex)
+typeset -A symbols=(antigravity sparkle)
 
 # The last limits each account reported and when; they stay on the bar, dimmed, while its fetch fails.
 typeset -A limits updated errors
@@ -143,10 +144,11 @@ fetch_claude_private() {
 
 # The NDS token from 1Password only has the user:inference scope, which the usage endpoint
 # refuses, so a 1-token message reads the limits from its rate limit headers instead. Sent to
-# Fable, the headers also carry Fable's own weekly limit as the window `7d_<code>`. The token
-# stays in memory: 1Password asks once per start, and again only after a click, never on a timer.
+# Fable, the headers also carry Fable's own weekly limit as the window `7d_<code>`. Once a limit
+# is used up the message gets HTTP 429, whose headers still hold every limit. The token stays in
+# memory: 1Password asks once per start, and again only after a click, never on a timer.
 fetch_claude_work() {
-    local headers
+    local header_file response headers
     if [[ -z $work_token ]]; then
         if (( work_token_asked && ! manual )); then
             fetched="No token from 1Password: click the ⚠ beside the usage to ask again"
@@ -159,17 +161,25 @@ fetch_claude_work() {
             return 1
         }
     fi
-    headers=$(request https://api.anthropic.com/v1/messages --dump-header - --output /dev/null \
+    header_file=$(mktemp) || {
+        fetched="mktemp failed"
+        return 1
+    }
+    response=$(request https://api.anthropic.com/v1/messages --dump-header "$header_file" --output /dev/null \
         --header 'anthropic-version: 2023-06-01' --header 'anthropic-beta: oauth-2025-04-20' \
         --header 'content-type: application/json' \
         --data "$(jq -nc --arg model $work_model '{model: $model, max_tokens: 1,
             system: "You are Claude Code, Anthropic'\''s official CLI for Claude.",
             messages: [{role: "user", content: "."}]}')" \
-        <<<"Authorization: Bearer $work_token") || {
-        [[ $headers == 'HTTP 401'* ]] && work_token=
-        fetched=$headers
+        <<<"Authorization: Bearer $work_token")
+    if (( $? != 0 )) && [[ $response != 'HTTP 429'* ]]; then
+        rm -f -- "$header_file"
+        [[ $response == 'HTTP 401'* ]] && work_token=
+        fetched=$response
         return 1
-    }
+    fi
+    headers=$(<"$header_file")
+    rm -f -- "$header_file"
     fetched=$(jq -Rnc --arg model_name "$work_model_name" '
         [inputs | capture("^anthropic-ratelimit-unified-(?<window>[0-9]+[hd])(?<scoped>_[a-z0-9]+)?-(?<field>utilization|reset): *(?<value>[0-9.]+)"; "i")]
         | group_by([.window, .scoped])
@@ -182,6 +192,10 @@ fetch_claude_work() {
         fetched="Unexpected rate limit headers from the Claude API"
         return 1
     }
+    if [[ $fetched == '[]' ]]; then
+        fetched=${response:-"No rate limit headers from the Claude API"}
+        return 1
+    fi
 }
 
 # Codex's ChatGPT login, which the Codex CLI refreshes.
@@ -209,15 +223,43 @@ fetch_chatgpt() {
     }
 }
 
+# Antigravity's CLI reports the quota of its own login, which it refreshes itself. Its limits
+# belong to model groups ("Gemini Models"), so each gets the group's name as its scope.
+# --log-file keeps every call from leaving a log file in ~/.gemini/antigravity-cli/log.
+fetch_antigravity() {
+    local response
+    response=$(capture agy --log-file /dev/null usage --json) || {
+        fetched=$response
+        return 1
+    }
+    fetched=$(capture jq -c "$jq_epoch"'
+        if .status != "SUCCESS" then error("agy usage: \(.response // .status)") else . end
+        | [.command.data.groups[] | (.name | sub(" [Mm]odels$"; "")) as $group
+            | .buckets[] | select(.remaining_fraction != null)
+            | {seconds: (if .window == "weekly" then 604800 elif .window == "daily" then 86400
+                    elif .window == "hourly" then 3600
+                    elif (.window | test("^[0-9]+h$")) then (.window[:-1] | tonumber) * 3600
+                    else error("agy usage: unknown quota window \(.window)") end),
+               percent: ((1 - .remaining_fraction) * 100), resetsAt: (.reset_time | epoch), scope: $group}]
+        | if length == 0 then error("agy usage: quota info unavailable") else . end
+    ' <<<"$response") || {
+        fetched=${fetched#'jq: jq: error (at '*'): '}
+        return 1
+    }
+}
+
 # Pushes every account fetched so far to the widget. Null fields are left out because Luau
 # receives JSON null as a value that isn't nil.
 publish() {
     local id accounts=() output
     for id in $account_ids; do
         [[ -n ${errors[$id]+set} ]] || continue
-        accounts+=("$(jq -nc --arg id $id --arg name ${names[$id]} --arg badge "${badges[$id]:-}" --arg app ${apps[$id]} \
+        accounts+=("$(jq -nc --arg id $id --arg name ${names[$id]} --arg badge "${badges[$id]:-}" \
+            --arg app "${apps[$id]:-}" --arg symbol "${symbols[$id]:-}" \
             --argjson limits "${limits[$id]:-[]}" --argjson updated "${updated[$id]:-null}" --arg error "${errors[$id]}" '
-            {id: $id, name: $name, app: $app, limits: ($limits | sort_by(.seconds, .scope // "") | map(with_entries(select(.value != null))))}
+            {id: $id, name: $name, limits: ($limits | sort_by(.seconds, .scope // "") | map(with_entries(select(.value != null))))}
+            + (if $app == "" then {} else {app: $app} end)
+            + (if $symbol == "" then {} else {symbol: $symbol} end)
             + (if $badge == "" then {} else {badge: $badge} end)
             + (if $updated == null then {} else {updatedAt: $updated} end)
             + (if $error == "" then {} else {error: $error} end)')")

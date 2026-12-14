@@ -3,7 +3,7 @@
     "launcherShortcut": "ctrl+option+shift+cmd+f19",
     "showInMenuBar": false,
     "automaticallyCheckForUpdates": true,
-    "popToRootSeconds": 0,
+    "popToRootSeconds": 30,
     "escapeKeyBehavior": "closeAndPopToRoot",
     "autoSwitchInputSource": null,
     "supportReminders": true,

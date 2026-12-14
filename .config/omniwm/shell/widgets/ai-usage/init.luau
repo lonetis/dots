@@ -1,7 +1,8 @@
--- Bar readout of the usage limits of the Claude and ChatGPT accounts: each account's app icon, its
--- badge and the percentage of every limit that applies to all models, shortest window first. A
--- click opens the details, which add the limits of single models such as Fable. The
--- ai-usage-provider component's program pushes the accounts here with `shell trigger`.
+-- Bar readout of the usage limits of the Claude, ChatGPT and Antigravity accounts: each account's
+-- icon, its badge and the percentage of every limit that applies to all models, shortest window
+-- first; an account whose limits all belong to single models, like Antigravity's model groups,
+-- shows those. A click opens the details, which add the limits of single models such as Fable.
+-- The ai-usage-provider component's program pushes the accounts here with `shell trigger`.
 
 local look = require("../lib/look")
 
@@ -31,31 +32,43 @@ local function color(account, limit): string?
     return if limit.percent >= HOT then "warning" elseif account.error then "secondaryForeground" else nil
 end
 
+local function icon(account, size: number)
+    if account.app then
+        return ui.icon{ app = account.app, w = size, h = size, placeholder = "sparkles" }
+    end
+    return look.glyph{ name = account.symbol or "sparkles", size = size }
+end
+
+local function barLimits(account): { any }
+    local shared = {}
+    for _, limit in account.limits do
+        if not limit.scope then
+            shared[#shared + 1] = limit
+        end
+    end
+    return if #shared > 0 then shared else account.limits
+end
+
 local function accountRow(ctx: Context, account)
     local scale = look.scale(ctx)
     local size = look.px(ctx, "text")
-    local icon = look.px(ctx, "symbol")
-    local row = { key = account.id, gap = 3 * scale,
-        ui.icon{ app = account.app, w = icon, h = icon, placeholder = "sparkles" } }
+    local row = { key = account.id, gap = 3 * scale, icon(account, look.px(ctx, "symbol")) }
     if account.badge then
         row[#row + 1] = look.text{ text = account.badge, size = look.px(ctx, "small"), weight = "semibold",
             role = "secondary" }
     end
-    local shown = 0
-    for _, limit in account.limits do
-        if not limit.scope then
-            if shown > 0 then
-                row[#row + 1] = look.text{ text = "·", size = size, role = "secondary" }
-            end
-            row[#row + 1] = look.text{ text = ctx.format.percent(limit.percent / 100), size = size,
-                color = color(account, limit) }
-            shown += 1
+    local limits = barLimits(account)
+    for index, limit in limits do
+        if index > 1 then
+            row[#row + 1] = look.text{ text = "·", size = size, role = "secondary" }
         end
+        row[#row + 1] = look.text{ text = ctx.format.percent(limit.percent / 100), size = size,
+            color = color(account, limit) }
     end
     if account.error then
         row[#row + 1] = look.glyph{ name = "exclamationmark.triangle", size = look.px(ctx, "small"),
             color = "secondaryForeground" }
-    elseif shown == 0 then
+    elseif #limits == 0 then
         row[#row + 1] = look.text{ text = "—", size = size }
     end
     return ui.row(row)
@@ -120,7 +133,7 @@ end
 
 local function accountGroup(ctx: Context, account, width: number, inner: number)
     local header = { w = inner, gap = 8,
-        ui.icon{ app = account.app, w = 18, h = 18, placeholder = "sparkles" },
+        icon(account, 18),
         look.text{ text = account.name, size = 13, weight = "semibold", grow = 1 } }
     if account.updatedAt then
         header[#header + 1] = look.text{ text = "Updated " .. (ctx.format.date(account.updatedAt, "jmm") or "?"),
