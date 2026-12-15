@@ -16,7 +16,7 @@ type config struct {
 	fallbackKey        string   // workspace for apps missing from apps.json
 	pinnedLabels       []string // display names of the workspaces never moved to another display
 	pullRestoreSeconds float64  // a repeated pull within this time sends the last pulled window back
-	followSeconds      float64  // pressing a send key again within this time follows the window
+	followSeconds      float64  // pressing a send binding again within this time follows the window
 	swapSeconds        float64  // pressing a summon key again within this time swaps the workspaces
 }
 

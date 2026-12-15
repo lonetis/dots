@@ -22,9 +22,9 @@ type pullState struct {
 }
 
 type sendState struct {
-	Time   float64 `json:"time"`
-	Window string  `json:"window"`
-	Key    string  `json:"key"`
+	Time    float64 `json:"time"`
+	Window  string  `json:"window"`
+	Binding string  `json:"binding"` // the send key, or "display next" or "display prev"
 }
 
 type summonState struct {

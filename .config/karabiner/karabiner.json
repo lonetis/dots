@@ -4158,7 +4158,7 @@
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper move-window-to-display prev"
                   }
                 ],
-                "description": "move the focused window to the display on the left"
+                "description": "send the focused window to the display on the left"
               },
               {
                 "type": "basic",
@@ -4179,7 +4179,7 @@
                     "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' ~/.config/omniwm/helper/omniwm-helper move-window-to-display next"
                   }
                 ],
-                "description": "move the focused window to the display on the right"
+                "description": "send the focused window to the display on the right"
               },
               {
                 "type": "basic",
