@@ -13,7 +13,7 @@ Small commands of my own, on PATH in shells (`.zprofile`) and for GUI apps and K
 ## How it works
 
 - `dots` subcommands: `status`, `diff` (the interactive `hunk` TUI), `check` (below), `edit` (opens `~` in VS Code with the yadm repo, see [vscode.md](vscode.md); the `d` simlayer's `e` runs it, see [karabiner.md](karabiner.md)), `add` (`yadm add -f`), `commit` (message `update`), `push`, `save` (`add -u`, commit, push) and `init` (re-runs `.init.sh` from GitHub, see [bootstrap.md](bootstrap.md)).
-- Agents run `dots check` after every change and use plain `yadm` for the rest. They never run the interactive subcommands, `commit` only when the user asks, and never `push`, `save` or `init`.
+- Agents run `dots check` after every change and use plain `yadm` for the rest. They never run the interactive subcommands, `commit` and `push` only when the user asks, and never `save` or `init`.
 - `dots check` reads, never writes, and exits 1 when a check fails, printing that check's output:
   - shell scripts: `shellcheck --severity=warning` on every tracked file with a bash or sh shebang;
   - executable bits: every tracked file with a shebang is executable, in git and on disk, because bootstrap, the Tinycast Scripts extension and Karabiner run these files directly;
