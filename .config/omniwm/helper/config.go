@@ -12,11 +12,12 @@ import (
 type config struct {
 	appsJSON           string   // apps with their workspace and Karabiner key
 	socket             string   // OmniWM's IPC socket; omniwmctl reads the same variable
-	stateDir           string   // short-lived pull and send state
+	stateDir           string   // short-lived pull, send and summon state
 	fallbackKey        string   // workspace for apps missing from apps.json
 	pinnedLabels       []string // display names of the workspaces never moved to another display
 	pullRestoreSeconds float64  // a repeated pull within this time sends the last pulled window back
 	followSeconds      float64  // pressing a send key again within this time follows the window
+	swapSeconds        float64  // pressing a summon key again within this time swaps the workspaces
 }
 
 func loadConfig() (config, error) {
@@ -40,6 +41,9 @@ func loadConfig() (config, error) {
 		return config{}, err
 	}
 	if cfg.followSeconds, err = envSeconds("OMNIWM_FOLLOW_SECONDS", 0.5); err != nil {
+		return config{}, err
+	}
+	if cfg.swapSeconds, err = envSeconds("OMNIWM_SWAP_SECONDS", 0.5); err != nil {
 		return config{}, err
 	}
 	return cfg, nil

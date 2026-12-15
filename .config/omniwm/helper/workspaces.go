@@ -47,6 +47,30 @@ func currentWorkspace(all []workspace) (workspace, error) {
 	return workspace{}, fmt.Errorf("no current workspace")
 }
 
+// lastFocusedWorkspace returns the raw name of the workspace on the display, other than
+// except, that holds the most recently focused window. OmniWM ranks windows by focus but
+// keeps no such history for workspaces, so a workspace without windows never qualifies.
+func lastFocusedWorkspace(displayID, except string, workspaces []workspace, windows []window) (string, bool) {
+	onDisplay := map[string]bool{}
+	for _, w := range workspaces {
+		if w.Display.ID == displayID && w.RawName != except {
+			onDisplay[w.RawName] = true
+		}
+	}
+	name, bestRank := "", 0
+	for _, w := range windows {
+		// A scratchpad window shows over any workspace, so focusing it says nothing about
+		// the workspace it belongs to.
+		if w.IsScratchpad || w.FocusRank == nil || !onDisplay[w.Workspace.RawName] {
+			continue
+		}
+		if name == "" || *w.FocusRank < bestRank {
+			name, bestRank = w.Workspace.RawName, *w.FocusRank
+		}
+	}
+	return name, name != ""
+}
+
 // windowsOf returns the windows of the apps with the given bundle IDs.
 func windowsOf(all []window, bundleIDs []string) []window {
 	var matching []window

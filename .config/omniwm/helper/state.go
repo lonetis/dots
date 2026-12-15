@@ -27,6 +27,14 @@ type sendState struct {
 	Key    string  `json:"key"`
 }
 
+type summonState struct {
+	Time      float64 `json:"time"`
+	Key       string  `json:"key"`
+	Displaced string  `json:"displaced"` // the workspace the summoned one replaced, left behind on target
+	Source    string  `json:"source"`    // the display the summoned workspace came from
+	Target    string  `json:"target"`    // the display it was summoned to
+}
+
 func now() float64 {
 	return float64(time.Now().UnixNano()) / 1e9
 }
@@ -48,6 +56,19 @@ func readState(path string, v any) (bool, error) {
 		return true, fmt.Errorf("unreadable %s: %w", path, err)
 	}
 	return true, nil
+}
+
+// takeState reads the state file into v, removes it so that only the next press acts on
+// it, and reports whether it held a state. An unreadable file is ignored with a warning.
+func takeState(path string, v any) (bool, error) {
+	found, readErr := readState(path, v)
+	if readErr != nil {
+		warn("ignoring %v", readErr)
+	}
+	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return false, err
+	}
+	return found && readErr == nil, nil
 }
 
 func writeState(path string, v any) error {

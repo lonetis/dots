@@ -8,6 +8,8 @@ import { workspaceKeys, workspaceLabel } from '../workspaces.ts'
 
 export const workspaceRules: RuleBuilder[] = [
   rule('omniwm: workspace management').manipulators([
+    // leaving the workspace it replaces on that display; pressing the key again right away
+    // swaps the two instead
     withMapper(workspaceKeys)((key) =>
       map(deKey(key), lAltHyper)
         .to$(omniwmHelper('summon', key))

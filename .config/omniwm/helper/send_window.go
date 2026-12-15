@@ -1,11 +1,5 @@
 package main
 
-import (
-	"errors"
-	"io/fs"
-	"os"
-)
-
 // sendWindow sends the focused window to the workspace with the key, without following it;
 // OmniWM then focuses the next window on the source workspace. With "default" instead of a
 // key, the window goes to its app's workspace, or to the fallback one if it is already
@@ -25,16 +19,11 @@ func sendWindow(e *env, args []string) error {
 
 	statePath := e.statePath("send.json")
 	var previous sendState
-	found, err := readState(statePath, &previous)
+	found, err := takeState(statePath, &previous)
 	if err != nil {
-		warn("ignoring %v", err)
+		return err
 	}
-	if found {
-		if err := os.Remove(statePath); err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return err
-		}
-	}
-	if err == nil && found && previous.Key == key && pressed-previous.Time < e.config.followSeconds {
+	if found && previous.Key == key && pressed-previous.Time < e.config.followSeconds {
 		return e.wm.navigate(previous.Window)
 	}
 
