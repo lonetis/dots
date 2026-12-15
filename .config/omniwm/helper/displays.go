@@ -132,6 +132,23 @@ func visiblePlan(displays []display) map[string]string {
 	return plan
 }
 
+// planLastFocused sets the display in plan to its last focused workspace other than
+// leaving, the visible one about to move away.
+func (e *env) planLastFocused(plan map[string]string, displayID, leaving string, workspaces []workspace) error {
+	windows, err := e.wm.windows(nil)
+	if err != nil {
+		return err
+	}
+	if name, ok := lastFocusedWorkspace(displayID, leaving, workspaces, windows); ok {
+		plan[displayID] = name
+	} else {
+		// None of its workspaces has a window, so any of them will do, and the display
+		// picks one by itself.
+		delete(plan, displayID)
+	}
+	return nil
+}
+
 // moveWorkspaceTo moves the workspace to target, hopping along the route over adjacent
 // monitors.
 func (e *env) moveWorkspaceTo(ws workspace, target display, displays []display) error {
@@ -171,8 +188,8 @@ func (e *env) show(plan map[string]string, focusID string) error {
 }
 
 // moveToNextDisplay moves the workspace to the display step places further, wrapping
-// around, and focuses it there.
-func (e *env) moveToNextDisplay(ws workspace, step int, displays []display) error {
+// around, and focuses it there. The display it leaves shows its last focused workspace.
+func (e *env) moveToNextDisplay(ws workspace, step int, displays []display, workspaces []workspace) error {
 	target, err := cycleDisplay(ws.Display.ID, step, displays)
 	if err != nil {
 		return err
@@ -181,11 +198,12 @@ func (e *env) moveToNextDisplay(ws workspace, step int, displays []display) erro
 		return errors.New("only one display connected")
 	}
 	plan := visiblePlan(displays)
+	if err := e.planLastFocused(plan, ws.Display.ID, ws.RawName, workspaces); err != nil {
+		return err
+	}
 	if err := e.moveWorkspaceTo(ws, target, displays); err != nil {
 		return err
 	}
-	// The source display picks another workspace by itself.
-	delete(plan, ws.Display.ID)
 	plan[target.ID] = ws.RawName
 	return e.show(plan, target.ID)
 }

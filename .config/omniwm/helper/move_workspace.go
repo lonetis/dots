@@ -27,5 +27,5 @@ func moveWorkspace(e *env, args []string) error {
 	if e.isPinned(ws) {
 		return fmt.Errorf("workspace %s is pinned to its display", cmp.Or(ws.DisplayName, ws.RawName))
 	}
-	return e.moveToNextDisplay(ws, step, displays)
+	return e.moveToNextDisplay(ws, step, displays, workspaces)
 }

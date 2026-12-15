@@ -55,16 +55,8 @@ func summon(e *env, args []string) error {
 		return err
 	}
 	if ws.IsVisible {
-		windows, err := e.wm.windows(nil)
-		if err != nil {
+		if err := e.planLastFocused(plan, source.ID, ws.RawName, workspaces); err != nil {
 			return err
-		}
-		if name, ok := lastFocusedWorkspace(source.ID, ws.RawName, workspaces, windows); ok {
-			plan[source.ID] = name
-		} else {
-			// None of its workspaces has a window, so any of them will do, and the source
-			// display picks one by itself.
-			delete(plan, source.ID)
 		}
 	}
 	if err := e.moveWorkspaceTo(ws, target, displays); err != nil {
