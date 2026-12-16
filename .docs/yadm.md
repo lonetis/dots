@@ -7,7 +7,8 @@
 | Path | Tracked | Managed by | Purpose |
 |---|---|---|---|
 | `README.md` | yes | manual | User-facing: bootstrap instructions only |
-| `CLAUDE.md` | yes | manual | Agent entry point: rules and the index of `.docs/` |
+| `projects/dots/` | yes | manual | Where the dotfiles are edited from: only `CLAUDE.md` and the VS Code workspace ([vscode.md](vscode.md)), no git repo |
+| `projects/dots/CLAUDE.md` | yes | manual | Agent entry point: rules and the index of `.docs/` |
 | `.docs/*.md` | yes | manual | One doc per component, all in the same structure |
 | `.gitignore` | yes | manual | `*`: ignores all of `$HOME`, so tracking is opt-in |
 | `.gitattributes` | yes | manual | The list of git-crypt encrypted files |
@@ -17,7 +18,8 @@
 
 ## How it works
 
-- yadm wraps git. There is no `~/.git`, so plain `git` in `~` doesn't see this repo, and `GIT_CEILING_DIRECTORIES=$HOME` (in `.zprofile`) stops git from searching upward from other folders. Use `yadm <git-subcommand>` for everything.
+- yadm wraps git. There is no `~/.git`, so plain `git` in `~` doesn't see this repo, and `GIT_CEILING_DIRECTORIES=$HOME` (in `.zprofile`) stops git from searching upward from other folders. Use `yadm <git-subcommand>` for everything. yadm runs git in the current folder, so git resolves relative paths against that folder: from anywhere but `~`, pass paths as `~/…`.
+- `~/projects/dots` is where Claude Code and VS Code are opened to edit the dotfiles, so that a session or window on `~` itself stays ordinary. It holds only `CLAUDE.md` and `dots.code-workspace`, tracked like any other file. Keep it free of a `.git`: git would treat it as a nested repo and `yadm add -f` would skip new files in it without an error.
 - `.gitignore` is `*`, so `yadm status` hides untracked files and a new file needs `yadm add -f`. `-f` also bypasses `.gitignore_global`, which is why staging a directory would pull in `node_modules/`, `.DS_Store`, Claude Code transcripts and similar files.
 - Commits are SSH-signed through 1Password (`op-ssh-sign`) and pushes go through the 1Password SSH agent ([git.md](git.md), [ssh.md](ssh.md)), so both can need the user to unlock 1Password.
 - Every commit message is `update` (`dots commit`). No Conventional Commit prefixes, emoji, body or trailers; the `code:git` skill doesn't apply here.

@@ -6,19 +6,6 @@
   "permissions": {
     "defaultMode": "bypassPermissions"
   },
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "case \"$CLAUDE_PROJECT_DIR\" in \"$HOME\"|\"$HOME\"/.*) yadm ls-files --error-unmatch -- \"$CLAUDE_PROJECT_DIR\" >/dev/null 2>&1 && echo 'This session runs in my dotfiles repo, the yadm work tree in ~. Read ~/CLAUDE.md in full before you do anything else, and follow it.' ;; esac; true",
-            "timeout": 5
-          }
-        ]
-      }
-    ]
-  },
   "statusLine": {
     "type": "command",
     "command": "ccstatusline",

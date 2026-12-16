@@ -19,7 +19,7 @@ Usage:
   dots diff          Review all changes in hunk (terminal diff viewer)
   dots check         Lint shell scripts and zsh files, check executable bits, the
                      Karabiner build, the local Tinycast extensions and git-crypt
-  dots edit          Open yadm-managed dotfiles in VS Code
+  dots edit          Open the dotfiles workspace (~ with git) in VS Code
   dots add <path>... Stage files into yadm (bypasses gitignore via -f)
   dots commit        Commit staged changes with message "update"
   dots push          Push commits to the remote
@@ -164,10 +164,10 @@ cmd_check() {
 }
 
 cmd_edit() {
-  # There is no ~/.git, so VS Code's git extension only finds the yadm repo through
-  # GIT_DIR/GIT_WORK_TREE. A running VS Code hands them to the new window, but not to a
-  # ~ window it already has open or restores after a restart.
-  GIT_DIR="$(yadm introspect repo)" GIT_WORK_TREE="$HOME" code "$HOME"
+  # The workspace opens ~ with its settings. There is no ~/.git, so VS Code's git extension
+  # only finds the yadm repo through GIT_DIR/GIT_WORK_TREE. A running VS Code hands them to
+  # the new window, but not to a window it already has open or restores after a restart.
+  GIT_DIR="$(yadm introspect repo)" GIT_WORK_TREE="$HOME" code "$HOME/projects/dots/dots.code-workspace"
 }
 
 cmd_add() {
