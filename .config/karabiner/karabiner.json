@@ -60,43 +60,6 @@
             ]
           },
           {
-            "description": "logitech mx master 3: thumb button",
-            "manipulators": [
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "tab",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "key_code": "mission_control"
-                  }
-                ],
-                "description": "the thumb button sends ⌘⇥: mission control instead of the app switcher",
-                "conditions": [
-                  {
-                    "type": "device_if",
-                    "identifiers": [
-                      {
-                        "vendor_id": 1133,
-                        "product_id": 50475
-                      },
-                      {
-                        "vendor_id": 1133,
-                        "product_id": 45091
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
             "description": "macos shortcuts",
             "manipulators": [
               {
