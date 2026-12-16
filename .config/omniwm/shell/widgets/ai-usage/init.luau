@@ -9,23 +9,54 @@ local look = require("../lib/look")
 local HOT = 90
 local TRACK = "foreground/0.08"
 
+-- The stored accounts. Entries without an id and limits are skipped, so a store written by another
+-- version of this widget, such as a whole push stored as the accounts, can't break the bar.
+local function accounts(): { any }
+    local valid = {}
+    for _, account in omniwm.store.get("accounts") or {} do
+        if type(account) == "table" and type(account.id) == "string" and type(account.limits) == "table" then
+            valid[#valid + 1] = account
+        end
+    end
+    return valid
+end
+
+-- The provider pushes { order, accounts } after every account it fetches, so right after it
+-- starts, a push lacks the accounts it hasn't reached yet; those keep their stored values. An
+-- account it hasn't fetched successfully since it started (no updatedAt) keeps its stored limits
+-- and update time and shows its error with them. Stored accounts missing from `order`, which
+-- lists all of the provider's accounts in bar order, drop out.
 function trigger(_ctx: Context, event)
     if event.name ~= "accounts" then
         return
     end
-    local accounts, err = json.decode(event.value or "")
-    if err then
-        omniwm.log("ai-usage: invalid accounts: " .. err)
+    local push, err = json.decode(event.value or "")
+    if err or type(push) ~= "table" or type(push.order) ~= "table" or type(push.accounts) ~= "table" then
+        omniwm.log("ai-usage: invalid accounts: " .. (err or "expected { order, accounts }"))
         return
     end
-    local ok, storeErr = omniwm.store.set("accounts", accounts)
+    local byId = {}
+    for _, account in accounts() do
+        byId[account.id] = account
+    end
+    for _, account in push.accounts do
+        local stored = byId[account.id]
+        if stored and not account.updatedAt then
+            account.limits = stored.limits
+            account.updatedAt = stored.updatedAt
+        end
+        byId[account.id] = account
+    end
+    local merged = {}
+    for _, id in push.order do
+        if byId[id] then
+            merged[#merged + 1] = byId[id]
+        end
+    end
+    local ok, storeErr = omniwm.store.set("accounts", merged)
     if not ok then
         omniwm.log("ai-usage: saving the accounts failed: " .. tostring(storeErr))
     end
-end
-
-local function accounts(): { any }
-    return omniwm.store.get("accounts") or {}
 end
 
 local function color(account, limit): string?

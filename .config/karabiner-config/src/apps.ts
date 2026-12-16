@@ -1,15 +1,17 @@
 import appsJson from './apps.json' with { type: 'json' }
 import { isWorkspaceKey, workspaceKeys, type WorkspaceKey } from './workspaces.ts'
 
-// apps.json lists the apps with their workspace and, optionally, their key:
-//   { "workspace": "d", "key": "d", "bundleId": "com.superlogical.rex" }
+// apps.json lists the apps with their name, their workspace and, optionally, their key:
+//   { "name": "Rex", "workspace": "d", "key": "d", "bundleId": "com.superlogical.rex" }
 // An app's workspace and key are independent of each other and of other apps: several
-// apps can share a workspace, a key, or both. Look a bundle ID up with:
-//   mdls -name kMDItemCFBundleIdentifier -r /Applications/<App>.app
+// apps can share a workspace, a key, or both. Look the name and bundle ID up with:
+//   mdls -name kMDItemDisplayName -name kMDItemCFBundleIdentifier /Applications/<App>.app
 //
-// The OmniWM helper reads apps.json at runtime too (OMNIWM_APPS_JSON).
+// The OmniWM helper reads apps.json at runtime too (OMNIWM_APPS_JSON); it ignores the name.
 
 export interface App {
+  /** The app's name as Finder shows it, without .app; the binding descriptions use it. */
+  name: string
   bundleId: string
   /** The app's default workspace: its first window opens there. */
   workspace: WorkspaceKey
@@ -17,25 +19,26 @@ export interface App {
   key?: WorkspaceKey
 }
 
-const appFields = new Set(['workspace', 'key', 'bundleId'])
+const appFields = new Set(['name', 'workspace', 'key', 'bundleId'])
 
 function parseApp(value: unknown, index: number): App {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    throw new Error(`apps.json: entry ${index + 1} must be { "workspace": …, "key": …, "bundleId": … }`)
+    throw new Error(`apps.json: entry ${index + 1} must be { "name": …, "workspace": …, "key": …, "bundleId": … }`)
   }
   const fields = value as Record<string, unknown>
-  const { workspace, key, bundleId } = fields
+  const { name, workspace, key, bundleId } = fields
   if (typeof bundleId !== 'string' || bundleId === '') throw new Error(`apps.json: entry ${index + 1} needs a bundleId`)
   const unknownField = Object.keys(fields).find((field) => !appFields.has(field))
   if (unknownField !== undefined) throw new Error(`apps.json: ${bundleId} has unknown field "${unknownField}"`)
+  if (typeof name !== 'string' || name.trim() === '') throw new Error(`apps.json: ${bundleId} needs a name, the one Finder shows`)
   if (typeof workspace !== 'string' || !isWorkspaceKey(workspace)) {
     throw new Error(`apps.json: ${bundleId} needs a workspace, one of ${workspaceKeys.join(' ')}`)
   }
-  if (key === undefined) return { bundleId, workspace }
+  if (key === undefined) return { name, bundleId, workspace }
   if (typeof key !== 'string' || !isWorkspaceKey(key)) {
     throw new Error(`apps.json: key of ${bundleId} must be one of ${workspaceKeys.join(' ')}`)
   }
-  return { bundleId, workspace, key }
+  return { name, bundleId, workspace, key }
 }
 
 function parseApps(raw: unknown[]): App[] {
@@ -48,11 +51,11 @@ function parseApps(raw: unknown[]): App[] {
   return apps
 }
 
-/** Maps each key to the bundle IDs of its apps, in the order of apps.json. */
-function hotkeysOf(apps: App[]): Partial<Record<WorkspaceKey, string[]>> {
-  const hotkeys: Partial<Record<WorkspaceKey, string[]>> = {}
-  for (const { bundleId, key } of apps) {
-    if (key !== undefined) hotkeys[key] = [...(hotkeys[key] ?? []), bundleId]
+/** Maps each key to its apps, in the order of apps.json. */
+function hotkeysOf(apps: App[]): Partial<Record<WorkspaceKey, App[]>> {
+  const hotkeys: Partial<Record<WorkspaceKey, App[]>> = {}
+  for (const app of apps) {
+    if (app.key !== undefined) hotkeys[app.key] = [...(hotkeys[app.key] ?? []), app]
   }
   return hotkeys
 }

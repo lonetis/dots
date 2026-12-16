@@ -18,13 +18,10 @@ export PATH="$PATH:$HOME/.bin"
 # PATH: chromium development (depot_tools)
 export PATH="$PATH:$HOME/repos/chromium.googlesource.com/chromium/tools/depot_tools"
 
-# PATH: google antigravity
-export PATH="$PATH:$HOME/.antigravity/antigravity/bin"
-
 # SSH: 1password ssh agent
 export SSH_AUTH_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 
-# Git: prevent git from showing home directory as a git repository in child directories
+# Git: a repository search from a folder below ~ stops before ~, so a stray ~/.git (yadm keeps the dotfiles repo elsewhere) can't claim every folder in ~
 export GIT_CEILING_DIRECTORIES="$HOME"
 
 # Locale: the terminal sets LC_CTYPE=UTF-8, a value only macOS knows, and ssh sends LC_* to every server (SendEnv); without it, LANG covers the character type here and on servers

@@ -3,10 +3,12 @@
 // covers Homebrew (omniwmctl, node, npm) and ~/.bin. Every value interpolated below is
 // written in this repo, so values are at most wrapped in single quotes, never escaped.
 
-import { pinnedKeys } from './workspaces.ts'
+import { helperEnvironment } from './helper.ts'
 
-// The helper reads its settings from OMNIWM_* variables (config.go in the helper).
-const omniwmHelperPath = `OMNIWM_PINNED_WORKSPACES='${pinnedKeys.join(',')}' ~/.config/omniwm/helper/omniwm-helper`
+const omniwmHelperCommand = [
+  ...Object.entries(helperEnvironment).map(([name, value]) => `${name}='${value}'`),
+  '~/.config/omniwm/helper/omniwm-helper',
+].join(' ')
 
 /** Runs a native OmniWM command, e.g. `omniwm('focus left')`. */
 export function omniwm(command: string): string {
@@ -15,7 +17,7 @@ export function omniwm(command: string): string {
 
 /** Runs an action of the OmniWM helper, built from ~/.config/omniwm/helper, e.g. `omniwmHelper('cycle', bundleId)`. */
 export function omniwmHelper(action: string, ...args: string[]): string {
-  return [omniwmHelperPath, action, ...args].join(' ')
+  return [omniwmHelperCommand, action, ...args].join(' ')
 }
 
 /** Runs each command only if the one before it failed, e.g. to fall back from a niri-only OmniWM command. */
@@ -27,7 +29,7 @@ export function openApp(bundleId: string): string {
   return `open -b '${bundleId}'`
 }
 
-export function openUrl(url: string): string {
+function openUrl(url: string): string {
   return `open -u '${url}'`
 }
 
@@ -37,14 +39,9 @@ function openTinycast(path: string): string {
   return `open -g -u 'tinycast://${path}'`
 }
 
-/**
- * Runs a built-in Tinycast command by its deeplink id, e.g. `tinycast('clipboard-history')`.
- * `fallbackText` types into the command's first field. Tinycast asks once before it runs a link
- * with text ("Always Allow" remembers the answer).
- */
-export function tinycast(command: string, fallbackText?: string): string {
-  const query = fallbackText === undefined ? '' : `?fallbackText=${encodeURIComponent(fallbackText)}`
-  return openTinycast(`command/${command}${query}`)
+/** Runs a built-in Tinycast command by its deeplink id, e.g. `tinycast('clipboard-history')`. */
+export function tinycast(command: string): string {
+  return openTinycast(`command/${command}`)
 }
 
 /** Runs a Raycast extension command in Tinycast by its deeplink path, `<author>/<extension>/<command>`. */

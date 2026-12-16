@@ -29,7 +29,8 @@ type window struct {
 	Display      displayRef   `json:"display"`
 	IsFocused    bool         `json:"isFocused"`
 	IsScratchpad bool         `json:"isScratchpad"`
-	FocusRank    *int         `json:"focusRank"` // 0 = focused most recently; nil = never focused
+	HiddenReason string       `json:"hiddenReason"` // why OmniWM hides it, e.g. "scratchpad"; empty when it doesn't
+	FocusRank    *int         `json:"focusRank"`    // 0 = focused most recently; nil = never focused
 }
 
 type workspace struct {
@@ -50,7 +51,6 @@ type frame struct {
 type display struct {
 	ID              string       `json:"id"`
 	Name            string       `json:"name"`
-	UUID            string       `json:"uuid"`
 	IsMain          bool         `json:"isMain"`
 	IsCurrent       bool         `json:"isCurrent"`
 	Frame           frame        `json:"frame"`
@@ -66,9 +66,9 @@ func (f frame) contains(x, y float64) bool {
 }
 
 var (
-	windowFields    = []string{"id", "window-id", "app", "workspace", "display", "is-focused", "is-scratchpad", "focus-rank"}
+	windowFields    = []string{"id", "window-id", "app", "workspace", "display", "is-focused", "is-scratchpad", "hidden-reason", "focus-rank"}
 	workspaceFields = []string{"raw-name", "display-name", "display", "is-visible", "is-current"}
-	displayFields   = []string{"id", "name", "uuid", "is-main", "is-current", "frame", "active-workspace"}
+	displayFields   = []string{"id", "name", "is-main", "is-current", "frame", "active-workspace"}
 )
 
 // --- queries ---------------------------------------------------------------------

@@ -28,14 +28,14 @@ Paths marked `filter=git-crypt diff=git-crypt` in `.gitattributes` are encrypted
 
 - Never copy anything from an encrypted file into a plaintext file, a commit message or a doc.
 - Every other file is public: no tokens, API keys, private hostnames or IPs, internal URLs or private repo names. Read secrets at runtime from the environment or 1Password (`op`).
-- The one exception: the SSH URLs of custom Tinycast extensions in bootstrap step `030`, private repos included, so their names are public ([tinycast.md](tinycast.md)).
+- The one exception: `.config/tinycast-extensions/repos.txt`, the repos of the custom Tinycast extensions, private ones included, so their names are public ([tinycast.md](tinycast.md)).
 
 ## Changing it
 
 | Task | Command |
 |---|---|
 | Show status | `yadm status` |
-| Check scripts, the Karabiner build and encryption | `dots check` |
+| Check shell scripts and zsh files, executable bits, the Karabiner build, the local Tinycast extensions and encryption | `dots check` |
 | List tracked files / check one | `yadm list -a` / `yadm ls-files --error-unmatch <path>` |
 | Review changes | `yadm diff`, `yadm diff --cached` |
 | Stage a new file, or edits inside a directory | `yadm add -f -- <path>` |

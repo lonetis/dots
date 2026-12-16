@@ -17,7 +17,8 @@ dots — yadm dotfiles helper
 Usage:
   dots status        Show yadm working-tree status
   dots diff          Review all changes in hunk (terminal diff viewer)
-  dots check         Lint scripts, check the Karabiner build and git-crypt
+  dots check         Lint shell scripts and zsh files, check executable bits, the
+                     Karabiner build, the local Tinycast extensions and git-crypt
   dots edit          Open yadm-managed dotfiles in VS Code
   dots add <path>... Stage files into yadm (bypasses gitignore via -f)
   dots commit        Commit staged changes with message "update"
@@ -38,7 +39,7 @@ cmd_diff() {
 }
 
 check_shell_scripts() {
-  local tracked path scripts=() shebang='^#!.*[/ ](ba)?sh$'
+  local tracked path scripts=() shebang='^#!.*[/ ](ba)?sh([[:space:]].*)?$'
   tracked="$(yadm ls-files)" || return 1
   while IFS= read -r path; do
     if [[ "$(head -n 1 "$path" 2>/dev/null)" =~ $shebang ]]; then
@@ -55,6 +56,23 @@ check_shell_scripts() {
   done
   echo "shellcheck isn't installed (it's in .Brewfile), so only the syntax was checked"
   return 1
+}
+
+# zsh files get zsh's own syntax check, because shellcheck doesn't support zsh. The startup
+# files have no shebang, so they're listed by name.
+check_zsh() {
+  local tracked path files=(.zprofile .zshrc) shebang='^#!.*[/ ]zsh([[:space:]].*)?$' failed=0
+  tracked="$(yadm ls-files)" || return 1
+  while IFS= read -r path; do
+    if [[ "$(head -n 1 "$path" 2>/dev/null)" =~ $shebang ]]; then
+      files+=("$path")
+    fi
+  done <<<"$tracked"
+
+  for path in "${files[@]}"; do
+    zsh -n "$path" || failed=1
+  done
+  return "$failed"
 }
 
 # Bootstrap runs its steps, the Tinycast Scripts extension its scripts and Karabiner
@@ -80,6 +98,28 @@ check_karabiner() {
   npm --prefix "$dir" run --silent check
 }
 
+# Bootstrap step 031 only builds the local Tinycast extensions, so their own checks (an
+# `npm run check` script, when they define one) run here.
+check_tinycast_extensions() {
+  local dir has_check failed=0
+  for dir in "$HOME"/.config/tinycast-extensions/*/; do
+    dir="${dir%/}"
+    if [[ ! -f "$dir/package.json" ]]; then
+      continue
+    fi
+    if [[ ! -d "$dir/node_modules" ]]; then
+      echo "No node_modules: run npm ci in $dir"
+      failed=1
+      continue
+    fi
+    has_check="$(node -p 'Boolean(require(process.argv[1]).scripts?.check)' "$dir/package.json")" || return 1
+    if [[ "$has_check" == true ]]; then
+      npm --prefix "$dir" run --silent check || failed=1
+    fi
+  done
+  return "$failed"
+}
+
 # git-crypt status exits 0 even when a file that .gitattributes marks for encryption was
 # committed or staged in plaintext; it only prints a warning.
 check_encryption() {
@@ -91,12 +131,17 @@ check_encryption() {
   fi
 }
 
-# Runs one check and prints its result, with the check's output when it fails.
+# Runs one check and prints its result, with the check's output when it fails. A passing
+# check can still warn about a part it couldn't check, such as the Karabiner check's IPC
+# protocol while OmniWM isn't running. Its warning lines, which start with "- ", are
+# shown, so a part that was skipped doesn't look like one that passed.
 run_check() {
   local label="$1" output
   shift
   if output="$("$@" 2>&1)"; then
     printf '%s✓%s %s\n' "$green" "$reset" "$label"
+    # grep exits 1 when there's no warning, which isn't a failure.
+    grep '^- ' <<<"$output" | sed 's/^/    /' || true
     return 0
   fi
   printf '%s✗%s %s\n' "$red" "$reset" "$label"
@@ -110,8 +155,10 @@ cmd_check() {
   local failed=0
   cd "$HOME"
   run_check "shell scripts (shellcheck)" check_shell_scripts || failed=1
+  run_check "zsh files (zsh -n)" check_zsh || failed=1
   run_check "executable bits" check_executable_bits || failed=1
   run_check "karabiner config, omniwm helper and generated files" check_karabiner || failed=1
+  run_check "local tinycast extensions" check_tinycast_extensions || failed=1
   run_check "git-crypt encryption" check_encryption || failed=1
   return "$failed"
 }
@@ -150,7 +197,14 @@ cmd_save() {
 }
 
 cmd_init() {
-  bash -c "$(curl -fsSL https://raw.githubusercontent.com/lonetis/dots/main/.init.sh)"
+  local script
+  # Downloaded first: a failed curl inside the argument wouldn't stop errexit, and
+  # `bash -c ""` would exit 0 without doing anything.
+  script="$(curl -fsSL https://raw.githubusercontent.com/lonetis/dots/main/.init.sh)" || {
+    warn "Could not download .init.sh"
+    exit 1
+  }
+  bash -c "$script"
 }
 
 case "${1:-}" in

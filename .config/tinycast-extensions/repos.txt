@@ -1,0 +1,12 @@
+# The remote custom Tinycast extensions: bootstrap step 031 builds and installs each from the
+# latest commit of its repo's default branch (see ~/.docs/tinycast.md). The local extensions are
+# the folders next to this file.
+#
+# One git URL per line; # starts a comment, blank lines are ignored. Use HTTPS for a public repo,
+# which needs no SSH agent on a fresh machine, and SSH for a private one. A fork on GitHub is
+# first synced with its upstream there, which step 031 looks up with gh: list only the fork.
+#
+# The dotfiles repo is public, so the repo names here are public too, private ones included.
+
+https://github.com/lonetis/reponizer.git
+git@github.com:lonetis/raycast-extension-pull-window.git

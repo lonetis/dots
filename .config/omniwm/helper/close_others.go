@@ -2,7 +2,8 @@ package main
 
 import "fmt"
 
-// closeOthers closes every other window on the focused window's workspace.
+// closeOthers closes every other window on the focused window's workspace, minimized ones
+// and those of hidden apps included, but no hidden scratchpad window (see reachable).
 func closeOthers(e *env, args []string) error {
 	if len(args) != 0 {
 		return errUsage
@@ -16,7 +17,7 @@ func closeOthers(e *env, args []string) error {
 		return err
 	}
 	failures := 0
-	for _, w := range all {
+	for _, w := range reachable(all) {
 		if w.Workspace.RawName != focused.Workspace.RawName || w.ID == focused.ID {
 			continue
 		}

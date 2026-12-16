@@ -295,11 +295,11 @@ case "$setup" in
         launch_instance attacker profile1 red    "40,60"   "940,900" "$storage_secret"
         launch_instance victim   profile2 yellow "1000,60" "940,900" "$storage_secret"
         ;;
-    *) echo "Unknown setup '$setup' (use attacker|victim|default|dual)" >&2; exit 1 ;;
 esac
 
-case "$setup" in
-    dual) echo "remote storage secret: ${storage_secret}" ;;
-esac
-
-echo "✅ ${setup} ready — ephemeral profile(s), wiped on close."
+# The last line is all that @output hud shows, so the dual setup's storage secret goes into it.
+if [[ "$setup" == dual ]]; then
+    echo "✅ dual ready — remote storage secret ${storage_secret}; ephemeral profiles, wiped on close."
+else
+    echo "✅ ${setup} ready — ephemeral profile, wiped on close."
+fi

@@ -6,7 +6,8 @@ package main
 #include <CoreGraphics/CoreGraphics.h>
 
 // CoreGraphics is opened only when an action needs the pointer: linking it would load it at
-// every start and slow down every action by several milliseconds.
+// every start, which takes about 5 ms. Reading the pointer then costs another 10-15 ms, more
+// on a cold start, for CoreGraphics' first connection to the WindowServer.
 static void *coreGraphics(void) {
 	static void *handle;
 	if (!handle) handle = dlopen("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics", RTLD_LAZY);

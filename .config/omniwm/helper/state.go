@@ -12,13 +12,15 @@ import (
 )
 
 // Short-lived state in OMNIWM_HELPER_STATE_DIR that lets a repeated press undo or extend
-// the one before it. Times are Unix seconds.
+// the one before it. A press takes (reads and removes) what the press before it left, so
+// only the next press acts on a state. Times are Unix seconds, taken when a press starts.
 
 type pullState struct {
-	Time      float64  `json:"time"`
-	Apps      []string `json:"apps"` // the bundle IDs pulled from, sorted
-	Window    string   `json:"window"`
-	Workspace string   `json:"workspace"` // where the window came from
+	Time   float64  `json:"time"`
+	Apps   []string `json:"apps"` // the bundle IDs pulled from, sorted
+	Window string   `json:"window"`
+	Origin string   `json:"origin"` // the workspace the window came from
+	Target string   `json:"target"` // the workspace it was pulled to
 }
 
 type sendState struct {

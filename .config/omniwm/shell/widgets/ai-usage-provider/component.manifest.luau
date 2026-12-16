@@ -4,7 +4,7 @@ return {
     views = { "bar" },
     capabilities = {
         provider = true,
-        purpose = "Fetches the usage limits of the Claude and ChatGPT accounts for the ai-usage widget.",
+        purpose = "Fetches the usage limits of the Claude, ChatGPT and Antigravity accounts for the ai-usage widget.",
     },
     provider = {
         command = { "provider" },

@@ -6,6 +6,7 @@ import type { FromKeyParam, ModifierParam } from 'karabiner.ts'
 // for a German Mac keyboard: keys are given by the label printed on them and translated
 // here. Wrap every key in deKey(), also the ones whose label matches, because some labels
 // are karabiner.ts aliases for a different key (its '-' is the US hyphen key, the German ß).
+// Only key codes that no key sends, such as mission_control, are written as they are.
 const germanKeyCodes = {
   '^': 'non_us_backslash', // Apple ISO keyboards swap the key left of 1 ...
   '<': 'grave_accent_and_tilde', // ... with the key right of left ⇧
@@ -54,11 +55,8 @@ export const lCtrlAlt: ModifierParam = { left: '⌥⌃' }
 export const lCmdHyper: ModifierParam = { left: '⌘', right: '⌘⌥⌃⇧' }
 export const lAltHyper: ModifierParam = { left: '⌥', right: '⌘⌥⌃⇧' }
 export const lCtrlHyper: ModifierParam = { left: '⌃', right: '⌘⌥⌃⇧' }
-export const lShiftHyper: ModifierParam = { left: '⇧', right: '⌘⌥⌃⇧' }
 export const lCmdShiftHyper: ModifierParam = { left: '⌘⇧', right: '⌘⌥⌃⇧' }
-export const lAltShiftHyper: ModifierParam = { left: '⌥⇧', right: '⌘⌥⌃⇧' }
 export const lCmdAltHyper: ModifierParam = { left: '⌘⌥', right: '⌘⌥⌃⇧' }
 
 export const rCmd: ModifierParam = { right: '⌘' }
 export const rCmdAlt: ModifierParam = { right: '⌘⌥' }
-export const rCmdAltShift: ModifierParam = { right: '⌘⌥⇧' }

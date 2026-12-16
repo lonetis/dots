@@ -7,7 +7,7 @@ Workspace settings that make it practical to open `~` in VS Code to edit the dot
 | Path | Tracked | Managed by | Purpose |
 |---|---|---|---|
 | `.vscode/settings.json` | yes | manual | Workspace settings for `~` |
-| `~/Library/Application Support/Code/User/` | no | app | User settings, keybindings, state |
+| `~/Library/Application Support/Code/User/` | no | VS Code | User settings, keybindings, state |
 
 ## How it works
 

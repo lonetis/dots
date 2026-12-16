@@ -12,7 +12,7 @@ SSH client configuration. Keys live in 1Password and are served by its SSH agent
 
 ## How it works
 
-- `.zprofile` points `SSH_AUTH_SOCK` at the 1Password agent socket for shells; the LaunchAgent does the same for apps started by launchd.
+- `.ssh/config` sets `IdentityAgent` to the 1Password socket for every host, so ssh itself never depends on `SSH_AUTH_SOCK`. The variable (from `.zprofile`, for shells) and the LaunchAgent (for apps started by launchd) serve other agent clients, such as `ssh-add` and tools that don't read `~/.ssh/config`.
 - `.ssh/config` is encrypted because it names private hosts. Never copy anything out of it into a public file.
 - Agent forwarding (`ForwardAgent`) lets anyone with root on the remote host use the agent's keys while the connection is open.
 

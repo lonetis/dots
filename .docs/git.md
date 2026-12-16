@@ -16,6 +16,7 @@ Global git configuration: identity, SSH commit signing through 1Password, and [g
 - Commits are signed with my SSH key from 1Password (`gpg.format = ssh`, `op-ssh-sign`).
 - `allowed_signers` lists my 1Password key under my email and the agent key `~/.ssh/agent-commit-signing` under the principal `agent-commit-signing`, so `%GS` in `git log` tells agent commits apart.
 - `.git-repos` is encrypted because it names private repositories.
+- `diff.tool = vscode` uses git's built-in VS Code difftool (`code --wait --diff`), so `git difftool` opens the diff in VS Code.
 
 ## Changing it
 

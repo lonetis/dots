@@ -1,4 +1,5 @@
 import { ifDevice, map, rule, type RuleBuilder } from 'karabiner.ts'
+import { openApp } from '../commands.ts'
 import { deKey, lCmd, lCmdShift } from '../keys.ts'
 
 // macOS-wide keys that have nothing to do with window management.
@@ -13,19 +14,25 @@ const mxMaster3 = ifDevice([
 export const systemRules: RuleBuilder[] = [
   rule('hyper key').manipulators([
     // right modifiers, so left modifiers can add to it (see keys.ts)
-    map('caps_lock', '?<⌘⌥⌃⇧').to('>⌘', '>⌥⌃⇧').description('caps lock becomes right ⌘⌥⌃⇧'),
+    map(deKey('caps_lock'), '?<⌘⌥⌃⇧')
+      .to('>⌘', '>⌥⌃⇧')
+      .description('caps lock becomes hyper, right ⌘⌥⌃⇧; left modifiers held with it add to it'),
   ]),
 
   rule('mission control').manipulators([
-    map(deKey('⇥')).toAfterKeyUp(deKey('⇥')).toIfHeldDown({ key_code: 'mission_control', halt: true }).description('tap for ⇥, hold for mission control'),
+    map(deKey('⇥'))
+      .toAfterKeyUp(deKey('⇥'))
+      .toIfHeldDown({ key_code: 'mission_control', halt: true })
+      .description('tap for ⇥, typed when the key comes up; hold it for half a second for mission control instead'),
   ]),
 
   rule('logitech mx master 3: thumb button', mxMaster3).manipulators([
-    // the thumb button sends ⌘⇥
-    map(deKey('⇥'), lCmd).to('mission_control').description('mission control instead of the app switcher'),
+    map(deKey('⇥'), lCmd).to('mission_control').description('the thumb button sends ⌘⇥: mission control instead of the app switcher'),
   ]),
 
   rule('macos shortcuts').manipulators([
-    map(deKey('4'), lCmdShift).to$('open -b com.apple.screenshot.launcher').description('the screenshot app instead of the area capture'),
+    map(deKey('4'), lCmdShift)
+      .to$(openApp('com.apple.screenshot.launcher'))
+      .description('open the Screenshot app, the ⌘⇧5 toolbar, instead of the area capture'),
   ]),
 ]

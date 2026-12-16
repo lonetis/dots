@@ -82,10 +82,16 @@ func neighborRank(origin, d display, direction string) ([]float64, bool) {
 	return nil, false
 }
 
-// route returns the directions that lead from source to target, one per hop to an
-// adjacent monitor, or false when target can't be reached.
-func route(source, target display, displays []display) ([]string, bool) {
-	paths := map[string][]string{source.ID: {}}
+// hop is one move of a workspace to the adjacent monitor in direction.
+type hop struct {
+	direction string
+	to        display
+}
+
+// route returns the shortest series of hops from source to target, or false when target
+// can't be reached.
+func route(source, target display, displays []display) ([]hop, bool) {
+	paths := map[string][]hop{source.ID: {}}
 	queue := []display{source}
 	for len(queue) > 0 {
 		current := queue[0]
@@ -96,7 +102,7 @@ func route(source, target display, displays []display) ([]string, bool) {
 		for _, direction := range directions {
 			next, ok := neighbor(current, direction, displays)
 			if _, seen := paths[next.ID]; ok && !seen {
-				paths[next.ID] = append(slices.Clone(paths[current.ID]), direction)
+				paths[next.ID] = append(slices.Clone(paths[current.ID]), hop{direction, next})
 				queue = append(queue, next)
 			}
 		}
@@ -105,7 +111,8 @@ func route(source, target display, displays []display) ([]string, bool) {
 }
 
 // cycleDisplay returns the display step places after the one with originID, wrapping
-// around. Next and previous go from left to right, then from top to bottom.
+// around. The order is by the center of each display's frame: left to right, and top to
+// bottom where two are level.
 func cycleDisplay(originID string, step int, displays []display) (display, error) {
 	ordered := slices.Clone(displays)
 	slices.SortStableFunc(ordered, func(a, b display) int {
@@ -149,9 +156,12 @@ func (e *env) planLastFocused(plan map[string]string, displayID, leaving string,
 	return nil
 }
 
-// moveWorkspaceTo moves the workspace to target, hopping along the route over adjacent
-// monitors.
-func (e *env) moveWorkspaceTo(ws workspace, target display, displays []display) error {
+// moveWorkspaceAndShow moves the workspace to target, hopping along the route over
+// adjacent monitors, then has every display in plan show its workspace, ws on target, and
+// focuses the display focusID. When a hop fails after others succeeded, ws stays on the
+// display it reached and is shown there, focused instead of target, and the other displays
+// still show their workspace from plan, so none keeps what a hop left on it.
+func (e *env) moveWorkspaceAndShow(ws workspace, target display, displays []display, plan map[string]string, focusID string) error {
 	source, err := displayByID(ws.Display.ID, displays)
 	if err != nil {
 		return err
@@ -160,12 +170,24 @@ func (e *env) moveWorkspaceTo(ws workspace, target display, displays []display) 
 	if !ok {
 		return fmt.Errorf("no monitor route to %s", target.Name)
 	}
-	for _, direction := range hops {
-		if err := e.wm.moveWorkspaceToMonitor(ws.RawName, direction); err != nil {
-			return err
+	reached := source
+	var moveErr error
+	for _, h := range hops {
+		if moveErr = e.wm.moveWorkspaceToMonitor(ws.RawName, h.direction); moveErr != nil {
+			break
+		}
+		reached = h.to
+	}
+	if moveErr != nil {
+		if reached.ID == source.ID {
+			return moveErr
+		}
+		if focusID == target.ID {
+			focusID = reached.ID
 		}
 	}
-	return nil
+	plan[reached.ID] = ws.RawName
+	return errors.Join(moveErr, e.show(plan, focusID))
 }
 
 // show makes each display in plan (display id → raw workspace name) show its workspace,
@@ -201,9 +223,5 @@ func (e *env) moveToNextDisplay(ws workspace, step int, displays []display, work
 	if err := e.planLastFocused(plan, ws.Display.ID, ws.RawName, workspaces); err != nil {
 		return err
 	}
-	if err := e.moveWorkspaceTo(ws, target, displays); err != nil {
-		return err
-	}
-	plan[target.ID] = ws.RawName
-	return e.show(plan, target.ID)
+	return e.moveWorkspaceAndShow(ws, target, displays, plan, target.ID)
 }

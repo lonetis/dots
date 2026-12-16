@@ -1,0 +1,59 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "tinycast-scripts",
+  "title": "Tinycast Scripts",
+  "description": "Run the scripts of a folder with named arguments, pickable values and live output.",
+  "keywords": ["script", "scripts", "shell", "bash", "run", "command"],
+  "icon": "icon.png",
+  "author": "lonetis",
+  "license": "MIT",
+  "categories": ["Developer Tools", "Productivity"],
+  "platforms": ["macOS"],
+  "commands": [
+    {
+      "name": "run-script",
+      "title": "Run Script",
+      "subtitle": "Tinycast Scripts",
+      "description": "Pick a script, choose its arguments and watch its output.",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "scriptsDirectory",
+      "type": "textfield",
+      "title": "Scripts Folder",
+      "description": "The folder whose scripts are listed. Supports ~ for the home directory.",
+      "placeholder": "~/.config/tinycast-scripts",
+      "default": "~/.config/tinycast-scripts",
+      "required": false
+    },
+    {
+      "name": "editor",
+      "type": "textfield",
+      "title": "Editor",
+      "description": "The app that Edit Script opens scripts in, by name or path as `open -a` takes it. Empty: the default text editor.",
+      "placeholder": "Visual Studio Code",
+      "required": false
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.15.1"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "eslint": "^9.22.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2",
+    "vitest": "^4.1.11"
+  },
+  "scripts": {
+    "lint": "ray lint",
+    "fix-lint": "ray lint --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && eslint src tests && prettier --check src tests && npm test"
+  }
+}

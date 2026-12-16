@@ -3,8 +3,8 @@ set -euo pipefail
 
 # Run by `yadm bootstrap` (and so by .init.sh and `dots init`): asks for the administrator
 # password once, then runs every bootstrap.d/*.sh in sort order and stops at the first that
-# fails, including one that isn't executable. Runs under macOS's /bin/bash 3.2 on a fresh
-# machine, so no bash 4+ features.
+# fails, including one that isn't executable. Steps from 020 on run without sudo. Runs under
+# macOS's /bin/bash 3.2 on a fresh machine, so no bash 4+ features.
 
 BOOTSTRAP_D="${BASH_SOURCE[0]}.d"
 
@@ -14,20 +14,26 @@ if [[ ! -d "$BOOTSTRAP_D" ]]; then
 fi
 
 # Ask for the administrator password once and reuse it for every privileged
-# step. A cached sudo timestamp alone is not enough: brew resets it on every
-# invocation (`sudo --reset-timestamp` in brew.sh), so each cask install would
-# prompt again. Homebrew adds -A to its sudo calls when SUDO_ASKPASS is set,
-# which makes it authenticate through the helper below instead of the TTY.
+# step. A cached sudo timestamp alone is not enough: brew resets it
+# (`sudo --reset-timestamp`) before it first needs sudo, so each cask install
+# would prompt again. Homebrew adds -A to its sudo calls when SUDO_ASKPASS is
+# set, which makes it authenticate through the helper below instead of the TTY;
+# the steps call `sudo -A` for the same reason.
 SUDO_ASKPASS_DIR=""
 SUDO_KEEPALIVE_PID=""
 
 cleanup_sudo() {
   if [[ -n "$SUDO_KEEPALIVE_PID" ]]; then
     kill "$SUDO_KEEPALIVE_PID" 2>/dev/null || true
+    # Reaps it, so bash doesn't report the killed job in the middle of the output.
+    wait "$SUDO_KEEPALIVE_PID" 2>/dev/null || true
+    SUDO_KEEPALIVE_PID=""
   fi
   if [[ -n "$SUDO_ASKPASS_DIR" ]]; then
     rm -rf "$SUDO_ASKPASS_DIR"
+    SUDO_ASKPASS_DIR=""
   fi
+  unset SUDO_ASKPASS
   sudo -K 2>/dev/null || true
 }
 
@@ -51,8 +57,9 @@ setup_sudo() {
     # -k forces re-authentication, which validates the password right away.
     if SUDO_ASKPASS="$SUDO_ASKPASS_DIR/askpass" sudo -kA -v 2>/dev/null; then
       export SUDO_ASKPASS="$SUDO_ASKPASS_DIR/askpass"
-      # Keep the sudo timestamp fresh so scripts calling plain `sudo`
-      # (without -A) don't prompt either, even after brew has reset it.
+      # Also refresh the sudo timestamp every minute, for programs that call
+      # plain `sudo` (without -A); between a reset by brew and the next
+      # refresh, such a `sudo` still prompts.
       (
         while kill -0 "$$" 2>/dev/null; do
           sudo -A -v 2>/dev/null || exit
@@ -75,7 +82,19 @@ setup_sudo
 # steps only through a PATH that already lists its directories.
 export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
 
+# Steps from 020 on need no root, and some run third-party code (npm install scripts), so
+# the password file and the askpass helper are gone before the first of them starts.
 for step in "$BOOTSTRAP_D"/*.sh; do
+  name="${step##*/}"
+  number="${name%%-*}"
+  if [[ ! "$number" =~ ^[0-9]+$ ]]; then
+    echo "Error: bootstrap step '$step' doesn't start with a number (NNN-name.sh)" >&2
+    exit 1
+  fi
+  if ((10#$number >= 20)); then
+    cleanup_sudo
+  fi
+
   if ! "$step"; then
     echo "Error: bootstrap step '$step' failed" >&2
     exit 1

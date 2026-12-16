@@ -2,12 +2,14 @@
 // on. Run `npm run build`. karabiner.ts docs: https://karabiner.ts.evanliu.dev
 //
 // src/
-//   rules/          bindings with modifiers, one file per area
+//   rules/          bindings outside simlayers, one file per area
 //   layers/         simlayers, one file per trigger key
 //   apps.json       apps with their workspace and key, read by the rules, the OmniWM settings and helper
 //   workspaces.ts   workspace keys and their OmniWM names
 //   keys.ts         German key labels and the modifier constants
 //   commands.ts     shell commands the bindings run
+//   helper.ts       the OmniWM helper's settings, and the checks of its build and protocol
+//   descriptions.ts description wording, and the build-time check that every binding has one
 //   conflicts.ts    build-time check for duplicate bindings
 //   karabiner-json.ts             puts the rules into karabiner.json
 //   omniwm-settings.ts, luau.ts   generates the workspaces and app rules in OmniWM's settings.luau
@@ -17,6 +19,8 @@
 import { complexModifications } from 'karabiner.ts'
 import { config } from './config.ts'
 import { assertNoConflicts } from './conflicts.ts'
+import { assertDescribed, describeSimlayerTriggers } from './descriptions.ts'
+import { checkHelperBuild, checkHelperProtocol } from './helper.ts'
 import { karabinerJsonOutput } from './karabiner-json.ts'
 import { layers } from './layers/index.ts'
 import { omniwmSettingsOutput } from './omniwm-settings.ts'
@@ -30,12 +34,14 @@ const parameters = {
 // Build and check everything before writing anything, so a broken config leaves both
 // Karabiner and OmniWM as they were.
 const karabinerRules = complexModifications([...rules, ...layers], parameters)
+describeSimlayerTriggers(karabinerRules.rules)
 assertNoConflicts(karabinerRules.rules)
+assertDescribed(karabinerRules.rules)
 
 const outputs = [omniwmSettingsOutput(), karabinerJsonOutput(config.karabinerJson, config.karabinerProfile, karabinerRules)]
 if (config.checkOnly) {
-  // Every output is checked, so one run reports all that are out of date.
-  const results = outputs.map(checkOutput)
+  // Every check runs, so one run reports everything that is out of date.
+  const results = [...outputs.map(checkOutput), checkHelperBuild(), checkHelperProtocol()]
   if (results.includes(false)) process.exitCode = 1
 } else {
   outputs.forEach(writeOutput)

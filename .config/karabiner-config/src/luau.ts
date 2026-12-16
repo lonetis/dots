@@ -279,12 +279,12 @@ function formatValue(value: LuauValue, depth: number): string {
   return `{\n${entries.map((entry) => `${inner}${entry},\n`).join('')}${indent.repeat(depth)}}`
 }
 
-export function isTable(value: LuauValue | undefined): value is LuauTable {
+function isTable(value: LuauValue | undefined): value is LuauTable {
   return typeof value === 'object' && !Array.isArray(value)
 }
 
 /** The value of the field `key` of the table that `local <variable>` holds, or undefined when it's missing. */
-export function readField(source: string, variable: string, key: string): LuauValue | undefined {
+function readField(source: string, variable: string, key: string): LuauValue | undefined {
   const { tokens, fields } = findTable(source, variable)
   const field = fields.find((candidate) => candidate.key === key)
   if (!field) return undefined

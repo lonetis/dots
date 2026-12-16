@@ -1,11 +1,11 @@
 package main
 
-// summon shows the workspace with the key on the display under the pointer. A workspace
-// visible on another display moves here and leaves the one it replaces on this display,
-// and the other display shows its last focused workspace. Pressing the same key again
-// within OMNIWM_SWAP_SECONDS sends the replaced workspace to the other display instead, so
-// the two swap places, unless it is pinned. A pinned workspace never moves: summoning it
-// switches to it on its display.
+// summon shows the workspace with the key on the display under the pointer and focuses
+// it. A workspace on another display moves here and leaves the one it replaces on this
+// display, hidden. If it was visible there, the other display shows its last focused
+// workspace, and pressing the same key again within OMNIWM_SWAP_SECONDS sends the replaced
+// workspace to the other display instead, so the two swap places, unless the replaced one
+// is pinned. A pinned workspace never moves: summoning it switches to it on its display.
 func summon(e *env, args []string) error {
 	key, err := oneArg(args)
 	if err != nil {
@@ -50,20 +50,12 @@ func summon(e *env, args []string) error {
 
 	plan := visiblePlan(displays)
 	displacedName := plan[target.ID]
-	source, err := displayByID(ws.Display.ID, displays)
-	if err != nil {
-		return err
-	}
 	if ws.IsVisible {
-		if err := e.planLastFocused(plan, source.ID, ws.RawName, workspaces); err != nil {
+		if err := e.planLastFocused(plan, ws.Display.ID, ws.RawName, workspaces); err != nil {
 			return err
 		}
 	}
-	if err := e.moveWorkspaceTo(ws, target, displays); err != nil {
-		return err
-	}
-	plan[target.ID] = ws.RawName
-	if err := e.show(plan, target.ID); err != nil {
+	if err := e.moveWorkspaceAndShow(ws, target, displays, plan, target.ID); err != nil {
 		return err
 	}
 	if !ws.IsVisible {
@@ -76,7 +68,7 @@ func summon(e *env, args []string) error {
 	if e.isPinned(displaced) {
 		return nil
 	}
-	return writeState(statePath, summonState{Time: pressed, Key: key, Displaced: displaced.RawName, Source: source.ID, Target: target.ID})
+	return writeState(statePath, summonState{Time: pressed, Key: key, Displaced: displaced.RawName, Source: ws.Display.ID, Target: target.ID})
 }
 
 // swapBack sends the workspace that the last summon replaced to the display the summoned
@@ -98,10 +90,5 @@ func (e *env) swapBack(s summonState) error {
 	if err != nil {
 		return err
 	}
-	plan := visiblePlan(displays)
-	if err := e.moveWorkspaceTo(displaced, source, displays); err != nil {
-		return err
-	}
-	plan[source.ID] = displaced.RawName
-	return e.show(plan, s.Target)
+	return e.moveWorkspaceAndShow(displaced, source, displays, visiblePlan(displays), s.Target)
 }

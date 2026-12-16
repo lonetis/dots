@@ -239,7 +239,7 @@ local settings: OmniWMSettings = {
             green = 0.22352941176470587,
             red = 1,
         },
-        enabled = false,
+        enabled = true,
         glow = {
             enabled = false,
             opacity = 0.6,
@@ -1838,7 +1838,7 @@ local settings: OmniWMSettings = {
                 },
                 denied = false,
                 name = "ai-usage-provider",
-                sha256 = "e25a02ee1b18820b48eb98652b12a33f26e5fa074156196b6cf9410bdc6b218e",
+                sha256 = "7787056877f84a623b5c086d21050d8f5f437c2f24e49cd1d08e49f774654b23",
                 source = "/Users/louis/.config/omniwm/shell/widgets/ai-usage-provider",
             },
         },

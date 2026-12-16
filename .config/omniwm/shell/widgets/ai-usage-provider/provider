@@ -21,8 +21,10 @@ work_model_name=${(C)${${work_model#claude-}%%-*}}
 codex_auth=${CODEX_HOME:-$HOME/.codex}/auth.json
 
 # In bar order; each id has a fetch_<id> function, a name for the popout, an optional badge for
-# the bar, and as its icon either the bundle id of its app or, without an installed app, an SF Symbol.
+# the bar, and as its icon the bundle id of its app or, for an account without an app, an SF Symbol.
 account_ids=(claude_private claude_work chatgpt antigravity)
+# Fetched after the others, because their fetch can wait for a 1Password prompt.
+prompting_ids=(claude_work)
 typeset -A names=(claude_private 'Claude private' claude_work 'Claude work' chatgpt ChatGPT antigravity Antigravity)
 typeset -A badges=(claude_private P claude_work W)
 typeset -A apps=(claude_private com.anthropic.claudefordesktop claude_work com.anthropic.claudefordesktop
@@ -90,7 +92,7 @@ jq_epoch='def epoch: if . == null then null else (.[0:19] + "Z" | fromdateiso860
 # Claude Code refreshes the short-lived token: refreshing rotates the refresh token, which would
 # log Claude Code out.
 fetch_claude_private() {
-    local cache_mtime blocked credentials token expires response
+    local cache_mtime lock blocked lock_error lock_mtime credentials token expires response
     if [[ -r $ccstatusline_cache.json ]]; then
         cache_mtime=$(zstat +mtime -- $ccstatusline_cache.json) || cache_mtime=0
         # A cache that holds an error yields nothing and falls through to the endpoint.
@@ -102,13 +104,29 @@ fetch_claude_private() {
             return 0
         fi
     fi
-    # ccstatusline's lock holds `blockedUntil` after it was rate-limited itself.
+    # ccstatusline's lock holds {blockedUntil, error}. After its own 429 the error is "rate-limited",
+    # and the provider waits as after one of its own, from when ccstatusline wrote the lock, or until
+    # blockedUntil if that's later. Any other error means ccstatusline's request is running or just
+    # failed, which blocks for at most 30 seconds; a second request in parallel would get both
+    # rate-limited, so the provider skips the endpoint this round.
+    blocked=0 lock_error=
     if [[ -r $ccstatusline_cache.lock ]]; then
-        blocked=$(jq -r '.blockedUntil // 0 | floor' -- $ccstatusline_cache.lock 2>/dev/null) || blocked=0
-        (( ${blocked:-0} > private_blocked_until )) && private_blocked_until=$blocked
+        lock=$(jq -r '[(.blockedUntil // 0 | floor), (.error // "timeout")] | @tsv' -- $ccstatusline_cache.lock 2>/dev/null) || lock=
+        blocked=${${lock%%$'\t'*}:-0} lock_error=${lock#*$'\t'}
+        # Like ccstatusline, ignore a lock that claims more than a day.
+        (( blocked <= EPOCHSECONDS + 86400 )) || blocked=0
+        if [[ $lock_error == rate-limited ]]; then
+            lock_mtime=$(zstat +mtime -- $ccstatusline_cache.lock) || lock_mtime=0
+            (( blocked >= lock_mtime + rate_limit_backoff )) || blocked=$(( lock_mtime + rate_limit_backoff ))
+            (( blocked <= private_blocked_until )) || private_blocked_until=$blocked
+        fi
     fi
     if (( private_blocked_until > EPOCHSECONDS )); then
         fetched="Anthropic rate-limits the usage endpoint, next try at $(strftime %H:%M $private_blocked_until)"
+        return 1
+    fi
+    if [[ $lock_error != rate-limited ]] && (( blocked > EPOCHSECONDS )); then
+        fetched="Waiting for ccstatusline's request to the usage endpoint, next try at $(strftime %H:%M $(( EPOCHSECONDS + interval )))"
         return 1
     fi
     credentials=$(capture security find-generic-password -s 'Claude Code-credentials' -w) || {
@@ -248,7 +266,8 @@ fetch_antigravity() {
     }
 }
 
-# Pushes every account fetched so far to the widget. Null fields are left out because Luau
+# Pushes every account fetched so far to the widget, with `account_ids` as the order; the widget
+# keeps its stored values of the accounts the push lacks. Null fields are left out because Luau
 # receives JSON null as a value that isn't nil.
 publish() {
     local id accounts=() output
@@ -264,7 +283,8 @@ publish() {
             + (if $updated == null then {} else {updatedAt: $updated} end)
             + (if $error == "" then {} else {error: $error} end)')")
     done
-    output=$(capture omniwmctl shell trigger "$widget" accounts "$(jq -nc '[inputs]' <<<"${(F)accounts}")") \
+    output=$(capture omniwmctl shell trigger "$widget" accounts \
+        "$(jq -nc '{order: $ARGS.positional, accounts: [inputs]}' --args $account_ids <<<"${(F)accounts}")") \
         || print -r -u 2 -- "Pushing to the $widget widget failed: $output"
     if (( work_token_asked )) && [[ -z $work_token ]]; then
         jq -nc '["state", "attention", "Click to ask 1Password for the work account'\''s token again"]'
@@ -273,10 +293,11 @@ publish() {
     fi
 }
 
-# Publishes after every account, so one that waits for 1Password doesn't hold up the others.
+# Fetches the accounts that can wait for 1Password last and publishes after every account, so
+# the bar gets the others before the prompt is answered.
 refresh() {
     local id
-    for id in $account_ids; do
+    for id in ${account_ids:|prompting_ids} ${account_ids:*prompting_ids}; do
         if fetch_$id; then
             limits[$id]=$fetched
             updated[$id]=$EPOCHSECONDS

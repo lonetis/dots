@@ -9,10 +9,15 @@ import (
 )
 
 // config holds the OMNIWM_* environment variables; loadConfig has their defaults.
+// Karabiner passes every setting but the paths, from helper.ts and workspaces.ts in the
+// Karabiner config. The defaults of the helper.ts settings only apply when the helper runs
+// by hand and must stay equal to them. OMNIWM_PINNED_WORKSPACES has no default, so a run
+// by hand without it pins no workspace; a copy of the pins in workspaces.ts here would be
+// one that no check compares.
 type config struct {
 	appsJSON           string   // apps with their workspace and Karabiner key
 	socket             string   // OmniWM's IPC socket; omniwmctl reads the same variable
-	stateDir           string   // short-lived pull, send and summon state
+	stateDir           string   // short-lived pull, send and summon state and their locks
 	fallbackKey        string   // workspace for apps missing from apps.json
 	pinnedLabels       []string // display names of the workspaces never moved to another display
 	pullRestoreSeconds float64  // a repeated pull within this time sends the last pulled window back

@@ -48,8 +48,9 @@ func currentWorkspace(all []workspace) (workspace, error) {
 }
 
 // lastFocusedWorkspace returns the raw name of the workspace on the display, other than
-// except, that holds the most recently focused window. OmniWM ranks windows by focus but
-// keeps no such history for workspaces, so a workspace without windows never qualifies.
+// except, that holds the most recently focused window. OmniWM's IPC ranks windows by focus
+// but exposes no such history for workspaces, so a workspace without windows never
+// qualifies.
 func lastFocusedWorkspace(displayID, except string, workspaces []workspace, windows []window) (string, bool) {
 	onDisplay := map[string]bool{}
 	for _, w := range workspaces {
@@ -80,6 +81,16 @@ func windowsOf(all []window, bundleIDs []string) []window {
 		}
 	}
 	return matching
+}
+
+// reachable leaves out hidden scratchpad windows. OmniWM parks them offscreen but keeps
+// them on the workspace they were last shown on, and focusing or moving one doesn't show
+// it again; only toggling its scratchpad does. Closing one would close a window you can't
+// see. It tells them by their hidden reason rather than by isVisible, which is also false
+// for a shown scratchpad window that is minimized or whose app is hidden, and those stay
+// reachable like any other window.
+func reachable(windows []window) []window {
+	return slices.DeleteFunc(slices.Clone(windows), func(w window) bool { return w.IsScratchpad && w.HiddenReason == "scratchpad" })
 }
 
 // compareWindowIDs orders windows by macOS window id; windows without one come first.

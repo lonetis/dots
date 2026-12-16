@@ -36,10 +36,13 @@ done
 length=$(( 10#$length ))
 
 # Each letter of the Characters argument selects one character class: u uppercase,
-# l lowercase, d digits, s symbols, h hex.
+# l lowercase, d digits, s symbols, h hex. A repeated letter adds nothing.
 class_names=()
 class_chars=()
+seen=""
 for (( i = 0; i < ${#spec}; i++ )); do
+    [[ "$seen" == *"${spec:i:1}"* ]] && continue
+    seen+="${spec:i:1}"
     case "${spec:i:1}" in
         u) class_names+=("uppercase"); class_chars+=("ABCDEFGHIJKLMNOPQRSTUVWXYZ") ;;
         l) class_names+=("lowercase"); class_chars+=("abcdefghijklmnopqrstuvwxyz") ;;
@@ -58,10 +61,15 @@ for (( i = 0; i < ${#exclude}; i++ )); do
     done
 done
 
+# Classes overlap (h shares its characters with d and l), so the pool takes each character once:
+# a duplicate would be drawn twice as often and inflate the reported bits.
 pool=""
 for j in "${!class_chars[@]}"; do
     [[ -n "${class_chars[j]}" ]] || { echo "Excluding '$exclude' leaves no ${class_names[j]} characters" >&2; exit 1; }
-    pool+="${class_chars[j]}"
+    for (( i = 0; i < ${#class_chars[j]}; i++ )); do
+        char="${class_chars[j]:i:1}"
+        [[ "$pool" == *"$char"* ]] || pool+="$char"
+    done
 done
 
 (( ${#pool} <= 256 )) || { echo "Character pool is too large (${#pool} > 256), shorten SECRET_SYMBOLS" >&2; exit 1; }

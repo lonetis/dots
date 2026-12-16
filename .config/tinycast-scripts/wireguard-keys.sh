@@ -33,7 +33,7 @@ choose() {
 
 conceal="${WG_KEYS_CONCEAL:-1}"  # 1 = mark the clipboard entry as concealed so clipboard managers (e.g. Tinycast's history) skip it
 
-with_psk="$(choose "preshared key option" "${1:-no}" no yes)"
+with_psk="$(choose "preshared key option" "${1:?Usage: wireguard-keys.sh <preshared-key> [private-key]}" no yes)"
 private_key="${2:-}"
 # Pasted keys often carry stray spaces or line breaks.
 private_key="${private_key//[[:space:]]/}"

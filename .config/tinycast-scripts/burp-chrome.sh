@@ -74,7 +74,6 @@ case "$channel" in
     canary) name="Google Chrome Canary" ;;
     dev)    name="Google Chrome Dev" ;;
     beta)   name="Google Chrome Beta" ;;
-    *) echo "Unknown browser '$channel' (use chrome|canary|dev|beta)" >&2; exit 1 ;;
 esac
 
 chrome_app="${chrome_app_override:-/Applications/$name.app}"
@@ -115,7 +114,6 @@ case "$profile_mode" in
         profile="$profile_root/$channel"
         mkdir -p "$profile"
         ;;
-    *) echo "Unknown profile mode '$profile_mode' (use existing|fresh|persistent)" >&2; exit 1 ;;
 esac
 
 # ── Open Burp ───────────────────────────────────────────────────────────────

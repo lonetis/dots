@@ -24,5 +24,3 @@
 	root = /Users/louis/repos
 [diff]
 	tool = vscode
-[difftool "vscode"]
-	cmd = code --wait --diff $LOCAL $REMOTE

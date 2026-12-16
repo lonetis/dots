@@ -181,8 +181,6 @@ cask "1password-cli@beta"
 cask "adobe-acrobat-reader"
 # Terminal interface for Antigravity agents
 cask "antigravity-cli"
-# Tool to flash OS images to SD cards & USB drives
-cask "balenaetcher"
 # Web browser focusing on privacy
 cask "brave-browser"
 # Web security testing toolkit
@@ -203,15 +201,17 @@ cask "discord"
 cask "docker-desktop"
 # Online diagram software
 cask "drawio"
+# Tool to flash OS images to SD cards & USB drives
+cask "etcher"
 # Web browser
 cask "firefox"
 # Web browser
 cask "firefox@nightly"
-# Hack Nerd Font (Hack)
+# Hack patched with Nerd Fonts developer icons
 cask "font-hack-nerd-font"
-# San Francisco Mono (SF Mono)
+# Monospaced San Francisco typeface for code and terminals
 cask "font-sf-mono"
-# San Francisco Pro (SF Pro)
+# San Francisco system typeface for Apple platforms
 cask "font-sf-pro"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"

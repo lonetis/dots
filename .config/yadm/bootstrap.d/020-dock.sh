@@ -30,7 +30,8 @@ apps=(
 
 dockutil --remove all --no-restart
 
-# dockutil adds a missing app as a dead "?" icon, so skip apps that aren't installed (yet).
+# dockutil adds a missing app or folder as a dead "?" icon, so skip apps that aren't
+# installed (yet) and the Downloads folder until iCloud Drive has synced it.
 for app in "${apps[@]}"; do
   if [[ -d "$app" ]]; then
     dockutil --add "$app" --no-restart
@@ -40,6 +41,12 @@ for app in "${apps[@]}"; do
 done
 
 dockutil --add /Applications --view grid --display folder --sort name --no-restart
-dockutil --add "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Downloads" --view grid --display folder --sort dateadded --no-restart
+
+downloads="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Downloads"
+if [[ -d "$downloads" ]]; then
+  dockutil --add "$downloads" --view grid --display folder --sort dateadded --no-restart
+else
+  echo "Warning: $downloads doesn't exist (iCloud Drive not synced yet), leaving it out of the Dock" >&2
+fi
 
 killall Dock
