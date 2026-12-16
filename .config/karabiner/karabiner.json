@@ -4565,6 +4565,29 @@
             ]
           },
           {
+            "description": "tinycast: karabiner shortcuts",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "k",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_option",
+                      "left_control"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "open -g -u 'tinycast://extensions/lonetis/karabiner-shortcuts/search-shortcuts'"
+                  }
+                ],
+                "description": "search every Karabiner shortcut in Tinycast, see what it does and trigger it, with the Karabiner Shortcuts extension"
+              }
+            ]
+          },
+          {
             "description": "Simlayer - dotfiles",
             "manipulators": [
               {

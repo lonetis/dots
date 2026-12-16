@@ -19,7 +19,7 @@
       "command:clipboard-history",
       "command:search-emoji",
       "command:search-files",
-      "command:search-quicklinks"
+      "command:show-notes"
     ],
     "followCursorAcrossDisplays": true,
     "dragToReposition": true
@@ -78,7 +78,7 @@
   },
   "ai": {
     "enabled": true,
-    "webSearch": false,
+    "webSearch": true,
     "choices": true,
     "expandsReasoning": false,
     "usageMenuBar": false,
@@ -88,7 +88,7 @@
     "retentionDays": "forever",
     "opensTo": "recent",
     "newChatAfterMinutes": 5,
-    "toolRounds": 25,
+    "toolRounds": "unlimited",
     "commands": {}
   },
   "quickActions": {
@@ -97,14 +97,14 @@
   },
   "dictation": {
     "mode": "toggle",
-    "shortcut": null,
+    "shortcut": "ctrl+option+l",
     "playsSounds": true,
-    "model": "redux",
+    "model": "qwen-1.7b",
     "microphone": null,
     "destination": "paste",
     "adaptsCapitalization": true,
-    "liveInsertion": false,
-    "releaseAfterMinutes": 1,
+    "liveInsertion": true,
+    "releaseAfterMinutes": 5,
     "language": null
   },
   "fileSearch": {
@@ -133,7 +133,7 @@
     "commands": {}
   },
   "navigation": {
-    "enabled": true,
+    "enabled": false,
     "menuSearchShowsAppleMenu": false,
     "menuSearchDisabledApps": [],
     "commands": {}

@@ -57,4 +57,10 @@ export const tinycastRules: RuleBuilder[] = [
       .to$(tinycastExtension('lonetis/tinycast-scripts/run-script'))
       .description('run a script from ~/.config/tinycast-scripts in Tinycast with the Tinycast Scripts extension'),
   ]),
+
+  rule('tinycast: karabiner shortcuts').manipulators([
+    map(deKey('k'), lCtrlAlt)
+      .to$(tinycastExtension('lonetis/karabiner-shortcuts/search-shortcuts'))
+      .description('search every Karabiner shortcut in Tinycast, see what it does and trigger it, with the Karabiner Shortcuts extension'),
+  ]),
 ]
