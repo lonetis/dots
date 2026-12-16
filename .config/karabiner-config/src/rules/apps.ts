@@ -6,9 +6,9 @@ import { pullRestoreSeconds } from '../helper.ts'
 import { deKey, hyper, lCmdHyper } from '../keys.ts'
 import { pinnedMonitor, workspaceKeys, workspaceLabel, workspaceName, type WorkspaceKey } from '../workspaces.ts'
 
-// Hyper plus a workspace key, digits and letters alike: the key's apps from apps.json, or
-// the key's workspace when no app has the key. p toggles 1Password instead, so workspace P
-// has no Hyper binding, and an app on p in apps.json fails the build as a conflict.
+// Hyper plus a workspace key, digits and letters alike: the key's apps from apps.json, or the key's workspace when no app has the key.
+// p toggles 1Password instead, so workspace P has no Hyper binding, and an app on p in apps.json fails the build as a conflict.
+
 const onePassword = { name: '1Password', bundleId: 'com.1password.1password' }
 const onePasswordKey = 'p'
 const keysWithoutApp = workspaceKeys.filter((key) => hotkeys[key] === undefined && key !== onePasswordKey)
@@ -18,10 +18,7 @@ function bundleIds(apps: App[]): string[] {
 }
 
 function names(apps: App[], conjunction = 'and'): string {
-  return listOf(
-    apps.map((app) => app.name),
-    conjunction,
-  )
+  return listOf(apps.map((app) => app.name), conjunction)
 }
 
 function cycleDescription(apps: App[]): string {
@@ -55,12 +52,14 @@ export const appRules: RuleBuilder[] = [
   rule('omniwm: app management').manipulators([
     withMapper(hotkeys)((key, apps) =>
       map(deKey(key), hyper)
-        // open -b still brings the app up when the helper can't, e.g. while OmniWM isn't running
+        // `open -b` still brings the app up when the helper can't, e.g. while OmniWM isn't running.
         .to$(orElse(omniwmHelper('cycle', ...bundleIds(apps)), openApp(apps[0]!.bundleId)))
         .description(cycleDescription(apps)),
     ),
     withMapper(keysWithoutApp)((key) =>
-      map(deKey(key), hyper).to$(omniwm(`switch-workspace ${workspaceName(key)}`)).description(switchDescription(key)),
+      map(deKey(key), hyper)
+        .to$(omniwm(`switch-workspace ${workspaceName(key)}`))
+        .description(switchDescription(key)),
     ),
     withMapper(hotkeys)((key, apps) =>
       map(deKey(key), lCmdHyper)

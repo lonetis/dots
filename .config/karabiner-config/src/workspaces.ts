@@ -1,10 +1,10 @@
-// OmniWM workspaces, one per key, in workspace bar order. OmniWM only accepts positive
-// integers as workspace names, so the key at index i becomes workspace `i + 1` and shows
-// the upper-case key as its display name (1 → 1, 0 → 10, a → 11 "A", ü → 39 "Ü").
-//
-// Only append keys. Inserting one renumbers every workspace after it, and OmniWM keeps
-// open windows on their workspace number across a reload, so they would all show up
-// under a different key.
+/**
+ * OmniWM workspaces, one per key, in workspace bar order.
+ * OmniWM only accepts positive integers as workspace names, so the key at index i becomes workspace `i + 1` and shows the upper-case key as its display name (1 → 1, 0 → 10, a → 11 "A", ü → 39 "Ü").
+ *
+ * Only append keys.
+ * Inserting one renumbers every workspace after it, and OmniWM keeps open windows on their workspace number across a reload, so they would all show up under a different key.
+ */
 export const workspaceKeys = [
   '1', '2', '3', '4', '5', '6', '7', '8', '9', '0',
   'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm',
@@ -16,9 +16,10 @@ export type WorkspaceKey = (typeof workspaceKeys)[number]
 
 export type MonitorAssignment = 'main' | 'secondary' | 'tertiary'
 
-// Workspaces pinned to a monitor: the build always makes it their home, and the OmniWM
-// helper never moves them to another display. Every other workspace starts on the main
-// monitor, and a home changed later in OmniWM's Settings window survives the build.
+/**
+ * Workspaces pinned to a monitor: the build always makes it their home, and the OmniWM helper never moves them to another display.
+ * Every other workspace starts on the main monitor, and a home changed later in OmniWM's Settings window survives the build.
+ */
 const pinnedMonitors: Partial<Record<WorkspaceKey, MonitorAssignment>> = {
   '7': 'main',
   '8': 'secondary',

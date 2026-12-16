@@ -276,6 +276,26 @@
               {
                 "type": "basic",
                 "from": {
+                  "key_code": "d",
+                  "modifiers": {
+                    "mandatory": [
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper cycle com.superlogical.rex || open -b 'com.superlogical.rex'"
+                  }
+                ],
+                "description": "focus the Rex window focused last, or while one has focus the one before it (by workspace, then window id, wrapping around); open Rex when it has no window or the helper fails; skips hidden scratchpad windows"
+              },
+              {
+                "type": "basic",
+                "from": {
                   "key_code": "e",
                   "modifiers": {
                     "mandatory": [
@@ -512,26 +532,6 @@
                   }
                 ],
                 "description": "focus the Slack window focused last, or while one has focus the one before it (by workspace, then window id, wrapping around); open Slack when it has no window or the helper fails; skips hidden scratchpad windows"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "d",
-                  "modifiers": {
-                    "mandatory": [
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper cycle com.superlogical.rex || open -b 'com.superlogical.rex'"
-                  }
-                ],
-                "description": "focus the Rex window focused last, or while one has focus the one before it (by workspace, then window id, wrapping around); open Rex when it has no window or the helper fails; skips hidden scratchpad windows"
               },
               {
                 "type": "basic",
@@ -1040,6 +1040,27 @@
               {
                 "type": "basic",
                 "from": {
+                  "key_code": "d",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper pull com.superlogical.rex"
+                  }
+                ],
+                "description": "pull a window of Rex to the workspace on the display under the pointer and focus it: the one focused last, or while one has focus the one before it by window id, wrapping around; pressing again within 5 s sends it back and pulls the one before it (with a single window, only sends it back); skips hidden scratchpad windows, does nothing without a window"
+              },
+              {
+                "type": "basic",
+                "from": {
                   "key_code": "e",
                   "modifiers": {
                     "mandatory": [
@@ -1288,27 +1309,6 @@
                   }
                 ],
                 "description": "pull a window of Slack to the workspace on the display under the pointer and focus it: the one focused last, or while one has focus the one before it by window id, wrapping around; pressing again within 5 s sends it back and pulls the one before it (with a single window, only sends it back); skips hidden scratchpad windows, does nothing without a window"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "d",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper pull com.superlogical.rex"
-                  }
-                ],
-                "description": "pull a window of Rex to the workspace on the display under the pointer and focus it: the one focused last, or while one has focus the one before it by window id, wrapping around; pressing again within 5 s sends it back and pulls the one before it (with a single window, only sends it back); skips hidden scratchpad windows, does nothing without a window"
               },
               {
                 "type": "basic",

@@ -111,6 +111,11 @@ local settings: OmniWMSettings = {
             id = "44BC4E08-F25A-50F6-AE91-377D1D0060DE",
         },
         {
+            assignToWorkspace = "14",
+            bundleId = "com.superlogical.rex",
+            id = "B64F45AA-D758-5E8C-B7CE-F0CA51E8CD53",
+        },
+        {
             assignToWorkspace = "15",
             bundleId = "com.apple.finder",
             id = "54210945-F469-5A5E-9A28-A49771EA3357",
@@ -169,11 +174,6 @@ local settings: OmniWMSettings = {
             assignToWorkspace = "29",
             bundleId = "com.tinyspeck.slackmacgap",
             id = "121EE977-5E77-5AE8-9A87-1BFAD901F09F",
-        },
-        {
-            assignToWorkspace = "14",
-            bundleId = "com.superlogical.rex",
-            id = "B64F45AA-D758-5E8C-B7CE-F0CA51E8CD53",
         },
         {
             assignToWorkspace = "30",

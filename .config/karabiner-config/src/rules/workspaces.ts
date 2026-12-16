@@ -4,8 +4,8 @@ import { fallbackKey, followSeconds, swapSeconds } from '../helper.ts'
 import { deKey, hyper, lAltHyper, lCmdAltHyper, lCmdHyper, lCtrlHyper } from '../keys.ts'
 import { pinnedMonitor, workspaceKeys, workspaceLabel, type WorkspaceKey } from '../workspaces.ts'
 
-// Hyper plus a workspace key goes to the key's app or, without one, to its workspace
-// (rules/apps.ts). Left ⌥ + Hyper and left ⌘⌥ + Hyper reach every workspace.
+// Hyper plus a workspace key goes to the key's app or, without one, to its workspace (rules/apps.ts).
+// Left ⌥ + Hyper and left ⌘⌥ + Hyper reach every workspace.
 
 const fallback = workspaceLabel(fallbackKey)
 const follow = `pressing again within ${followSeconds} s follows the window`
@@ -25,13 +25,15 @@ function summonDescription(key: WorkspaceKey): string {
 
 export const workspaceRules: RuleBuilder[] = [
   rule('omniwm: workspace management').manipulators([
-    withMapper(workspaceKeys)((key) => map(deKey(key), lAltHyper).to$(omniwmHelper('summon', key)).description(summonDescription(key))),
+    withMapper(workspaceKeys)((key) =>
+      map(deKey(key), lAltHyper)
+        .to$(omniwmHelper('summon', key))
+        .description(summonDescription(key)),
+    ),
     withMapper(workspaceKeys)((key) =>
       map(deKey(key), lCmdAltHyper)
         .to$(omniwmHelper('send-window', key))
-        .description(
-          `send the focused window to workspace ${workspaceLabel(key)} without following it, also when ${workspaceLabel(key)} is shown on another display; ${follow}`,
-        ),
+        .description(`send the focused window to workspace ${workspaceLabel(key)} without following it, also when ${workspaceLabel(key)} is shown on another display; ${follow}`),
     ),
     map(deKey('^'), hyper)
       .to$(omniwm('switch-workspace back-and-forth'))

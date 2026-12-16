@@ -4,8 +4,7 @@ import { deKey, lCmd, lCmdShift } from '../keys.ts'
 
 // macOS-wide keys that have nothing to do with window management.
 
-// Logitech (vendor 1133) MX Master 3, through the Unifying receiver (0xC52B) and over
-// Bluetooth (0xB023).
+/** Logitech (vendor 1133) MX Master 3, through the Unifying receiver (0xC52B) and over Bluetooth (0xB023). */
 const mxMaster3 = ifDevice([
   { vendor_id: 1133, product_id: 50475 },
   { vendor_id: 1133, product_id: 45091 },
@@ -13,7 +12,7 @@ const mxMaster3 = ifDevice([
 
 export const systemRules: RuleBuilder[] = [
   rule('hyper key').manipulators([
-    // right modifiers, so left modifiers can add to it (see keys.ts)
+    // Right modifiers, so left modifiers can add to it (see keys.ts).
     map(deKey('caps_lock'), '?<⌘⌥⌃⇧')
       .to('>⌘', '>⌥⌃⇧')
       .description('caps lock becomes hyper, right ⌘⌥⌃⇧; left modifiers held with it add to it'),
@@ -27,7 +26,9 @@ export const systemRules: RuleBuilder[] = [
   ]),
 
   rule('logitech mx master 3: thumb button', mxMaster3).manipulators([
-    map(deKey('⇥'), lCmd).to('mission_control').description('the thumb button sends ⌘⇥: mission control instead of the app switcher'),
+    map(deKey('⇥'), lCmd)
+      .to('mission_control')
+      .description('the thumb button sends ⌘⇥: mission control instead of the app switcher'),
   ]),
 
   rule('macos shortcuts').manipulators([

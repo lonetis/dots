@@ -2,6 +2,7 @@ import { map, simlayer, withMapper, type NumberKeyValue } from 'karabiner.ts'
 import { deKey } from '../keys.ts'
 
 // Types the symbols of modifier and special keys, e.g. for writing about shortcuts.
+
 export const symbolsLayer = simlayer(deKey('s'), 'symbols').manipulators([
   withMapper(['⌘', '⌥', '⌃', '⇧', '⇪'] as const)((symbol, index) =>
     map(deKey((index + 1) as NumberKeyValue))

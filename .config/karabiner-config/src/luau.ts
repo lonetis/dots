@@ -1,13 +1,9 @@
-// Reads and writes the data of a Luau table literal, for OmniWM's settings.luau. OmniWM
-// writes the settings as one literal assigned to a local (`local settings: OmniWMSettings =
-// { … }`, returned at the end) and edits values in place when a setting changes. Each
-// top-level field of that literal can be read when its value is a literal (strings,
-// numbers, booleans, tables) and replaced by a value formatted the way OmniWM formats it:
-// keys sorted, four-space indents, a comma after every entry. Everything outside the
-// replaced value stays as it was, byte for byte.
+// Reads and writes the data of a Luau table literal, for OmniWM's settings.luau.
+// OmniWM writes the settings as one literal assigned to a local (`local settings: OmniWMSettings = { … }`, returned at the end) and edits values in place when a setting changes.
+// Each top-level field of that literal can be read when its value is a literal (strings, numbers, booleans, tables) and replaced by a value formatted the way OmniWM formats it: keys sorted, four-space indents, a comma after every entry.
+// Everything outside the replaced value stays as it was, byte for byte.
 //
-// Fields are told apart by brackets and separators, so a top-level value must not be a
-// function literal: its body can hold separators outside any bracket.
+// Fields are told apart by brackets and separators, so a top-level value must not be a function literal: its body can hold separators outside any bracket.
 
 export type LuauValue = string | number | boolean | LuauValue[] | LuauTable
 export type LuauTable = { [key: string]: LuauValue }
@@ -29,7 +25,7 @@ const reservedWords = new Set([
   'local', 'nil', 'not', 'or', 'repeat', 'return', 'then', 'true', 'until', 'while',
 ])
 
-// Longest first, so `==` isn't read as two `=`.
+/** Symbols longer than one character, longest first, so `==` isn't read as two `=`. */
 const symbols = ['...', '..=', '//=', '==', '~=', '<=', '>=', '..', '::', '->', '//', '+=', '-=', '*=', '/=', '%=', '^=']
 
 const namePattern = /[A-Za-z_][A-Za-z0-9_]*/y
@@ -60,7 +56,10 @@ function skipLongBracket(source: string, offset: number): { end: number; content
   return { end: close + closing.length, content: source.slice(contentStart, close).replace(/^\r?\n/, '') }
 }
 
-// Luau strings are bytes, so escapes like \195\132 make up one UTF-8 character together.
+/**
+ * Reads the quoted string starting at `start`.
+ * Luau strings are bytes, so escapes like \195\132 make up one UTF-8 character together.
+ */
 function readQuotedString(source: string, start: number): { end: number; value: string } {
   const quote = source[start]
   const bytes: number[] = []
@@ -106,7 +105,10 @@ function readQuotedString(source: string, start: number): { end: number; value: 
   }
 }
 
-// Interpolated strings can't be literal values, so only their end matters.
+/**
+ * The end of the interpolated string starting at `start`.
+ * Interpolated strings can't be literal values, so only their end matters.
+ */
 function skipInterpolatedString(source: string, start: number): number {
   for (let i = start + 1; i < source.length; i++) {
     if (source[i] === '\\') i++
@@ -171,8 +173,13 @@ function isSymbol(token: Token | undefined, ...texts: string[]): boolean {
   return token?.kind === 'symbol' && texts.includes(token.text)
 }
 
-const isOpening = (token: Token) => isSymbol(token, '{', '(', '[')
-const isClosing = (token: Token) => isSymbol(token, '}', ')', ']')
+function isOpening(token: Token): boolean {
+  return isSymbol(token, '{', '(', '[')
+}
+
+function isClosing(token: Token): boolean {
+  return isSymbol(token, '}', ')', ']')
+}
 
 /** Finds the table literal that `local <variable> = { … }` assigns, and its top-level fields. */
 function findTable(source: string, variable: string): Table {
@@ -219,7 +226,10 @@ function parseValue(source: string, tokens: Token[], i: number): [LuauValue, num
   fail(source, token.start, `expected a literal value, found "${token.text}"`)
 }
 
-/** Parses a table constructor from just after its `{`. An empty table becomes an empty list. */
+/**
+ * Parses a table constructor from just after its `{`.
+ * An empty table becomes an empty list.
+ */
 function parseTable(source: string, tokens: Token[], i: number): [LuauValue, number] {
   const list: LuauValue[] = []
   const record: LuauTable = {}

@@ -3,13 +3,13 @@ import { isWorkspaceKey, workspaceKeys, type WorkspaceKey } from './workspaces.t
 
 // apps.json lists the apps with their name, their workspace and, optionally, their key:
 //   { "name": "Rex", "workspace": "d", "key": "d", "bundleId": "com.superlogical.rex" }
-// An app's workspace and key are independent of each other and of other apps: several
-// apps can share a workspace, a key, or both. Look the name and bundle ID up with:
+// An app's workspace and key are independent of each other and of other apps: several apps can share a workspace, a key, or both.
+// Look the name and bundle ID up with:
 //   mdls -name kMDItemDisplayName -name kMDItemCFBundleIdentifier /Applications/<App>.app
 //
 // The OmniWM helper reads apps.json at runtime too (OMNIWM_APPS_JSON); it ignores the name.
 
-export interface App {
+export type App = {
   /** The app's name as Finder shows it, without .app; the binding descriptions use it. */
   name: string
   bundleId: string

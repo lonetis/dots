@@ -1,9 +1,8 @@
-// Builders for the shell commands that bindings run with to$(). Karabiner runs them with
-// /bin/sh and the PATH from karabiner_environment (written by bootstrap step 002), which
-// covers Homebrew (omniwmctl, node, npm) and ~/.bin. Every value interpolated below is
-// written in this repo, so values are at most wrapped in single quotes, never escaped.
-
 import { helperEnvironment } from './helper.ts'
+
+// Builders for the shell commands that bindings run with to$().
+// Karabiner runs them with /bin/sh and the PATH from karabiner_environment (written by bootstrap step 002), which covers Homebrew (omniwmctl, node, npm) and ~/.bin.
+// Every value interpolated below is written in this repo, so values are at most wrapped in single quotes, never escaped.
 
 const omniwmHelperCommand = [
   ...Object.entries(helperEnvironment).map(([name, value]) => `${name}='${value}'`),
@@ -33,8 +32,7 @@ function openUrl(url: string): string {
   return `open -u '${url}'`
 }
 
-// Tinycast links open with `open -g`, so the app in front keeps focus: snippets paste into it and
-// extensions read its selected text.
+/** Opens a Tinycast deeplink with `open -g`, so the app in front keeps focus: snippets paste into it and extensions read its selected text. */
 function openTinycast(path: string): string {
   return `open -g -u 'tinycast://${path}'`
 }

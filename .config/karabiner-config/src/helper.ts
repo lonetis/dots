@@ -4,9 +4,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pinnedKeys, type WorkspaceKey } from './workspaces.ts'
 
-// The OmniWM helper (~/.config/omniwm/helper), which runs the OmniWM bindings that need
-// state or several requests. Its settings live here: every helper command passes them
-// (commands.ts) and the binding descriptions quote them, so the two always agree.
+// The OmniWM helper (~/.config/omniwm/helper), which runs the OmniWM bindings that need state or several requests.
+// Its settings live here: every helper command passes them (commands.ts) and the binding descriptions quote them, so the two always agree.
 // config.go has the same values as defaults, for running the helper by hand.
 
 /** Pressing a send binding again within this time follows the window. */
@@ -31,9 +30,8 @@ const helperDir = fileURLToPath(new URL('../../omniwm/helper/', import.meta.url)
 const label = 'OmniWM helper'
 
 /**
- * Reports whether the helper program was built after its last source change. Bindings
- * run the program, so after a change that arrived without a build (e.g. with a pull of
- * the dotfiles) they still run the old one.
+ * Reports whether the helper program was built after its last source change.
+ * Bindings run the program, so after a change that arrived without a build (e.g. with a pull of the dotfiles) they still run the old one.
  */
 export function checkHelperBuild(): boolean {
   const program = join(helperDir, 'omniwm-helper')
@@ -49,9 +47,8 @@ export function checkHelperBuild(): boolean {
 }
 
 /**
- * Reports whether the helper speaks the IPC protocol version of the running OmniWM, which
- * refuses every request of another version. It can't tell while omniwmctl is missing or
- * OmniWM isn't running, and then only warns.
+ * Reports whether the helper speaks the IPC protocol version of the running OmniWM, which refuses every request of another version.
+ * It can't tell while omniwmctl is missing or OmniWM isn't running, and then only warns.
  */
 export function checkHelperProtocol(): boolean {
   const ipcGo = readFileSync(join(helperDir, 'ipc.go'), 'utf-8')

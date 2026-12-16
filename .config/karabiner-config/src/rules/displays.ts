@@ -5,11 +5,9 @@ import { followSeconds } from '../helper.ts'
 import { deKey, lAltHyper, lCmdHyper } from '../keys.ts'
 import { pinnedKeys, workspaceLabel } from '../workspaces.ts'
 
-// Windows and workspaces between displays: left ⌘ + Hyper sends the window, left ⌥ + Hyper
-// moves the workspace. The helper orders the displays left to right by the centers of
-// their frames (top to bottom where two are level) and wraps around at either end.
-// OmniWM only moves a workspace to an adjacent display, so the helper hops along a route
-// of adjacent displays, picked from the frames the way OmniWM's macOS routing mode does.
+// Windows and workspaces between displays: left ⌘ + Hyper sends the window, left ⌥ + Hyper moves the workspace.
+// The helper orders the displays left to right by the centers of their frames (top to bottom where two are level) and wraps around at either end.
+// OmniWM only moves a workspace to an adjacent display, so the helper hops along a route of adjacent displays, picked from the frames the way OmniWM's macOS routing mode does.
 
 const order = 'displays ordered left to right, wrapping around'
 const pinned = `pinned workspaces ${listOf(pinnedKeys.map(workspaceLabel))} don't move`
@@ -27,9 +25,17 @@ function moveDescription(side: 'previous' | 'next'): string {
 
 export const displayRules: RuleBuilder[] = [
   rule('omniwm: display management').manipulators([
-    map(deKey(','), lCmdHyper).to$(omniwmHelper('move-window-to-display', 'prev')).description(sendDescription('previous')),
-    map(deKey('.'), lCmdHyper).to$(omniwmHelper('move-window-to-display', 'next')).description(sendDescription('next')),
-    map(deKey(','), lAltHyper).to$(omniwmHelper('move-workspace', 'prev')).description(moveDescription('previous')),
-    map(deKey('.'), lAltHyper).to$(omniwmHelper('move-workspace', 'next')).description(moveDescription('next')),
+    map(deKey(','), lCmdHyper)
+      .to$(omniwmHelper('move-window-to-display', 'prev'))
+      .description(sendDescription('previous')),
+    map(deKey('.'), lCmdHyper)
+      .to$(omniwmHelper('move-window-to-display', 'next'))
+      .description(sendDescription('next')),
+    map(deKey(','), lAltHyper)
+      .to$(omniwmHelper('move-workspace', 'prev'))
+      .description(moveDescription('previous')),
+    map(deKey('.'), lAltHyper)
+      .to$(omniwmHelper('move-workspace', 'next'))
+      .description(moveDescription('next')),
   ]),
 ]

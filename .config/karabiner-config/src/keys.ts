@@ -1,12 +1,9 @@
 import type { FromKeyParam, ModifierParam } from 'karabiner.ts'
 
-// --- Keys --------------------------------------------------------------------------
-
-// Karabiner names keys after their position on a US keyboard, but this config is written
-// for a German Mac keyboard: keys are given by the label printed on them and translated
-// here. Wrap every key in deKey(), also the ones whose label matches, because some labels
-// are karabiner.ts aliases for a different key (its '-' is the US hyphen key, the German ß).
+// Karabiner names keys after their position on a US keyboard, but this config is written for a German Mac keyboard: keys are given by the label printed on them and translated here.
+// Wrap every key in deKey(), also the ones whose label matches, because some labels are karabiner.ts aliases for a different key (its '-' is the US hyphen key, the German ß).
 // Only key codes that no key sends, such as mission_control, are written as they are.
+
 const germanKeyCodes = {
   '^': 'non_us_backslash', // Apple ISO keyboards swap the key left of 1 ...
   '<': 'grave_accent_and_tilde', // ... with the key right of left ⇧
@@ -35,11 +32,8 @@ export function deKey<K extends Key>(key: K): K extends GermanKey ? (typeof germ
   return keyCode as K extends GermanKey ? (typeof germanKeyCodes)[K] : K
 }
 
-// --- Modifiers ---------------------------------------------------------------------
-
-// Rules tell left and right modifiers apart: Hyper holds all four right modifiers, so a
-// left modifier on top of it gives a separate set of bindings. Reuse these constants
-// instead of writing modifiers inline.
+// Rules tell left and right modifiers apart: Hyper holds all four right modifiers, so a left modifier on top of it gives a separate set of bindings.
+// Reuse these constants instead of writing modifiers inline.
 
 /** Caps Lock, see the hyper key rule in rules/system.ts. */
 export const hyper: ModifierParam = { right: '⌘⌥⌃⇧' }

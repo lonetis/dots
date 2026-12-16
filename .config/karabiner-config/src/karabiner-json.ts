@@ -2,12 +2,11 @@ import { readFileSync } from 'node:fs'
 import type { ComplexModifications } from 'karabiner.ts'
 import type { Output } from './output.ts'
 
-// The ES module build of karabiner.ts calls require() inside writeToProfile(), which
-// fails when Node runs the TypeScript natively. The build therefore only uses karabiner.ts
-// to build the rules and writes karabiner.json itself, in the same format.
+// The ES module build of karabiner.ts calls require() inside writeToProfile(), which fails when Node runs the TypeScript natively.
+// The build therefore only uses karabiner.ts to build the rules and writes karabiner.json itself, in the same format.
 
 type KarabinerJson = {
-  profiles?: Array<{ name: string; complex_modifications?: ComplexModifications }>
+  profiles?: { name: string; complex_modifications?: ComplexModifications }[]
 }
 
 /** karabiner.json with the rules and parameters of a profile replaced. */

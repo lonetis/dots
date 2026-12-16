@@ -1,8 +1,7 @@
 import type { Rule } from 'karabiner.ts'
 
-// Every binding says what it does in its description, which karabiner.json keeps next to
-// it, so the descriptions are the reference for all shortcuts. The build fails when one
-// is missing.
+// Every binding says what it does in its description, which karabiner.json keeps next to it, so the descriptions are the reference for all shortcuts.
+// The build fails when one is missing.
 
 /** Joins words into a list: "a", "a and b", "a, b and c". */
 export function listOf(words: readonly string[], conjunction = 'and'): string {
@@ -10,11 +9,9 @@ export function listOf(words: readonly string[], conjunction = 'and'): string {
 }
 
 /**
- * Gives each simlayer trigger the description of its binding. A simlayer binding fires
- * through two manipulators: one while the layer is on, and one karabiner.ts adds for the
- * press that turns it on (trigger key and second key together), which it leaves without
- * a description. The second key identifies the binding: two bindings on one key would
- * share a trigger, which assertNoConflicts rejects.
+ * Gives each simlayer trigger the description of its binding.
+ * A simlayer binding fires through two manipulators: one while the layer is on, and one karabiner.ts adds for the press that turns it on (trigger key and second key together), which it leaves without a description.
+ * The second key identifies the binding: two bindings on one key would share a trigger, which assertNoConflicts rejects.
  */
 export function describeSimlayerTriggers(rules: Rule[]): void {
   for (const rule of rules) {

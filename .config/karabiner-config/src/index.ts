@@ -1,21 +1,3 @@
-// Builds the Karabiner-Elements rules and the OmniWM workspaces and app rules they rely
-// on. Run `npm run build`. karabiner.ts docs: https://karabiner.ts.evanliu.dev
-//
-// src/
-//   rules/          bindings outside simlayers, one file per area
-//   layers/         simlayers, one file per trigger key
-//   apps.json       apps with their workspace and key, read by the rules, the OmniWM settings and helper
-//   workspaces.ts   workspace keys and their OmniWM names
-//   keys.ts         German key labels and the modifier constants
-//   commands.ts     shell commands the bindings run
-//   helper.ts       the OmniWM helper's settings, and the checks of its build and protocol
-//   descriptions.ts description wording, and the build-time check that every binding has one
-//   conflicts.ts    build-time check for duplicate bindings
-//   karabiner-json.ts             puts the rules into karabiner.json
-//   omniwm-settings.ts, luau.ts   generates the workspaces and app rules in OmniWM's settings.luau
-//   output.ts       writes each output when it changed, or only checks it
-//   config.ts       output paths and check mode, set through the environment
-
 import { complexModifications } from 'karabiner.ts'
 import { config } from './config.ts'
 import { assertNoConflicts } from './conflicts.ts'
@@ -27,12 +9,31 @@ import { omniwmSettingsOutput } from './omniwm-settings.ts'
 import { checkOutput, writeOutput } from './output.ts'
 import { rules } from './rules/index.ts'
 
+// Builds the Karabiner-Elements rules and the OmniWM workspaces and app rules they rely on.
+// Run `npm run build`.
+// karabiner.ts docs: https://karabiner.ts.evanliu.dev
+//
+// src/
+//   rules/              bindings outside simlayers, one file per area
+//   layers/             simlayers, one file per trigger key
+//   apps.json           apps with their workspace and key, read by the rules, the OmniWM settings and helper
+//   workspaces.ts       workspace keys and their OmniWM names
+//   keys.ts             German key labels and the modifier constants
+//   commands.ts         shell commands the bindings run
+//   helper.ts           the OmniWM helper's settings, and the checks of its build and protocol
+//   descriptions.ts     description wording, and the build-time check that every binding has one
+//   conflicts.ts        build-time check for duplicate bindings
+//   karabiner-json.ts   puts the rules into karabiner.json
+//   omniwm-settings.ts  generates the workspaces and app rules in OmniWM's settings.luau
+//   luau.ts             reads and writes the table literals in settings.luau
+//   output.ts           writes each output when it changed, or only checks it
+//   config.ts           output paths and check mode, set through the environment
+
 const parameters = {
   'simlayer.threshold_milliseconds': 300, // time to press the second key of a simlayer (default 200)
 }
 
-// Build and check everything before writing anything, so a broken config leaves both
-// Karabiner and OmniWM as they were.
+// Build and check everything before writing anything, so a broken config leaves both Karabiner and OmniWM as they were.
 const karabinerRules = complexModifications([...rules, ...layers], parameters)
 describeSimlayerTriggers(karabinerRules.rules)
 assertNoConflicts(karabinerRules.rules)
