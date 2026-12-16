@@ -14,7 +14,7 @@
     "animations": true,
     "iconStyle": "system",
     "interfaceSize": "standard",
-    "compactMode": false,
+    "compactMode": true,
     "compactBarCommands": [
       "command:clipboard-history",
       "command:search-emoji",
@@ -22,7 +22,7 @@
       "command:search-quicklinks"
     ],
     "followCursorAcrossDisplays": true,
-    "dragToReposition": false
+    "dragToReposition": true
   },
   "hyperKey": {
     "key": "none",
