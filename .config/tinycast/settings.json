@@ -77,7 +77,7 @@
     "enabled": false
   },
   "ai": {
-    "enabled": false,
+    "enabled": true,
     "webSearch": false,
     "choices": true,
     "expandsReasoning": false,
