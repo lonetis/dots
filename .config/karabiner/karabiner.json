@@ -4506,6 +4506,24 @@
               {
                 "type": "basic",
                 "from": {
+                  "key_code": "p",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_option",
+                      "left_control"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "open -g -u 'tinycast://extensions/lonetis/reponizer/search-projects'"
+                  }
+                ],
+                "description": "search the projects in ~/projects in Tinycast with Reponizer"
+              },
+              {
+                "type": "basic",
+                "from": {
                   "key_code": "c",
                   "modifiers": {
                     "mandatory": [

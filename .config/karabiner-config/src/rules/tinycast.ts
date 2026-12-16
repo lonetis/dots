@@ -44,6 +44,9 @@ export const tinycastRules: RuleBuilder[] = [
     map(deKey('r'), lCtrlAlt)
       .to$(tinycastExtension('lonetis/reponizer/search-repos'))
       .description('search the cloned repositories in Tinycast with Reponizer'),
+    map(deKey('p'), lCtrlAlt)
+      .to$(tinycastExtension('lonetis/reponizer/search-projects'))
+      .description('search the projects in ~/projects in Tinycast with Reponizer'),
     map(deKey('c'), lCtrlAlt)
       .to$(tinycastExtension('lonetis/reponizer/create-repo'))
       .description('create a repository in Tinycast with Reponizer'),
