@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Pipes stdin to the Shortcut model-cloud as is (no preamble, unlike `model -m cloud`) and prints plain text.
+shortcuts run model-cloud | textutil -convert txt -stdin -stdout

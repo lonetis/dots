@@ -8,7 +8,7 @@ Small commands of my own, on PATH in shells (`.zprofile`) and for GUI apps and K
 |---|---|---|---|
 | `.bin/dots` | yes | manual | My yadm workflow |
 | `.bin/model` | yes | manual | Sends a prompt to a language model through a macOS Shortcut |
-| `.bin/model-chatgpt`, `model-local`, `model-pcc` | yes | manual | Commands I run by hand: pipe stdin to the Shortcut of the same name, without `model`'s preamble |
+| `.bin/model-chatgpt`, `model-cloud`, `model-cloudpro`, `model-local` | yes | manual | Commands I run by hand: pipe stdin to the Shortcut of the same name, without `model`'s preamble |
 
 ## How it works
 
@@ -22,8 +22,8 @@ Small commands of my own, on PATH in shells (`.zprofile`) and for GUI apps and K
   - local Tinycast extensions: for every folder in `.config/tinycast-extensions` with a `package.json`, its own `npm run check` when it defines one; a folder without `node_modules` fails with a request to run `npm ci` in it ([tinycast.md](tinycast.md));
   - git-crypt: no file that `.gitattributes` marks for encryption is committed or staged in plaintext ([yadm.md](yadm.md#secrets-git-crypt)).
 - A passing check prints only its warning lines, those that start with `- `, indented under its ✓ line. The Karabiner check warns this way when it can't compare the IPC protocol, so a part that wasn't checked doesn't look like one that passed.
-- `model -m chatgpt|pcc|local` takes the prompt from `-p`, the remaining arguments or stdin, prepends a preamble that stops the model from treating it as a follow-up, pipes it into the Shortcut `model-<model>` and converts the rich-text answer to plain text with `textutil`.
-- `model-chatgpt`, `model-local` and `model-pcc` send stdin as is, without the preamble, and convert the answer the same way. Nothing in the repo calls them: I run them by hand, so they stay.
+- `model -m chatgpt|cloud|cloudpro|local` (`cloud` and `cloudpro` are Private Cloud Compute models) takes the prompt from `-p`, the remaining arguments or stdin, prepends a preamble that stops the model from treating it as a follow-up, pipes it into the Shortcut `model-<model>` and converts the rich-text answer to plain text with `textutil`.
+- `model-chatgpt`, `model-cloud`, `model-cloudpro` and `model-local` send stdin as is, without the preamble, and convert the answer the same way. Nothing in the repo calls them: I run them by hand, so they stay.
 
 ## Changing it
 
@@ -32,4 +32,4 @@ Small commands of my own, on PATH in shells (`.zprofile`) and for GUI apps and K
 
 ## Per-machine setup
 
-- The Shortcuts `model-chatgpt`, `model-pcc` and `model-local` in the Shortcuts app. They aren't in the repo.
+- The Shortcuts `model-chatgpt`, `model-cloud`, `model-cloudpro` and `model-local` in the Shortcuts app. They aren't in the repo.

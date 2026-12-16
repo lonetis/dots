@@ -7,13 +7,13 @@ usage() {
   cat <<EOF
 Usage: ${0##*/} -m MODEL [-p PROMPT | PROMPT... | < prompt.txt]
 
-  -m, --model    chatgpt, pcc (Private Cloud Compute) or local
+  -m, --model    chatgpt, cloud, cloudpro (both Private Cloud Compute) or local
   -p, --prompt   prompt text; otherwise the remaining arguments, otherwise stdin
   -h, --help     show this help
 
 Examples:
   ${0##*/} -m chatgpt -p "Write a haiku about networks"
-  echo "Explain OAuth" | ${0##*/} -m pcc
+  echo "Explain OAuth" | ${0##*/} -m cloud
 EOF
 }
 
@@ -35,9 +35,9 @@ while (($# > 0)); do
 done
 
 case $model in
-  chatgpt | pcc | local) ;;
-  "") die "choose a model with -m (chatgpt, pcc, local)" ;;
-  *) die "unknown model '$model' (chatgpt, pcc, local)" ;;
+  chatgpt | cloud | cloudpro | local) ;;
+  "") die "choose a model with -m (chatgpt, cloud, cloudpro, local)" ;;
+  *) die "unknown model '$model' (chatgpt, cloud, cloudpro, local)" ;;
 esac
 
 if [[ -z $prompt ]]; then

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Pipes stdin to the Shortcut model-cloudpro as is (no preamble, unlike `model -m cloudpro`) and prints plain text.
+shortcuts run model-cloudpro | textutil -convert txt -stdin -stdout
