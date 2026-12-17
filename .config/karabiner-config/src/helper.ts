@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { pinnedKeys, type WorkspaceKey } from './workspaces.ts'
+import { pinnedKeys, workspaceLabel, type WorkspaceKey } from './workspaces.ts'
 
 // The OmniWM helper (~/.config/omniwm/helper), which runs the OmniWM bindings that need state or several requests.
 // Its settings live here: every helper command passes them (commands.ts) and the binding descriptions quote them, so the two always agree.
@@ -16,6 +16,18 @@ export const swapSeconds = 0.5
 export const pullRestoreSeconds = 5
 /** The workspace of apps missing from apps.json. */
 export const fallbackKey: WorkspaceKey = 'q'
+
+// How the descriptions word the settings and what the helper does, for the rules that share them.
+
+/** The fallback workspace as the descriptions name it. */
+export const fallbackLabel = workspaceLabel(fallbackKey)
+/** What a second press of a send binding does. */
+export const followAgain = `pressing again within ${followSeconds} s follows the window`
+/**
+ * The order the helper goes through the displays in, for previous and next.
+ * It orders them left to right by the centers of their frames (top to bottom where two are level) and wraps around at either end.
+ */
+export const displayOrder = 'displays ordered left to right, wrapping around'
 
 /** The settings as the environment variables the helper reads. */
 export const helperEnvironment = {

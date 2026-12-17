@@ -1,26 +1,35 @@
-import { map, rule, type RuleBuilder } from 'karabiner.ts'
+import { map, rule, withMapper, type RuleBuilder } from 'karabiner.ts'
+import { appNames, bundleIds, hotkeys, type App } from '../apps.ts'
 import { omniwm, omniwmHelper, orElse } from '../commands.ts'
-import { deKey, hyper, lCmd, lCmdHyper, lCmdShiftHyper, lCtrlHyper } from '../keys.ts'
+import { displayOrder, fallbackLabel, followAgain, pullRestoreSeconds } from '../helper.ts'
+import { deKey, lCmdHyper, lCmdShiftHyper } from '../keys.ts'
 
-// The focused window and the layout of its workspace: Hyper moves focus, left ⌘ + Hyper moves and resizes the window, left ⌃ + Hyper switches one-off controls such as fullscreen and floating.
+// Left ⌘ + Hyper moves the focused window: an app's key pulls its window to you and the arrows move it, as they focus with Hyper alone (rules/focus.ts); , and . send it to another display, ␣ to its app's workspace.
+// The keys that resize the window and the overview are on this layer too; left ⌘⇧ + Hyper adds niri's joining and expelling.
 // Workspaces use either OmniWM's niri layout (scrolling columns) or dwindle (binary splits).
 // Where a command exists for one layout only, the binding falls back to the other's equivalent.
-// Focus stays on its display (focus.crossesMonitorAtEdge is off) and in niri wraps around at the ends of the columns (niri.infiniteLoop).
 
-export const windowRules: RuleBuilder[] = [
-  rule('omniwm: window management').manipulators([
-    map(deKey('↑'), hyper)
-      .to$(omniwm('focus up'))
-      .description('focus the window above on this display, in dwindle through a tab group first'),
-    map(deKey('↓'), hyper)
-      .to$(omniwm('focus down'))
-      .description('focus the window below on this display, in dwindle through a tab group first'),
-    map(deKey('←'), hyper)
-      .to$(omniwm('focus left'))
-      .description('focus the window on the left on this display, in niri wrapping around from the first column to the last'),
-    map(deKey('→'), hyper)
-      .to$(omniwm('focus right'))
-      .description('focus the window on the right on this display, in niri wrapping around from the last column to the first'),
+function pullDescription(apps: App[]): string {
+  return (
+    `pull a window of ${appNames(apps)} to the workspace on the display under the pointer and focus it: ` +
+    'the one focused last, or while one has focus the one before it by window id, wrapping around; ' +
+    `pressing again within ${pullRestoreSeconds} s sends it back and pulls the one before it (with a single window, only sends it back); ` +
+    'skips hidden scratchpad windows, does nothing without a window'
+  )
+}
+
+function sendDescription(side: 'previous' | 'next'): string {
+  return `send the focused window to the workspace shown on the ${side} display (${displayOrder}) without following it; ${followAgain}`
+}
+
+export const moveWindowRules: RuleBuilder[] = [
+  rule('omniwm: move windows').manipulators([
+    withMapper(hotkeys)((key, apps) =>
+      map(deKey(key), lCmdHyper)
+        .to$(omniwmHelper('pull', ...bundleIds(apps)))
+        .description(pullDescription(apps)),
+    ),
+
     // niri.moveWindowStacksIntoColumn is off, so a window alone in its column swaps columns instead of joining the next one.
     map(deKey('↑'), lCmdHyper)
       .to$(omniwm('move up'))
@@ -54,40 +63,25 @@ export const windowRules: RuleBuilder[] = [
     map(deKey('-'), lCmdHyper)
       .to$(orElse(omniwm('set-container-primary-span -10%'), omniwm('resize-focused shrink')))
       .description('niri: narrow the focused column by 10 %; dwindle, where that fails: shrink the focused window'),
-    map(deKey('b'), lCtrlHyper)
-      .to$(omniwm('balance-sizes'))
-      .description('balance the window sizes on the current workspace'),
     map(deKey('#'), lCmdHyper)
       .to$(omniwm('cycle-size forward'))
       .description("cycle the focused window through the layout's size presets (niri: its column at 1/3, 1/2 and 2/3 of the display)"),
 
-    map(deKey('f'), lCtrlHyper)
-      .to$(omniwm('toggle-fullscreen'))
-      .description("toggle OmniWM's own fullscreen for the focused window, which fills the display without a macOS fullscreen space"),
-    map(deKey('m'), lCtrlHyper)
-      .to(deKey('m'), lCmd)
-      .description('minimize the focused window (sends ⌘m)'),
+    map(deKey(','), lCmdHyper)
+      .to$(omniwmHelper('move-window-to-display', 'prev'))
+      .description(sendDescription('previous')),
+    map(deKey('.'), lCmdHyper)
+      .to$(omniwmHelper('move-window-to-display', 'next'))
+      .description(sendDescription('next')),
+    map(deKey('␣'), lCmdHyper)
+      .to$(omniwmHelper('send-window', 'default'))
+      .description(
+        `send the focused window to its app's workspace from apps.json without following it, ` +
+          `or to ${fallbackLabel} when the app isn't listed or the window is there already; ${followAgain}`,
+      ),
 
-    map(deKey('w'), lCtrlHyper)
-      .to$(omniwm('close-focused-window'))
-      .description('close the focused window through its close button'),
-    map(deKey('⌫'), lCtrlHyper)
-      .to$(omniwmHelper('close-others'))
-      .description("close every other window on the focused window's workspace, minimized ones and those of hidden apps included; hidden scratchpad windows stay"),
-  ]),
-
-  rule('omniwm: layout management').manipulators([
-    map(deKey('t'), lCtrlHyper)
-      .to$(omniwm('toggle-focused-window-floating'))
-      .description('toggle the focused window between tiled and floating'),
-    map(deKey('r'), lCtrlHyper)
-      .to$(omniwm('raise-all-floating-windows'))
-      .description('raise every visible floating window above the tiled ones'),
-    map(deKey('l'), lCtrlHyper)
-      .to$(omniwm('toggle-workspace-layout'))
-      .description('switch the current workspace between the niri layout (scrolling columns) and dwindle (binary splits)'),
-    map(deKey('c'), lCtrlHyper)
-      .to$(omniwm('toggle-column-tabbed'))
-      .description('niri only: toggle tabbed mode for the focused column'),
+    map(deKey('⏎'), lCmdHyper)
+      .to$(omniwm('toggle-overview'))
+      .description("show or hide OmniWM's overview of all workspaces"),
   ]),
 ]

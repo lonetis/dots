@@ -76,6 +76,7 @@ export function splitRuleName(name: string): { area?: string; topic: string } {
  * - a rule where at least 80 % of the bindings need one layer is that layer's section in the Layers
  *   area, "Emoji layer · hold . (period)";
  * - a rule name with a separator gives area and topic, "OmniWM › App management";
+ * - a rule named after an installed app it is about is a section of that app's area, "Tinycast";
  * - a rule without one and with 1–2 rows is pooled into General, which sits where its first rule sits;
  * - a rule without one and with 3 or more rows gets a section of its own in the General area.
  * Function keys and simple modifications follow as sections of their own. Section ids depend only
@@ -109,6 +110,7 @@ export function deriveSections(input: SectionInput): SectionLayout {
     const split = splitRuleName(name);
     const layer = dominantLayer(bindings, layerByVariable);
     const rows = input.rowsPerRule.get(ruleIndex) ?? bindings.length;
+    const namedApp = split.area === undefined ? appAbout(name, bindings, input.apps) : undefined;
 
     if (layer) {
       const section = layerSection(ruleIndex, layer, split, ctx);
@@ -125,6 +127,16 @@ export function deriveSections(input: SectionInput): SectionLayout {
         area,
         ...areaApp(split.area, bindings, input.apps),
         title: `${area} › ${capitalize(split.topic)}`,
+        kind: "rule",
+        ruleIndexes: [ruleIndex],
+      });
+    } else if (namedApp) {
+      sections.push({
+        id: ruleSectionId(ruleIndex),
+        areaId: areaIdOf(namedApp.name, ruleIndex),
+        area: namedApp.name,
+        areaAppPath: namedApp.path,
+        title: namedApp.name,
         kind: "rule",
         ruleIndexes: [ruleIndex],
       });
@@ -276,15 +288,22 @@ function areaIdOf(area: string, ruleIndex: number): string {
  * condition needs it in front), since "home: row mods" isn't about the Home app.
  */
 function areaApp(head: string, bindings: Binding[], apps: AppIndex): { areaAppPath?: string } {
-  const app = apps.byCompact.get(compactName(head));
-  const isApp = (candidate: AppInfo | undefined) => candidate !== undefined && candidate.name === app?.name;
+  const app = appAbout(head, bindings, apps);
+  return app ? { areaAppPath: app.path } : {};
+}
+
+/** The installed app a name means, matched without case and spaces, when one of the bindings is about it. */
+function appAbout(name: string, bindings: Binding[], apps: AppIndex): AppInfo | undefined {
+  const app = apps.byCompact.get(compactName(name));
+  if (!app) return undefined;
+  const isApp = (candidate: AppInfo | undefined) => candidate !== undefined && candidate.name === app.name;
   const about = bindings.some(
     (binding) =>
       isApp(appInText(binding.description, apps)) ||
       binding.contexts.some((conditions) => isApp(appForConditions(conditions, apps))) ||
       shellCommands(binding.manipulator).some((command) => isApp(appForCommand(command, apps))),
   );
-  return app && about ? { areaAppPath: app.path } : {};
+  return about ? app : undefined;
 }
 
 /** A key label that is a single punctuation mark or ASCII/Latin-1 symbol, not a glyph such as ␣ or ←. */

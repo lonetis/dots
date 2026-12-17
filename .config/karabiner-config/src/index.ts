@@ -14,13 +14,13 @@ import { rules } from './rules/index.ts'
 // karabiner.ts docs: https://karabiner.ts.evanliu.dev
 //
 // src/
-//   rules/              bindings outside simlayers, one file per area
+//   rules/              bindings outside simlayers, one file per layer
 //   layers/             simlayers, one file per trigger key
 //   apps.json           apps with their workspace and key, read by the rules, the OmniWM settings and helper
 //   workspaces.ts       workspace keys and their OmniWM names
 //   keys.ts             German key labels and the modifier constants
 //   commands.ts         shell commands the bindings run
-//   helper.ts           the OmniWM helper's settings, and the checks of its build and protocol
+//   helper.ts           the OmniWM helper's settings, the description wording several rules share, and the checks of its build and protocol
 //   descriptions.ts     description wording, and the build-time check that every binding has one
 //   conflicts.ts        build-time check for duplicate bindings
 //   karabiner-json.ts   puts the rules into karabiner.json

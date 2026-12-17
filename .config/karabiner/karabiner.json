@@ -83,78 +83,7 @@
             ]
           },
           {
-            "description": "omniwm: search",
-            "manipulators": [
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "spacebar",
-                  "modifiers": {
-                    "mandatory": [
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command open-command-palette windows"
-                  }
-                ],
-                "description": "search all windows in OmniWM's command palette, or close the palette when it already shows that search"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "return_or_enter",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command toggle-overview"
-                  }
-                ],
-                "description": "show or hide OmniWM's overview of all workspaces"
-              }
-            ]
-          },
-          {
-            "description": "omniwm: quake terminal",
-            "manipulators": [
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "return_or_enter",
-                  "modifiers": {
-                    "mandatory": [
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command toggle-quake-terminal"
-                  }
-                ],
-                "description": "show or hide OmniWM's Ghostty quake terminal"
-              }
-            ]
-          },
-          {
-            "description": "omniwm: app management",
+            "description": "omniwm: focus",
             "manipulators": [
               {
                 "type": "basic",
@@ -919,6 +848,191 @@
               {
                 "type": "basic",
                 "from": {
+                  "key_code": "p",
+                  "modifiers": {
+                    "mandatory": [
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper toggle com.1password.1password"
+                  }
+                ],
+                "description": "bring the 1Password window focused last to the current workspace and focus it, close it when it has focus there, or open 1Password when it has no window; skips hidden scratchpad windows"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "up_arrow",
+                  "modifiers": {
+                    "mandatory": [
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command focus up"
+                  }
+                ],
+                "description": "focus the window above on this display, in dwindle through a tab group first"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "down_arrow",
+                  "modifiers": {
+                    "mandatory": [
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command focus down"
+                  }
+                ],
+                "description": "focus the window below on this display, in dwindle through a tab group first"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "left_arrow",
+                  "modifiers": {
+                    "mandatory": [
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command focus left"
+                  }
+                ],
+                "description": "focus the window on the left on this display, in niri wrapping around from the first column to the last"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "right_arrow",
+                  "modifiers": {
+                    "mandatory": [
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command focus right"
+                  }
+                ],
+                "description": "focus the window on the right on this display, in niri wrapping around from the last column to the first"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "non_us_backslash",
+                  "modifiers": {
+                    "mandatory": [
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command switch-workspace back-and-forth"
+                  }
+                ],
+                "description": "switch the focused display back to the workspace it showed before"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "tab",
+                  "modifiers": {
+                    "mandatory": [
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command focus previous || omniwmctl command switch-workspace back-and-forth"
+                  }
+                ],
+                "description": "focus the window focused before, or when that fails (e.g. it was closed) switch the focused display back to the workspace it showed before"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "spacebar",
+                  "modifiers": {
+                    "mandatory": [
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command open-command-palette windows"
+                  }
+                ],
+                "description": "search all windows in OmniWM's command palette, or close the palette when it already shows that search"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "return_or_enter",
+                  "modifiers": {
+                    "mandatory": [
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command toggle-quake-terminal"
+                  }
+                ],
+                "description": "show or hide OmniWM's Ghostty quake terminal"
+              }
+            ]
+          },
+          {
+            "description": "omniwm: move windows",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
                   "key_code": "a",
                   "modifiers": {
                     "mandatory": [
@@ -1444,9 +1558,10 @@
               {
                 "type": "basic",
                 "from": {
-                  "key_code": "p",
+                  "key_code": "up_arrow",
                   "modifiers": {
                     "mandatory": [
+                      "left_command",
                       "right_command",
                       "right_option",
                       "right_control",
@@ -1456,15 +1571,313 @@
                 },
                 "to": [
                   {
-                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper toggle com.1password.1password"
+                    "shell_command": "omniwmctl command move up"
                   }
                 ],
-                "description": "bring the 1Password window focused last to the current workspace and focus it, close it when it has focus there, or open 1Password when it has no window; skips hidden scratchpad windows"
+                "description": "move the focused window up: niri reorders it in its column, dwindle joins or extracts it"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "down_arrow",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command move down"
+                  }
+                ],
+                "description": "move the focused window down: niri reorders it in its column, dwindle joins or extracts it"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "left_arrow",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command move left"
+                  }
+                ],
+                "description": "move the focused window left: niri swaps a window alone in its column with the column on the left and moves one out of a stacked column to the left, dwindle joins or extracts it"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "right_arrow",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command move right"
+                  }
+                ],
+                "description": "move the focused window right: niri swaps a window alone in its column with the column on the right and moves one out of a stacked column to the right, dwindle joins or extracts it"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "up_arrow",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "left_shift",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command consume-window-into-column"
+                  }
+                ],
+                "description": "niri only: pull the top window of the next column into the focused column, or swap the two columns when minimum window sizes leave too little room for it there"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "down_arrow",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "left_shift",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command expel-window-from-column"
+                  }
+                ],
+                "description": "niri only: move the bottom window of the focused column out into a new column after it"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "left_arrow",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "left_shift",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command consume-or-expel-window-left"
+                  }
+                ],
+                "description": "niri only: when the focused window is alone in its column, move it into the column on the left, or swap the two columns when minimum window sizes leave too little room for it there; otherwise move it out of its column to the left"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "right_arrow",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "left_shift",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command consume-or-expel-window-right"
+                  }
+                ],
+                "description": "niri only: when the focused window is alone in its column, move it into the column on the right, or swap the two columns when minimum window sizes leave too little room for it there; otherwise move it out of its column to the right"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "close_bracket",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command set-container-primary-span +10% || omniwmctl command resize-focused grow"
+                  }
+                ],
+                "description": "niri: widen the focused column by 10 %; dwindle, where that fails: grow the focused window"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "slash",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command set-container-primary-span -10% || omniwmctl command resize-focused shrink"
+                  }
+                ],
+                "description": "niri: narrow the focused column by 10 %; dwindle, where that fails: shrink the focused window"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "backslash",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command cycle-size forward"
+                  }
+                ],
+                "description": "cycle the focused window through the layout's size presets (niri: its column at 1/3, 1/2 and 2/3 of the display)"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "comma",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper move-window-to-display prev"
+                  }
+                ],
+                "description": "send the focused window to the workspace shown on the previous display (displays ordered left to right, wrapping around) without following it; pressing again within 0.5 s follows the window"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "period",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper move-window-to-display next"
+                  }
+                ],
+                "description": "send the focused window to the workspace shown on the next display (displays ordered left to right, wrapping around) without following it; pressing again within 0.5 s follows the window"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "spacebar",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper send-window default"
+                  }
+                ],
+                "description": "send the focused window to its app's workspace from apps.json without following it, or to Q when the app isn't listed or the window is there already; pressing again within 0.5 s follows the window"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "return_or_enter",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_command",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command toggle-overview"
+                  }
+                ],
+                "description": "show or hide OmniWM's overview of all workspaces"
               }
             ]
           },
           {
-            "description": "omniwm: workspace management",
+            "description": "omniwm: move workspaces",
             "manipulators": [
               {
                 "type": "basic",
@@ -2285,6 +2698,53 @@
                 ],
                 "description": "show workspace Ü on the display under the pointer and focus it, or switch to it when it is there already; if Ü was visible on another display, that display shows its last focused workspace, and pressing again within 0.5 s sends the workspace that Ü replaced to that display instead, so the two swap displays (not when the replaced one is pinned)"
               },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "comma",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_option",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper move-workspace prev"
+                  }
+                ],
+                "description": "move the focused workspace to the previous display (displays ordered left to right, wrapping around) and focus it there; the display it leaves shows its last focused workspace; pinned workspaces 7, 8 and 9 don't move"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "period",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_option",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper move-workspace next"
+                  }
+                ],
+                "description": "move the focused workspace to the next display (displays ordered left to right, wrapping around) and focus it there; the display it leaves shows its last focused workspace; pinned workspaces 7, 8 and 9 don't move"
+              }
+            ]
+          },
+          {
+            "description": "omniwm: push windows",
+            "manipulators": [
               {
                 "type": "basic",
                 "from": {
@@ -3142,13 +3602,19 @@
                   }
                 ],
                 "description": "send the focused window to workspace Ü without following it, also when Ü is shown on another display; pressing again within 0.5 s follows the window"
-              },
+              }
+            ]
+          },
+          {
+            "description": "omniwm: actions",
+            "manipulators": [
               {
                 "type": "basic",
                 "from": {
-                  "key_code": "non_us_backslash",
+                  "key_code": "f",
                   "modifiers": {
                     "mandatory": [
+                      "left_control",
                       "right_command",
                       "right_option",
                       "right_control",
@@ -3158,17 +3624,18 @@
                 },
                 "to": [
                   {
-                    "shell_command": "omniwmctl command switch-workspace back-and-forth"
+                    "shell_command": "omniwmctl command toggle-fullscreen"
                   }
                 ],
-                "description": "switch the focused display back to the workspace it showed before"
+                "description": "toggle OmniWM's own fullscreen for the focused window, which fills the display without a macOS fullscreen space"
               },
               {
                 "type": "basic",
                 "from": {
-                  "key_code": "tab",
+                  "key_code": "m",
                   "modifiers": {
                     "mandatory": [
+                      "left_control",
                       "right_command",
                       "right_option",
                       "right_control",
@@ -3178,18 +3645,21 @@
                 },
                 "to": [
                   {
-                    "shell_command": "omniwmctl command focus previous || omniwmctl command switch-workspace back-and-forth"
+                    "key_code": "m",
+                    "modifiers": [
+                      "left_command"
+                    ]
                   }
                 ],
-                "description": "focus the window focused before, or when that fails (e.g. it was closed) switch the focused display back to the workspace it showed before"
+                "description": "minimize the focused window (sends ⌘m)"
               },
               {
                 "type": "basic",
                 "from": {
-                  "key_code": "spacebar",
+                  "key_code": "w",
                   "modifiers": {
                     "mandatory": [
-                      "left_command",
+                      "left_control",
                       "right_command",
                       "right_option",
                       "right_control",
@@ -3199,10 +3669,136 @@
                 },
                 "to": [
                   {
-                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper send-window default"
+                    "shell_command": "omniwmctl command close-focused-window"
                   }
                 ],
-                "description": "send the focused window to its app's workspace from apps.json without following it, or to Q when the app isn't listed or the window is there already; pressing again within 0.5 s follows the window"
+                "description": "close the focused window through its close button"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "delete_or_backspace",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_control",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper close-others"
+                  }
+                ],
+                "description": "close every other window on the focused window's workspace, minimized ones and those of hidden apps included; hidden scratchpad windows stay"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "t",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_control",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command toggle-focused-window-floating"
+                  }
+                ],
+                "description": "toggle the focused window between tiled and floating"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "r",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_control",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command raise-all-floating-windows"
+                  }
+                ],
+                "description": "raise every visible floating window above the tiled ones"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "l",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_control",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command toggle-workspace-layout"
+                  }
+                ],
+                "description": "switch the current workspace between the niri layout (scrolling columns) and dwindle (binary splits)"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "c",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_control",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command toggle-column-tabbed"
+                  }
+                ],
+                "description": "niri only: toggle tabbed mode for the focused column"
+              },
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "b",
+                  "modifiers": {
+                    "mandatory": [
+                      "left_control",
+                      "right_command",
+                      "right_option",
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "omniwmctl command balance-sizes"
+                  }
+                ],
+                "description": "balance the window sizes on the current workspace"
               },
               {
                 "type": "basic",
@@ -3228,7 +3824,7 @@
             ]
           },
           {
-            "description": "omniwm: scratchpad management",
+            "description": "omniwm: scratchpads",
             "manipulators": [
               {
                 "type": "basic",
@@ -3583,612 +4179,6 @@
             ]
           },
           {
-            "description": "omniwm: window management",
-            "manipulators": [
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "up_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command focus up"
-                  }
-                ],
-                "description": "focus the window above on this display, in dwindle through a tab group first"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "down_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command focus down"
-                  }
-                ],
-                "description": "focus the window below on this display, in dwindle through a tab group first"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "left_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command focus left"
-                  }
-                ],
-                "description": "focus the window on the left on this display, in niri wrapping around from the first column to the last"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "right_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command focus right"
-                  }
-                ],
-                "description": "focus the window on the right on this display, in niri wrapping around from the last column to the first"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "up_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command move up"
-                  }
-                ],
-                "description": "move the focused window up: niri reorders it in its column, dwindle joins or extracts it"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "down_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command move down"
-                  }
-                ],
-                "description": "move the focused window down: niri reorders it in its column, dwindle joins or extracts it"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "left_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command move left"
-                  }
-                ],
-                "description": "move the focused window left: niri swaps a window alone in its column with the column on the left and moves one out of a stacked column to the left, dwindle joins or extracts it"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "right_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command move right"
-                  }
-                ],
-                "description": "move the focused window right: niri swaps a window alone in its column with the column on the right and moves one out of a stacked column to the right, dwindle joins or extracts it"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "up_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "left_shift",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command consume-window-into-column"
-                  }
-                ],
-                "description": "niri only: pull the top window of the next column into the focused column, or swap the two columns when minimum window sizes leave too little room for it there"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "down_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "left_shift",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command expel-window-from-column"
-                  }
-                ],
-                "description": "niri only: move the bottom window of the focused column out into a new column after it"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "left_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "left_shift",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command consume-or-expel-window-left"
-                  }
-                ],
-                "description": "niri only: when the focused window is alone in its column, move it into the column on the left, or swap the two columns when minimum window sizes leave too little room for it there; otherwise move it out of its column to the left"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "right_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "left_shift",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command consume-or-expel-window-right"
-                  }
-                ],
-                "description": "niri only: when the focused window is alone in its column, move it into the column on the right, or swap the two columns when minimum window sizes leave too little room for it there; otherwise move it out of its column to the right"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "close_bracket",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command set-container-primary-span +10% || omniwmctl command resize-focused grow"
-                  }
-                ],
-                "description": "niri: widen the focused column by 10 %; dwindle, where that fails: grow the focused window"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "slash",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command set-container-primary-span -10% || omniwmctl command resize-focused shrink"
-                  }
-                ],
-                "description": "niri: narrow the focused column by 10 %; dwindle, where that fails: shrink the focused window"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "b",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_control",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command balance-sizes"
-                  }
-                ],
-                "description": "balance the window sizes on the current workspace"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "backslash",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command cycle-size forward"
-                  }
-                ],
-                "description": "cycle the focused window through the layout's size presets (niri: its column at 1/3, 1/2 and 2/3 of the display)"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "f",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_control",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command toggle-fullscreen"
-                  }
-                ],
-                "description": "toggle OmniWM's own fullscreen for the focused window, which fills the display without a macOS fullscreen space"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "m",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_control",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "key_code": "m",
-                    "modifiers": [
-                      "left_command"
-                    ]
-                  }
-                ],
-                "description": "minimize the focused window (sends ⌘m)"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "w",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_control",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command close-focused-window"
-                  }
-                ],
-                "description": "close the focused window through its close button"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "delete_or_backspace",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_control",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper close-others"
-                  }
-                ],
-                "description": "close every other window on the focused window's workspace, minimized ones and those of hidden apps included; hidden scratchpad windows stay"
-              }
-            ]
-          },
-          {
-            "description": "omniwm: layout management",
-            "manipulators": [
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "t",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_control",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command toggle-focused-window-floating"
-                  }
-                ],
-                "description": "toggle the focused window between tiled and floating"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "r",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_control",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command raise-all-floating-windows"
-                  }
-                ],
-                "description": "raise every visible floating window above the tiled ones"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "l",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_control",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command toggle-workspace-layout"
-                  }
-                ],
-                "description": "switch the current workspace between the niri layout (scrolling columns) and dwindle (binary splits)"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "c",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_control",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "omniwmctl command toggle-column-tabbed"
-                  }
-                ],
-                "description": "niri only: toggle tabbed mode for the focused column"
-              }
-            ]
-          },
-          {
-            "description": "omniwm: display management",
-            "manipulators": [
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "comma",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper move-window-to-display prev"
-                  }
-                ],
-                "description": "send the focused window to the workspace shown on the previous display (displays ordered left to right, wrapping around) without following it; pressing again within 0.5 s follows the window"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "period",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_command",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper move-window-to-display next"
-                  }
-                ],
-                "description": "send the focused window to the workspace shown on the next display (displays ordered left to right, wrapping around) without following it; pressing again within 0.5 s follows the window"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "comma",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_option",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper move-workspace prev"
-                  }
-                ],
-                "description": "move the focused workspace to the previous display (displays ordered left to right, wrapping around) and focus it there; the display it leaves shows its last focused workspace; pinned workspaces 7, 8 and 9 don't move"
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "period",
-                  "modifiers": {
-                    "mandatory": [
-                      "left_option",
-                      "right_command",
-                      "right_option",
-                      "right_control",
-                      "right_shift"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "OMNIWM_PINNED_WORKSPACES='7,8,9' OMNIWM_FALLBACK_WORKSPACE='q' OMNIWM_FOLLOW_SECONDS='0.5' OMNIWM_SWAP_SECONDS='0.5' OMNIWM_PULL_RESTORE_SECONDS='5' ~/.config/omniwm/helper/omniwm-helper move-workspace next"
-                  }
-                ],
-                "description": "move the focused workspace to the next display (displays ordered left to right, wrapping around) and focus it there; the display it leaves shows its last focused workspace; pinned workspaces 7, 8 and 9 don't move"
-              }
-            ]
-          },
-          {
             "description": "utm: qemu keyboard fix",
             "manipulators": [
               {
@@ -4324,7 +4314,7 @@
             ]
           },
           {
-            "description": "tinycast: launcher",
+            "description": "tinycast",
             "manipulators": [
               {
                 "type": "basic",
@@ -4384,12 +4374,7 @@
                   }
                 ],
                 "description": "search emoji in Tinycast, over the app in front"
-              }
-            ]
-          },
-          {
-            "description": "tinycast: search",
-            "manipulators": [
+              },
               {
                 "type": "basic",
                 "from": {
@@ -4479,12 +4464,7 @@
                   }
                 ],
                 "description": "search the Zotero library in Tinycast with the Zotero extension"
-              }
-            ]
-          },
-          {
-            "description": "tinycast: reponizer",
-            "manipulators": [
+              },
               {
                 "type": "basic",
                 "from": {
@@ -4538,12 +4518,7 @@
                   }
                 ],
                 "description": "create a repository in Tinycast with Reponizer"
-              }
-            ]
-          },
-          {
-            "description": "tinycast: scripts",
-            "manipulators": [
+              },
               {
                 "type": "basic",
                 "from": {
@@ -4561,12 +4536,7 @@
                   }
                 ],
                 "description": "run a script from ~/.config/tinycast-scripts in Tinycast with the Tinycast Scripts extension"
-              }
-            ]
-          },
-          {
-            "description": "tinycast: karabiner shortcuts",
-            "manipulators": [
+              },
               {
                 "type": "basic",
                 "from": {

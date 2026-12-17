@@ -282,6 +282,34 @@ describe("deriveSections on synthetic rules", () => {
     ]);
   });
 
+  it("makes a rule named after an installed app it is about that app's section, also with few rows", () => {
+    const tinycast: Spec[] = [
+      {
+        key: "e",
+        mods: ["left_option", "left_control"],
+        shell: "open -g -u 'tinycast://command/search-emoji'",
+        description: "search emoji in Tinycast",
+      },
+      {
+        key: "f",
+        mods: ["left_option", "left_control"],
+        shell: "open -g -u 'tinycast://command/search-files'",
+        description: "search files in Tinycast",
+      },
+    ];
+    const sections = sectionsOf([rule("small", plain(1)), rule("tinycast", tinycast)]);
+    expect(sections.map((section) => [section.id, section.area, section.title, section.kind])).toEqual([
+      ["general", "General", "General", "general"],
+      ["rule:1", "Tinycast", "Tinycast", "rule"],
+    ]);
+    expect(sections[1].areaAppPath).toBe(apps.byName.get("Tinycast")?.path);
+  });
+
+  it("pools a rule named after an app it isn't about", () => {
+    const sections = sectionsOf([rule("small", plain(1)), rule("tinycast", plain(2, "4"))]);
+    expect(sections.map((section) => [section.id, section.ruleIndexes])).toEqual([["general", [0, 1]]]);
+  });
+
   it("leaves General out when no rule is pooled", () => {
     const sections = sectionsOf([rule("window tricks", plain(3))]);
     expect(sections.map((section) => section.id)).toEqual(["rule:0"]);

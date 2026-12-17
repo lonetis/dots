@@ -1,4 +1,5 @@
 import appsJson from './apps.json' with { type: 'json' }
+import { listOf } from './descriptions.ts'
 import { isWorkspaceKey, workspaceKeys, type WorkspaceKey } from './workspaces.ts'
 
 // apps.json lists the apps with their name, their workspace and, optionally, their key:
@@ -43,10 +44,10 @@ function parseApp(value: unknown, index: number): App {
 
 function parseApps(raw: unknown[]): App[] {
   const apps = raw.map(parseApp)
-  const bundleIds = new Set<string>()
+  const seen = new Set<string>()
   for (const { bundleId } of apps) {
-    if (bundleIds.has(bundleId)) throw new Error(`apps.json: ${bundleId} is listed twice`)
-    bundleIds.add(bundleId)
+    if (seen.has(bundleId)) throw new Error(`apps.json: ${bundleId} is listed twice`)
+    seen.add(bundleId)
   }
   return apps
 }
@@ -63,3 +64,13 @@ function hotkeysOf(apps: App[]): Partial<Record<WorkspaceKey, App[]>> {
 export const apps = parseApps(appsJson)
 
 export const hotkeys = hotkeysOf(apps)
+
+/** The apps' bundle IDs, which the helper's actions take. */
+export function bundleIds(apps: App[]): string[] {
+  return apps.map((app) => app.bundleId)
+}
+
+/** The apps' names as alternatives for a description: "Safari", "Safari or Firefox". */
+export function appNames(apps: App[]): string {
+  return listOf(apps.map((app) => app.name), 'or')
+}

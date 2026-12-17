@@ -17,13 +17,13 @@ Every keybinding lives here, including all of OmniWM's ([omniwm.md](omniwm.md)).
 | Source | Purpose |
 |---|---|
 | `src/index.ts` | Entry point: builds and checks the rules, then writes both outputs, or in check mode compares them and checks the OmniWM helper |
-| `src/rules/` | Bindings outside simlayers, one file per area (system, omniwm, apps, workspaces, scratchpads, windows, displays, utm, tinycast); the order in `rules/index.ts` is their priority |
+| `src/rules/` | Bindings outside simlayers, one file per layer: `system.ts`, the OmniWM layers `focus.ts` (Hyper), `move-windows.ts` (left ⌘ and left ⌘⇧ + Hyper), `move-workspaces.ts` (left ⌥ + Hyper), `push-windows.ts` (left ⌥⌘ + Hyper), `actions.ts` (left ⌃ + Hyper) and `scratchpads.ts` (right ⌘ and right ⌘⌥), then `utm.ts` and `tinycast.ts`. Each OmniWM layer and Tinycast is one rule; the order in `rules/index.ts` is their priority |
 | `src/layers/` | Simlayers, one file per trigger key, registered in `layers/index.ts` |
 | `src/keys.ts` | `deKey()` (German key labels → US key codes) and the modifier constants (`hyper`, `lCmdHyper`, `rCmd`, …) |
 | `src/commands.ts` | Builders for the shell commands bindings run: `omniwm()`, `omniwmHelper()`, `orElse()`, `openApp()`, `tinycast()`, `tinycastExtension()`, `systemSettings()`, `notify()` |
-| `src/helper.ts` | The OmniWM helper's settings, which every helper command passes and the descriptions quote (`followSeconds`, `swapSeconds`, `pullRestoreSeconds`, `fallbackKey`), and the checks that the helper is built from its current sources and speaks OmniWM's protocol version |
+| `src/helper.ts` | The OmniWM helper's settings, which every helper command passes and the descriptions quote (`followSeconds`, `swapSeconds`, `pullRestoreSeconds`, `fallbackKey`), the description wording that several rules share (`fallbackLabel`, `followAgain`, `displayOrder`), and the checks that the helper is built from its current sources and speaks OmniWM's protocol version |
 | `src/descriptions.ts` | `listOf()` for description wording; copies each simlayer binding's description onto its trigger and fails the build when a binding has none |
-| `src/apps.json`, `apps.ts`, `workspaces.ts` | Workspace keys, and each app's name, workspace and key, see [omniwm.md](omniwm.md#workspaces-and-apps) |
+| `src/apps.json`, `apps.ts`, `workspaces.ts` | Workspace keys, and each app's name, workspace and key (`apps.ts` also gives the rules `bundleIds()` and `appNames()`), see [omniwm.md](omniwm.md#workspaces-and-apps) |
 | `src/conflicts.ts` | Fails the build when two bindings share a trigger and conditions |
 | `src/karabiner-json.ts` | Puts the rules into `karabiner.json` |
 | `src/omniwm-settings.ts`, `src/luau.ts` | Generate `workspaces` and the `assignToWorkspace` entries of `appRules` in OmniWM's `settings.luau`; `luau.ts` parses those two table literals and writes them back in OmniWM's layout, leaving the rest of the file as it was |
@@ -32,7 +32,7 @@ Every keybinding lives here, including all of OmniWM's ([omniwm.md](omniwm.md)).
 
 ## How it works
 
-- Hyper is Caps Lock, mapped to right ⌘⌥⌃⇧. Rules tell left and right modifiers apart, so a left modifier on top of Hyper gives a separate set of bindings. Karabiner applies the first matching rule.
+- Hyper is Caps Lock, mapped to right ⌘⌥⌃⇧. Rules tell left and right modifiers apart, so a left modifier on top of Hyper gives a separate set of bindings. The OmniWM bindings are layers built that way (the scratchpads sit on right ⌘), one rule each ([omniwm.md](omniwm.md#workspaces-and-apps)), so Karabiner Shortcuts shows each layer as one section. Karabiner applies the first matching rule.
 - Simlayers: hold one key and press another. Each trigger key has exactly one simlayer: `d` dotfiles (`e` runs `dots edit`, `k` updates and rebuilds this config), `s` symbols, space (navigation and programming symbols), `,` System Settings, `.` emoji.
 - Every binding has a description that says in full what it does, which `karabiner.json` keeps next to it, so the descriptions are the reference of all shortcuts. For the OmniWM bindings that includes a second press and its time, which window or workspace is picked, fallbacks, the order of displays, pinned workspaces and what's skipped. ⌃⌥K shows them in Tinycast, searchable, grouped and triggerable ([karabiner-shortcuts.md](karabiner-shortcuts.md)). List them in a terminal with:
   `jq -r '.profiles[] | select(.name == "Default profile") | .complex_modifications.rules[] | .description as $rule | .manipulators[] | select(.from.key_code) | "\($rule) | \(.from.modifiers.mandatory // [] | join(" ")) \(.from.key_code) | \(.description)"' ~/.config/karabiner/karabiner.json`
@@ -47,7 +47,7 @@ Every keybinding lives here, including all of OmniWM's ([omniwm.md](omniwm.md)).
 
 ## Changing it
 
-- Wrap every key in `deKey()`, reuse the modifier constants and the command builders, and add bindings to the file of their area. Only key codes that no key sends, such as `mission_control`, stay as they are. To use a simlayer trigger that's taken, add to its file in `src/layers/`.
+- Wrap every key in `deKey()`, reuse the modifier constants and the command builders, and add bindings to the file of their layer, the one for their modifiers. Only key codes that no key sends, such as `mission_control`, stay as they are. To use a simlayer trigger that's taken, add to its file in `src/layers/`.
 - Split every binding, in rules and layers alike: `map(…)` on its own line, then each chained call (`.to…()`, `.description()`) on its own line, indented two more. An argument stays on its call's line however long it is; only strings joined with `+` wrap inside the call. The exceptions are the emoji and space fn layers: their bindings are short and read as a table, so each stays on one line.
 - Comments: `/** … */` directly above a declaration (function, type, constant, field) that it documents, on one line when it's a single sentence and as a ` * ` block otherwise; `//` for everything else: a file's header after its imports, followed by a blank line, comments inside code, and short trailing remarks in lower case. Comments are full sentences ending in a period (trailing remarks excepted), one sentence per line however long, never wrapped; code samples and tables stay as they are.
 - Code: `type` rather than `interface`, `T[]` rather than `Array<T>`, top-level `function` declarations with return types rather than arrow constants, and single quotes unless the string holds an apostrophe. Imports go `node:` modules first, then packages, then local files, each group sorted.
