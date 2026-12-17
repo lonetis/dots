@@ -31,6 +31,7 @@ The docs are in `~/.docs`.
 | [omniwm.md](../../.docs/omniwm.md) | OmniWM window manager, workspaces and the app mapping, the Go helper |
 | [tinycast.md](../../.docs/tinycast.md) | Tinycast launcher: settings, store and custom extensions, `.config/tinycast-extensions` |
 | [tinycast-scripts.md](../../.docs/tinycast-scripts.md) | The Tinycast Scripts extension and the scripts it runs, `.config/tinycast-scripts` |
+| [karabiner-shortcuts.md](../../.docs/karabiner-shortcuts.md) | The Karabiner Shortcuts extension: every Karabiner binding searchable, grouped and triggerable in Tinycast |
 | [claude-code.md](../../.docs/claude-code.md) | Claude Code settings and the ccstatusline status line |
 | [vscode.md](../../.docs/vscode.md) | The VS Code workspace for editing `~` (`dots edit`) |
 

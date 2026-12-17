@@ -1,0 +1,101 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "karabiner-shortcuts",
+  "title": "Karabiner Shortcuts",
+  "description": "Search every Karabiner-Elements shortcut, see what it does and trigger it, read live from karabiner.json.",
+  "keywords": ["karabiner", "shortcut", "shortcuts", "keybinding", "hotkey", "keyboard", "cheat sheet"],
+  "icon": "icon.png",
+  "author": "lonetis",
+  "license": "MIT",
+  "categories": ["Productivity", "Developer Tools"],
+  "platforms": ["macOS"],
+  "commands": [
+    {
+      "name": "search-shortcuts",
+      "title": "Search Shortcuts",
+      "subtitle": "Karabiner",
+      "description": "Every shortcut of the Karabiner profile with what it does, searchable by action, app, key or combo, and triggerable.",
+      "mode": "view"
+    },
+    {
+      "name": "keyboard-map",
+      "title": "Keyboard Map",
+      "subtitle": "Karabiner",
+      "description": "The used and free keys of every modifier combination and layer.",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "configPath",
+      "type": "textfield",
+      "title": "Karabiner Config",
+      "description": "The karabiner.json to read. Supports ~ for the home directory. It is only ever read.",
+      "placeholder": "~/.config/karabiner/karabiner.json",
+      "default": "~/.config/karabiner/karabiner.json",
+      "required": false
+    },
+    {
+      "name": "profile",
+      "type": "textfield",
+      "title": "Profile",
+      "description": "The profile to show. Empty: the selected profile.",
+      "placeholder": "Default profile",
+      "required": false
+    },
+    {
+      "name": "keyLabels",
+      "type": "dropdown",
+      "title": "Key Labels",
+      "description": "Which keyboard's labels to show for the keys.",
+      "default": "auto",
+      "required": false,
+      "data": [
+        { "title": "Automatic (macOS keyboard layout)", "value": "auto" },
+        { "title": "German", "value": "de" },
+        { "title": "US", "value": "us" }
+      ]
+    },
+    {
+      "name": "groupFamilies",
+      "type": "checkbox",
+      "title": "Grouping",
+      "label": "Group similar shortcuts",
+      "description": "Show shortcuts that do the same for different apps, workspaces or values as one row with a placeholder.",
+      "default": true,
+      "required": false
+    },
+    {
+      "name": "confirm",
+      "type": "dropdown",
+      "title": "Ask Before Triggering",
+      "description": "When to ask before a shortcut is triggered.",
+      "default": "risky",
+      "required": false,
+      "data": [
+        { "title": "Shortcuts that close, quit, remove or rebuild something", "value": "risky" },
+        { "title": "Always", "value": "always" },
+        { "title": "Never", "value": "never" }
+      ]
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.15.1"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "eslint": "^9.22.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2",
+    "vitest": "^4.1.11"
+  },
+  "scripts": {
+    "lint": "ray lint",
+    "fix-lint": "ray lint --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && eslint src tests && prettier --check src tests && npm test"
+  }
+}

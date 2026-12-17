@@ -1,0 +1,2 @@
+# The frozen copy of karabiner.json is minified on purpose: formatted, it would be several times larger.
+tests/fixtures/karabiner.json
