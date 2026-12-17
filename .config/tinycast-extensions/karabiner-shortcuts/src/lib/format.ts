@@ -1,6 +1,6 @@
 import { appForBundleRegex, literalBundleId } from "./apps";
 import { keyLabel, keyName, modifierGlyph, modifierOrder, parseModifier } from "./keys";
-import { capitalize, compressValues, graphemes, splitEmojiLabel } from "./text";
+import { capitalize, compressValues, graphemes, shortTitle, splitEmojiLabel } from "./text";
 import type {
   AppIndex,
   AppInfo,
@@ -162,8 +162,7 @@ export function setColor(setId: string, ctx: FormatContext): TagColor | undefine
 /**
  * How a combo is written: the tag text ("Hyper ⌘", "right ⌥⌘", "hold S"), the key label, both as
  * the text Copy Shortcut copies and the query parser reads back, the tag color, and the keys to
- * press spelled out ("⇪ Caps Lock + left ⌘ + F"). Optional modifiers never show here; see
- * optionalText.
+ * press spelled out ("⇪ Caps Lock + left ⌘ + F"). Optional modifiers never show here.
  */
 export function comboParts(combo: Combo, ctx: FormatContext): ComboParts {
   return formatCombo(combo, ctx, triggerKeyLabel(combo, ctx.layout));
@@ -194,6 +193,20 @@ export function shadowingTrigger(
     candidate.triggers?.some((trigger) => manipulatorId(trigger) === binding.shadowedBy),
   );
   return layer ? `the ${layerNameIn(layer, model.sections)}'s trigger` : undefined;
+}
+
+/**
+ * What takes a shadowed binding's press, for its ⚠ tooltip and the confirmation before triggering
+ * it: the winning binding's short title in quotes, as its row titles it ("“Focus Firefox”"), or the
+ * layer trigger (shadowingTrigger). Undefined when the binding isn't shadowed or the winner is gone.
+ */
+export function shadowerTitle(
+  binding: Pick<Binding, "shadowedBy">,
+  model: Pick<Model, "byId" | "qualifiers" | "layers" | "sections">,
+): string | undefined {
+  if (binding.shadowedBy === undefined) return undefined;
+  const other = model.byId.get(binding.shadowedBy);
+  return other ? `“${shortTitle(other.description, model.qualifiers).title}”` : shadowingTrigger(binding, model);
 }
 
 /**
@@ -242,25 +255,13 @@ export function familyComboParts(family: Family, ctx: FormatContext): ComboParts
   return { modifiers: "", key, text: key, physical };
 }
 
-/**
- * What optional modifiers allow, for the detail: "also with ⇧", or "any modifiers may be held"
- * for `optional: any`. Undefined without optional modifiers.
- */
-export function optionalText(combo: Combo): string | undefined {
-  if (combo.optional.includes("any")) return "any modifiers may be held";
-  const modifiers = combo.optional.map(parseModifier).filter((modifier) => modifier !== undefined);
-  if (modifiers.length === 0) return undefined;
-  return `also with ${modifierSymbols(modifiers)}`;
-}
-
 /** The longest preview; the UI truncates further, but a 39-value preview needn't cross the bridge whole. */
 const previewLength = 160;
 
 /**
  * A family's values in one line: ranges such as "1–9, 0, A–Z, Ä, Ö, Ü" when the values
  * are the key labels, with exceptions as "(10 on 0)" when most are; "A Activity Monitor · B Burp
- * Suite" pairs otherwise; bare glyphs for a table of more than 12 one-glyph values. Variants add
- * "· 7, 8, 9 differ".
+ * Suite" pairs otherwise; bare glyphs for a table of more than 12 one-glyph values.
  */
 export function valuePreview(family: Family, ctx: FormatContext): string {
   const values = family.members.map((member) => member.value);
@@ -287,9 +288,7 @@ export function valuePreview(family: Family, ctx: FormatContext): string {
       });
     }
   }
-  const variants = family.members.filter((member) => member.variant).map((member) => member.value);
-  const suffix = variants.length > 0 ? ` · ${variants.join(", ")} differ` : "";
-  return cut(items, separator, previewLength - [...suffix].length) + suffix;
+  return cut(items, separator, previewLength);
 }
 
 /**
@@ -435,7 +434,7 @@ function physicalModifier(modifier: Modifier): string {
  * Modifiers as one glyph run in Apple's order. Left and side-less ones are plain; when every one
  * is on the right the run says so once ("right ⌥⌘"), otherwise each right one gets an R ("⌥R⌘").
  */
-export function modifierSymbols(modifiers: Modifier[]): string {
+function modifierSymbols(modifiers: Modifier[]): string {
   if (modifiers.length === 0) return "";
   const sorted = sortModifiers(modifiers);
   if (sorted.every((modifier) => modifier.side === "right")) {

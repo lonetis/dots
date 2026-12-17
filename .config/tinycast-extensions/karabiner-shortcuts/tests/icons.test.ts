@@ -53,7 +53,6 @@ function bindingOf(m: Manipulator): Binding {
     conditions,
     contexts: [conditions],
     manipulator: m,
-    original: m,
     action: "",
     actionSig: "",
     run: triggerability(m),
@@ -312,7 +311,6 @@ describe("sectionIcon", () => {
     title: "A",
     kind,
     ruleIndexes: [],
-    bindingCount: 1,
   });
 
   it("shows the area's app, else Layers for a layer, else a keyboard", () => {

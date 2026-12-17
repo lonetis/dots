@@ -75,7 +75,6 @@ function bind(spec: Spec): Binding {
     conditions,
     contexts: [conditions],
     manipulator: { type: "basic", description: spec.description },
-    original: { type: "basic", description: spec.description },
     action: spec.action ?? `echo ${spec.description}`,
     actionSig: spec.actionSig ?? "to:shell",
     run: { ok: false, reason: "test" },

@@ -125,23 +125,8 @@ export type IconSpec =
   | { kind: "glyph"; text: string }
   | {
       kind: "icon";
-      name:
-        | "Keyboard"
-        | "Terminal"
-        | "Clipboard"
-        | "Layers"
-        | "Folder"
-        | "AppWindow"
-        | "Circle"
-        | "CheckCircle"
-        | "MinusCircle"
-        | "Warning"
-        | "Filter"
-        | "Hourglass"
-        | "MagnifyingGlass"
-        | "Gear"
-        | "Link";
-      tint?: TagColor | "secondary";
+      name: "Keyboard" | "Terminal" | "Clipboard" | "Layers" | "AppWindow" | "Circle" | "Warning";
+      tint?: TagColor;
     };
 
 /** An installed app, from getApplications(). */
@@ -298,7 +283,7 @@ export interface TriggerPlan {
   steps: Step[];
 }
 
-export type Triggerability = { ok: true; plans: TriggerPlan[]; notes: string[] } | { ok: false; reason: string };
+export type Triggerability = { ok: true; plans: TriggerPlan[] } | { ok: false; reason: string };
 
 export type BindingSource = "rule" | "fn_function_keys" | "simple_modifications";
 
@@ -328,11 +313,6 @@ export interface Binding {
    * twin. Simple modifications get a synthetic one.
    */
   manipulator: Manipulator;
-  /**
-   * The manipulator exactly as karabiner.json has it, before normalization, for copying what the
-   * user wrote. A simple modification or function key has none, so it gets the synthetic one.
-   */
-  original: Manipulator;
   /** All output events as text: shell commands verbatim, `key mods+code`, `set v=x`. */
   action: string;
   /** The output event kinds, e.g. "to:shell" or "to:key,key". */
@@ -415,7 +395,6 @@ export interface Section {
   kind: "rule" | "layer" | "general" | "fn" | "simple";
   ruleIndexes: number[];
   layer?: Layer;
-  bindingCount: number;
 }
 
 export type Entry =
@@ -482,7 +461,7 @@ export interface ConfigFile {
 // Views
 // ---------------------------------------------------------------------------------------------
 
-export type StatusFilter = "conditional" | "untriggerable" | "shadowed";
+export type StatusFilter = "conditional" | "shadowed";
 
 export type Filter =
   | { kind: "all" }
@@ -512,7 +491,12 @@ export type Row =
   | { kind: "single"; id: string; entry: Extract<Entry, { kind: "single" }> }
   | { kind: "family"; id: string; entry: Extract<Entry, { kind: "family" }>; matches?: Member[] }
   | { kind: "member"; id: string; family: Family; member: Member; text: TitleParts }
-  | { kind: "free"; id: string; combo: ComboQuery; where?: FreeWhere }
+  /**
+   * A combo nothing uses. `where` is what follows "is free" when the bindings it reaches work only
+   * under conditions of one kind (see search.ts freeWhere): "outside UTM", "only in Terminal",
+   * "while mode ≠ 1".
+   */
+  | { kind: "free"; id: string; combo: ComboQuery; where?: string }
   | { kind: "free-keys"; id: string; setId: string; keys: string[] }
   /**
    * A layer a press turns on, shown by its own section. A layer without bindings has no section: its
@@ -520,18 +504,6 @@ export type Row =
    */
   | { kind: "layer"; id: string; layer: Layer; section?: Section }
   | { kind: "more"; id: string; count: number; filterTitle: string };
-
-/**
- * Where a combo is still free when every binding it reaches works only under conditions of one
- * kind: outside the apps of `frontmost_application_if`, only in the apps every
- * `frontmost_application_unless` excludes, or while a variable has none of the values they need.
- */
-export interface FreeWhere {
-  /** What follows "is free": "outside UTM", "only in Terminal", "while mode ≠ 1". */
-  free: string;
-  /** Where the bindings take it instead: "in UTM", "everywhere but in Terminal", "while mode = 1". */
-  taken: string;
-}
 
 export interface ViewSection {
   id: string;
@@ -572,10 +544,10 @@ export interface DropdownSection {
   items: DropdownItem[];
 }
 
+/** A line of the detail pane's metadata: a plain text, or tags such as the colored shortcut and the apps. */
 export type MetadataItem =
-  | { kind: "label"; title: string; text: string; color?: TagColor; icon?: IconSpec }
-  | { kind: "tags"; title: string; tags: { text: string; color?: TagColor; icon?: IconSpec }[] }
-  | { kind: "separator" };
+  | { kind: "label"; title: string; text: string }
+  | { kind: "tags"; title: string; tags: { text: string; color?: TagColor; icon?: IconSpec }[] };
 
 export interface DetailView {
   markdown: string;

@@ -5,7 +5,7 @@ import { memberIcon, memberRowIcon } from "../lib/icons";
 import { rankMembers } from "../lib/search";
 import { renderTemplate } from "../lib/templates";
 import { capitalize, compressValues, glyphNames, shortTitle, splitEmojiLabel } from "../lib/text";
-import type { Family, FormatContext, Member, Model, Row } from "../lib/types";
+import type { Family, FormatContext, Member, Model, Row, TitleParts } from "../lib/types";
 import { readSettings } from "../hooks/preferences";
 import { useLaunch } from "../hooks/useLaunch";
 import { useModel } from "../hooks/useModel";
@@ -18,10 +18,9 @@ import {
   conditionAccessory,
   detailRowIds,
   deviceAccessory,
-  differsAccessory,
   newRowCache,
   RowItem,
-  statusAccessory,
+  shadowedAccessory,
   type RowLook,
 } from "./RowItem";
 import { StatusEmptyView } from "./ShortcutList";
@@ -58,7 +57,7 @@ export function MemberPicker(props: { familyId: string; fallback: Family; matche
     [model, familyId, fallback],
   );
   const ctx = useMemo(() => (model ? formatContextOf(model) : undefined), [model]);
-  const cache = useMemo(newRowCache, [model, launch, family, stored.lastValues]);
+  const cache = useMemo(newRowCache, [model, launch, family]);
 
   if (!model || !ctx) {
     return (
@@ -113,7 +112,7 @@ export function MemberPicker(props: { familyId: string; fallback: Family; matche
                 place="picker"
                 panel={!onTop ? "none" : itemId === selectedId || itemId === itemIds[0] ? "full" : "minimal"}
                 detail={detailIds?.has(itemId) ?? false}
-                look={pickerLook(family, member, text.title, view)}
+                look={pickerLook(family, member, text, view)}
               />
             );
           })}
@@ -125,8 +124,8 @@ export function MemberPicker(props: { familyId: string; fallback: Family; matche
 
 /**
  * The picker's sections: Last used and the search's matches while nothing is typed, then the members
- * in source order (those the search didn't match, when there are matches); while typing, the members
- * rankMembers finds, best first.
+ * in source order under their plural ("Apps"), or "Other apps" after matches; while typing, the
+ * members rankMembers finds, best first.
  */
 function pickerSections(
   family: Family,
@@ -137,10 +136,10 @@ function pickerSections(
   matchQuery: string | undefined,
 ): PickerSection[] {
   const typed = search.trim();
-  const all = `${family.members.length} ${family.plural}`;
+  const all = capitalize(family.plural);
   if (typed) {
     const ranked = rankMembers(family, typed, ctx);
-    return ranked.length > 0 ? [{ key: "ranked", label: `${ranked.length} of ${all}`, members: ranked }] : [];
+    return ranked.length > 0 ? [{ key: "ranked", label: all, members: ranked }] : [];
   }
   const sections: PickerSection[] = [];
   const last = lastValue === undefined ? undefined : family.members.find((member) => member.value === lastValue);
@@ -157,17 +156,18 @@ function pickerSections(
 }
 
 /**
- * How a member reads in the picker: its value as the title, the note its kind calls for, and the
- * row icon every member gets, so the titles line up even when only some values have their own.
+ * How a member reads in the picker: its value as the title, the words a variant inserts as its
+ * subtitle, the tooltip its row has in the list (the whole description, capitalized), and the row
+ * icon every member gets, so the titles line up even when only some values have their own.
  */
-function pickerLook(family: Family, member: Member, rowTitle: string, view: ViewContext): RowLook {
+function pickerLook(family: Family, member: Member, text: TitleParts, view: ViewContext): RowLook {
   const { launch, ctx } = view;
   const isApp = memberIcon(family, member, launch.apps)?.kind === "app" || family.placeholder === "app";
-  const icon = iconImage(memberRowIcon(family, member, rowTitle, launch.apps));
+  const icon = iconImage(memberRowIcon(family, member, text.title, launch.apps));
   const combo = comboAccessories(comboParts(member.binding.combo, ctx));
-  const status = statusAccessory(member.binding, view);
+  const status = shadowedAccessory(member.binding, view);
   const condition = [...conditionAccessory(member.binding.contexts, view), ...deviceAccessory(member.binding)];
-  const full = member.binding.description;
+  const full = text.full;
 
   if (family.table) {
     const { glyph, label } = splitEmojiLabel(member.value);
@@ -182,26 +182,15 @@ function pickerLook(family: Family, member: Member, rowTitle: string, view: View
     };
   }
   if (!isApp && isIdentifier(member.value)) {
-    const note =
-      member.note?.kind === "inserted"
-        ? member.note.text
-        : member.note?.kind === "differs"
-          ? "behaves differently, see details"
-          : undefined;
     return {
       icon,
       title: `${capitalize(family.placeholder)} ${member.value}`,
       tooltip: full,
-      browseSubtitle: note,
-      accessories: [...condition, ...differsAccessory(member), ...status, ...combo],
+      browseSubtitle: member.note?.kind === "inserted" ? member.note.text : undefined,
+      accessories: [...condition, ...status, ...combo],
     };
   }
-  return {
-    icon,
-    title: member.value,
-    tooltip: full,
-    accessories: [...condition, ...differsAccessory(member), ...status, ...combo],
-  };
+  return { icon, title: member.value, tooltip: full, accessories: [...condition, ...status, ...combo] };
 }
 
 /** Values like workspace "7" or "Q" read as "Workspace 7"; names stand on their own. */

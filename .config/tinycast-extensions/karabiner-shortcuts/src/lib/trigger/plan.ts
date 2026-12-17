@@ -22,17 +22,6 @@ const outputs: { variant: Variant; field: OutputSlot; title: string }[] = [
 ];
 
 /**
- * Condition types that need no note: trigger() checks the frontmost app itself (safety.ts), and a layer's
- * variable doesn't matter once its output runs directly.
- */
-const handledConditions = new Set([
-  "frontmost_application_if",
-  "frontmost_application_unless",
-  "variable_if",
-  "variable_unless",
-]);
-
-/**
  * The key fields a plan can send: all but pointing_button, since posting a mouse button isn't a
  * keystroke. Such an event names its kind in the reason instead.
  */
@@ -40,26 +29,19 @@ const sendableKeyFields = keyFields.filter((field) => field !== "pointing_button
 
 /**
  * Every way a manipulator's outputs can be run from the UI, most useful first, or why it can't be. It
- * ignores conditions apart from a note for the types nothing checks: trigger() checks the frontmost app,
- * and a layer's variable doesn't matter once the output runs directly. `set_variable` and notification
- * events are dropped, because they only drive Karabiner's own state.
+ * ignores conditions: trigger() checks the frontmost app, and a layer's variable doesn't matter once
+ * the output runs directly. `set_variable` and notification events are dropped, because they only
+ * drive Karabiner's own state. A delayed action and an output list that can't run are left out as
+ * long as another list can.
  */
 export function triggerability(m: Manipulator): Triggerability {
   if (m.type !== "basic") {
     return { ok: false, reason: `${m.type} manipulators can't be triggered from here` };
   }
 
-  const notes: string[] = [];
-  // Karabiner rejects other shapes, but a hand-edited file may still have them, and one odd
-  // manipulator mustn't break the whole list.
-  const conditions = Array.isArray(m.conditions) ? m.conditions : [];
-  for (const type of new Set(conditions.map((condition) => condition?.type))) {
-    if (typeof type === "string" && !handledConditions.has(type)) notes.push(`the ${type} condition isn't checked`);
-  }
-
   const lists = new Map(outputLists(m).map(({ slot, events }) => [slot, events]));
   const plans: TriggerPlan[] = [];
-  const failures: { field: OutputSlot; reason: string }[] = [];
+  const failures: string[] = [];
   const dropped = new Set<string>();
   for (const { variant, field, title } of outputs) {
     const events = (lists.get(field) ?? []).filter((event) => {
@@ -70,19 +52,16 @@ export function triggerability(m: Manipulator): Triggerability {
     if (events.length === 0) continue;
     const steps = stepsFor(events);
     if (steps.ok) plans.push({ variant, title, steps: steps.value });
-    else failures.push({ field, reason: steps.error });
+    else failures.push(steps.error);
   }
 
   const delayedEvents = [
     ...(lists.get("to_delayed_action.to_if_invoked") ?? []),
     ...(lists.get("to_delayed_action.to_if_canceled") ?? []),
   ];
-  const hasDelayed = delayedEvents.length > 0;
   if (plans.length === 0) {
-    return { ok: false, reason: failures[0]?.reason ?? emptyReason(dropped, hasDelayed) };
+    return { ok: false, reason: failures[0] ?? emptyReason(dropped, delayedEvents.length > 0) };
   }
-  if (hasDelayed) notes.push("to_delayed_action isn't run: only the immediate output is triggered");
-  for (const { field, reason } of failures) notes.push(`${field} isn't triggered: ${reason}`);
 
   // An output that only repeats the trigger key (tab → tab) is the least interesting one.
   plans.sort((a, b) => Number(isIdentity(m, a)) - Number(isIdentity(m, b)));
@@ -90,7 +69,7 @@ export function triggerability(m: Manipulator): Triggerability {
   if (plans.some((plan) => plan.variant === "alone")) {
     for (const plan of plans) if (plan.variant === "afterUp") plan.title = "Trigger Key Up";
   }
-  return { ok: true, plans, notes };
+  return { ok: true, plans };
 }
 
 /** Why a manipulator without any output that can run is not triggerable. */

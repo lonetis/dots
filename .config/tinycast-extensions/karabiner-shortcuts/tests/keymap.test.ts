@@ -9,7 +9,6 @@ import {
   setUsage,
   triggerCodes,
   usageBySet,
-  usageCounts,
 } from "../src/lib/keymap";
 import type { Binding, Model, SetUsage } from "../src/lib/types";
 import {
@@ -73,7 +72,7 @@ describe("usageBySet on the fixture", () => {
     const usage = usageOf(de, "mods:left_command+hyper");
     expect(usage.free.join(" ")).toBe("^ 1 2 3 4 5 6 7 8 9 0 ß ´ Q P H J <");
     expect(usage.outsideBlock.join(" ")).toBe("⏎ ␣ ← → ↑ ↓ F6");
-    expect(usageCounts(usage, "de")).toEqual({ used: 30, free: 18, total: 48 });
+    expect(usage.free).toHaveLength(18);
   });
 
   it("gives Hyper alone eight free keys", () => {
@@ -85,15 +84,13 @@ describe("usageBySet on the fixture", () => {
       const layer = usage.set.layer!;
       expect(usage.holdKey).toBe(layer.keys[0]);
       expect(usage.used.has(layer.keys[0])).toBe(false);
-      const counts = usageCounts(usage, "de");
-      expect(counts.used + counts.free).toBe(counts.total);
     }
     const symbols = usageOf(de, "layer:symbols");
     expect(symbols.free).not.toContain("S");
-    expect(usageCounts(symbols, "de")).toEqual({ used: 5, free: 42, total: 47 });
-    // The space bar is outside the block: the block keeps all 48 keys, and ␣ isn't listed as used.
+    expect(symbols.free).toHaveLength(42);
+    // The space bar is outside the block: ␣ is neither free nor listed as used.
     const spaceFn = usageOf(de, "layer:space fn");
-    expect(usageCounts(spaceFn, "de").total).toBe(48);
+    expect(spaceFn.free).not.toContain("␣");
     expect(spaceFn.outsideBlock).not.toContain("␣");
   });
 
@@ -319,20 +316,12 @@ describe("renderMap", () => {
     expect(symbols[0]).toBe(" · [1][2][3][4][5] ·  ·  ·  ·  ·  ·  · ");
     expect(symbols[2]).toContain(" · {S} · ");
   });
-
-  it("highlights keys without changing the widths", () => {
-    const usage = usageOf(de, "mods:left_command+hyper");
-    const map = renderMap(usage, "de", new Set(["1", "w"]));
-    expect(map.split("\n")[0]).toContain(" · «1» · ");
-    expect(map.split("\n")[1]).toContain("«W»");
-    expect(lengths(map)).toEqual(lengths(renderMap(usage, "de")));
-  });
 });
 
 describe("keymapMarkdown", () => {
-  it("gives the heading, the map, the free keys and the keys used outside the block", () => {
+  it("gives the set as heading, the map, the free keys and the keys used outside the block", () => {
     const markdown = keymapMarkdown(usageOf(de, "mods:left_command+hyper"), de);
-    expect(markdown.split("\n\n")[0]).toBe("## Hyper ⌘ · 30 of 48 keys used");
+    expect(markdown.split("\n\n")[0]).toBe("## Hyper ⌘");
     expect(markdown).toContain("\n```\n · ");
     expect(markdown).toContain("**Free:** ^ 1 2 3 4 5 6 7 8 9 0 ß ´ Q P H J \\<");
     expect(markdown).toContain("**Also used:** ⏎ ␣ ← → ↑ ↓ F6");
@@ -341,7 +330,7 @@ describe("keymapMarkdown", () => {
 
   it("names a layer after its section and explains the cells it uses", () => {
     const markdown = keymapMarkdown(usageOf(de, "layer:symbols"), de);
-    expect(markdown.split("\n\n")[0]).toBe("## hold S · Symbols layer · 5 of 47 keys used");
+    expect(markdown.split("\n\n")[0]).toBe("## hold S · Symbols layer");
     expect(markdown).toContain("_`{X}` the layer's hold key_");
     expect(keymapBody(usageOf(de, "mods:left_shift"), "de")).toContain("_`(X)` only under a condition_");
   });

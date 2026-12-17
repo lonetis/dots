@@ -126,30 +126,19 @@ export function setUsage(model: Model, set: ModifierSet): SetUsage {
   return usage;
 }
 
-/** How many keys of the main block a set uses and leaves free; the layer's hold keys count as neither. */
-export function usageCounts(usage: SetUsage, layout: Layout): { used: number; free: number; total: number } {
-  const hold = holdKeysOf(usage);
-  const block = keyboardRows(layout)
-    .flat()
-    .filter((code) => !hold.has(code));
-  const used = block.filter((code) => usage.used.has(code)).length;
-  return { used, free: block.length - used, total: block.length };
-}
-
 /**
  * The map of the main block as the text inside a fenced code block, one line per keyboard row:
- * `[X]` used, `(X)` used only under an app or other condition, `{X}` the layer's hold key, ` · `
- * free, and `«X»` a highlighted key. German gets the ISO block, US the ANSI one, with the rows
- * staggered like the keys. Only ASCII and Latin-1 go inside, since other glyphs may come from a
- * fallback font of another width, and every line is padded to the same length.
+ * `[X]` used, `(X)` used only under an app or other condition, `{X}` the layer's hold key and ` · `
+ * free. German gets the ISO block, US the ANSI one, with the rows staggered like the keys. Only
+ * ASCII and Latin-1 go inside, since other glyphs may come from a fallback font of another width,
+ * and every line is padded to the same length.
  */
-export function renderMap(usage: SetUsage, layout: Layout, highlight?: Set<string>): string {
+export function renderMap(usage: SetUsage, layout: Layout): string {
   const hold = holdKeysOf(usage);
   const offsets = rowOffsets[layout] ?? rowOffsets.us;
   const lines = keyboardRows(layout).map((row, index) => {
     const cells = row.map((code) => {
       const label = cellLabel(code, layout);
-      if (highlight?.has(code)) return `«${label}»`;
       if (hold.has(code)) return `{${label}}`;
       if (!usage.used.has(code)) return " · ";
       return usage.conditionalOnly.has(code) ? `(${label})` : `[${label}]`;
@@ -160,29 +149,24 @@ export function renderMap(usage: SetUsage, layout: Layout, highlight?: Set<strin
   return lines.map((line) => line + " ".repeat(width - [...line].length)).join("\n");
 }
 
-/**
- * A set's whole keyboard-map detail: "## Hyper ⌘ · 30 of 48 keys used", then keymapBody.
- */
-export function keymapMarkdown(usage: SetUsage, model: Model, highlight?: Set<string>): string {
-  const { used, total } = usageCounts(usage, model.layout);
-  const heading = `## ${escapeMarkdown(setTitle(usage.set, model), "table")} · ${used} of ${total} keys used`;
-  return `${heading}\n\n${keymapBody(usage, model.layout, highlight)}`;
+/** A set's whole keyboard-map detail: the set as its heading ("## Hyper ⌘"), then keymapBody. */
+export function keymapMarkdown(usage: SetUsage, model: Model): string {
+  return `## ${escapeMarkdown(setTitle(usage.set, model))}\n\n${keymapBody(usage, model.layout)}`;
 }
 
 /**
  * The map in a code block, the free keys of the main block ("**Free:** ^ 1 2 …"), the used keys
  * outside it ("**Also used:** ⏎ ␣ ← →") and a legend for the cells that need one.
  */
-export function keymapBody(usage: SetUsage, layout: Layout, highlight?: Set<string>): string {
-  const labels = (list: string[]) => list.map((label) => escapeMarkdown(label, "table")).join(" ");
-  const parts = [`\`\`\`\n${renderMap(usage, layout, highlight)}\n\`\`\``];
+export function keymapBody(usage: SetUsage, layout: Layout): string {
+  const labels = (list: string[]) => list.map(escapeMarkdown).join(" ");
+  const parts = [`\`\`\`\n${renderMap(usage, layout)}\n\`\`\``];
   parts.push(`**Free:** ${usage.free.length > 0 ? labels(usage.free) : "none"}`);
   if (usage.outsideBlock.length > 0) parts.push(`**Also used:** ${labels(usage.outsideBlock)}`);
   const legend: string[] = [];
   const blockCodes = new Set(keyboardRows(layout).flat());
   if ([...usage.conditionalOnly].some((code) => blockCodes.has(code))) legend.push("`(X)` only under a condition");
   if ([...holdKeysOf(usage)].some((code) => blockCodes.has(code))) legend.push("`{X}` the layer's hold key");
-  if (highlight && [...highlight].some((code) => blockCodes.has(code))) legend.push("`«X»` this shortcut's key");
   if (legend.length > 0) parts.push(`_${legend.join(" · ")}_`);
   return parts.join("\n\n");
 }

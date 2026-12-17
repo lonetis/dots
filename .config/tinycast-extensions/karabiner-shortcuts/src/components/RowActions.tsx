@@ -24,9 +24,8 @@ import {
   type PanelAction,
   type PanelKind,
 } from "../lib/actions";
-import { freeFromJson } from "../lib/detail";
 import { shellCommands } from "../lib/events";
-import { comboParts, familyComboParts, setIdOf, shadowedPress, shadowingTrigger } from "../lib/format";
+import { comboParts, familyComboParts, setIdOf, shadowedPress, shadowerTitle } from "../lib/format";
 import { pressesFor } from "../lib/press";
 import { queryCombo } from "../lib/query";
 import { renderTemplate } from "../lib/templates";
@@ -106,11 +105,8 @@ const icons: Record<ActionId, Image.ImageLike> = {
   keyboardMap: Icon.Keyboard,
   showInSection: Icon.List,
   reload: Icon.ArrowClockwise,
-  copyDescription: Icon.Clipboard,
-  copyManipulator: Icon.Clipboard,
   openTriggerLog: Icon.Document,
   openPreferences: Icon.Gear,
-  copyFrom: Icon.Clipboard,
   copyFreeKeys: Icon.Clipboard,
   showKeyboardMap: Icon.Keyboard,
   showLayer: Icon.Layers,
@@ -324,6 +320,7 @@ function ConcreteActions(props: {
   const combo = () => comboParts(binding.combo, ctx).text;
   const second = run.ok ? run.plans[1] : undefined;
   const appSpecific = appRequirement(binding.contexts, launch.apps) !== undefined;
+  const command = commandText(binding);
 
   const handlers: Handlers = {
     ...rowHandlers(view),
@@ -356,16 +353,9 @@ function ConcreteActions(props: {
         ? { kind: "run", run: () => fire(run.plans[0], 1, 3000), failure: triggerFailure }
         : undefined,
     copyShortcut: { kind: "copy", text: combo, toast: "Copied the shortcut" },
-    copyCommand: { kind: "copy", text: () => commandText(binding), toast: "Copied the command" },
+    copyCommand: command ? { kind: "copy", text: () => command, toast: "Copied the command" } : undefined,
     keyboardMap: { kind: "push", target: <KeyboardMapView firstSetId={binding.setId} /> },
     showInSection: showInSection(sectionId, view),
-    copyDescription: { kind: "copy", text: () => binding.description, toast: "Copied the description" },
-    // The manipulator as karabiner.json has it, not as extraction normalized it.
-    copyManipulator: {
-      kind: "copy",
-      text: () => JSON.stringify(binding.original, null, 2),
-      toast: "Copied the manipulator",
-    },
     openTriggerLog: triggerLog(),
   };
   return <Panel kind={place === "picker" ? "picker" : "concrete"} handlers={handlers} full={full} />;
@@ -378,6 +368,7 @@ function FamilyActions(props: { family: Family; matches?: Member[]; view: ViewCo
   // A remembered value whose member is gone (the config changed) is ignored.
   const last = lastValue === undefined ? undefined : family.members.find((m) => m.value === lastValue);
   const lastRun = last?.binding.run;
+  const command = familyCommandText(family);
 
   const handlers: Handlers = {
     ...rowHandlers(view),
@@ -411,26 +402,14 @@ function FamilyActions(props: { family: Family; matches?: Member[]; view: ViewCo
           }
         : undefined,
     copyShortcut: { kind: "copy", text: () => familyComboParts(family, view.ctx).text, toast: "Copied the shortcut" },
-    copyCommand: {
-      kind: "copy",
-      text: () =>
-        family.actionTemplate
-          ? renderTemplate(family.actionTemplate, family.placeholder)
-          : commandText(family.members[0].binding),
-      toast: "Copied the command",
-    },
+    copyCommand: command ? { kind: "copy", text: () => command, toast: "Copied the command" } : undefined,
     keyboardMap: { kind: "push", target: <KeyboardMapView firstSetId={family.members[0].binding.setId} /> },
     showInSection: showInSection(family.sectionId, view),
-    copyDescription: {
-      kind: "copy",
-      text: () => renderTemplate(family.template, family.placeholder),
-      toast: "Copied the description",
-    },
   };
   return <Panel kind="family" handlers={handlers} full={full} />;
 }
 
-/** A Free row's panel: the free combo and its Karabiner `from` to copy, and the keyboard map of its set. */
+/** A Free row's panel: the free combo to copy, and the keyboard map of its set. */
 function FreeActions(props: { combo: ComboQuery; view: ViewContext; full: boolean }) {
   const { combo, view, full } = props;
   const { model } = view;
@@ -438,7 +417,6 @@ function FreeActions(props: { combo: ComboQuery; view: ViewContext; full: boolea
   const handlers: Handlers = {
     ...rowHandlers(view),
     copyShortcut: { kind: "copy", text: () => comboParts(queried, view.ctx).text, toast: "Copied the shortcut" },
-    copyFrom: { kind: "copy", text: () => freeFromJson(combo, model), toast: "Copied the Karabiner JSON" },
     keyboardMap: { kind: "push", target: <KeyboardMapView firstSetId={mapSetOf(combo, queried, model)} /> },
   };
   return <Panel kind="free" handlers={handlers} full={full} />;
@@ -496,8 +474,7 @@ async function fireBinding(
 ): Promise<void> {
   const { model, launch, ctx } = view;
   const combo = comboParts(binding.combo, ctx).text;
-  const other = binding.shadowedBy ? model.byId.get(binding.shadowedBy) : undefined;
-  const by = other ? `“${shortTitle(other.description, model.qualifiers).title}”` : shadowingTrigger(binding, model);
+  const by = shadowerTitle(binding, model);
   await trigger(
     {
       binding,
@@ -516,12 +493,26 @@ async function fireBinding(
 
 /**
  * What Copy Command copies: the binding's shell commands verbatim, their variable prefix included,
- * one per line; for key outputs, the output lists as Karabiner JSON.
+ * one per line. Empty for a binding that runs none, which then offers no Copy Command: key outputs
+ * have no command, and their JSON is karabiner.json's detail, not the shortcut's.
  */
 export function commandText(binding: Binding): string {
-  const commands = shellCommands(binding.manipulator);
-  if (commands.length > 0) return commands.join("\n");
-  // JSON leaves the lists that aren't there out.
-  const { to, to_if_alone, to_if_held_down, to_after_key_up, to_delayed_action } = binding.manipulator;
-  return JSON.stringify({ to, to_if_alone, to_if_held_down, to_after_key_up, to_delayed_action }, null, 2);
+  return shellCommands(binding.manipulator).join("\n");
+}
+
+/** The action signature of a binding whose outputs are shell commands in `to` and nothing else. */
+const commandsOnly = /^to:shell(,shell)*$/;
+
+/**
+ * What a family's Copy Command copies: its members' commands with ‹placeholder› where they differ,
+ * or the one command they all run. Undefined unless every member runs nothing but commands, all in
+ * `to`: only then is the action template the commands themselves, rather than the extension's own
+ * notation for keys ("key ‹value›"), which nothing can run.
+ */
+export function familyCommandText(family: Family): string | undefined {
+  if (!family.members.every((member) => commandsOnly.test(member.binding.actionSig))) return undefined;
+  if (family.actionTemplate) return renderTemplate(family.actionTemplate, family.placeholder);
+  // Without a template the members' actions don't fit one; only one they all share is the family's.
+  const actions = new Set(family.members.map((member) => member.binding.action));
+  return actions.size === 1 ? commandText(family.members[0].binding) : undefined;
 }

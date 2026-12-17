@@ -23,15 +23,11 @@ export interface Part {
  */
 const assignment = /^([A-Za-z_][A-Za-z0-9_]*)=((?:'[^']*'|"(?:[^"\\]|\\.)*"|[^\s'"\\])*)\s+/;
 
-/** The variable assignments a command starts with, their values unquoted, and the command after them. */
-export function splitEnv(raw: string): { env: [string, string][]; command: string } {
-  const env: [string, string][] = [];
+/** The command after the variable assignments it starts with, which only set its environment. */
+export function stripEnv(raw: string): string {
   let rest = raw.trimStart();
-  for (let match = assignment.exec(rest); match; match = assignment.exec(rest)) {
-    env.push([match[1], unquote(match[2])]);
-    rest = rest.slice(match[0].length);
-  }
-  return { env, command: rest.trim() };
+  for (let match = assignment.exec(rest); match; match = assignment.exec(rest)) rest = rest.slice(match[0].length);
+  return rest.trim();
 }
 
 /**
@@ -149,11 +145,4 @@ export function executableIn(part: string): { start: number; word: string } | un
 /** The last component of a path: "~/bin/tool" → "tool". */
 export function baseName(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1);
-}
-
-/** A shell word as the shell reads it: `"Visual Studio Code".app` is `Visual Studio Code.app`. */
-function unquote(word: string): string {
-  return word.replace(/'([^']*)'|"((?:[^"\\]|\\.)*)"/g, (_, single?: string, double?: string) =>
-    single !== undefined ? single : (double ?? "").replace(/\\(.)/g, "$1"),
-  );
 }

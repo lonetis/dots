@@ -18,17 +18,9 @@ const icons: Record<Extract<IconSpec, { kind: "icon" }>["name"], Icon> = {
   Terminal: Icon.Terminal,
   Clipboard: Icon.Clipboard,
   Layers: Icon.Layers,
-  Folder: Icon.Folder,
   AppWindow: Icon.AppWindow,
   Circle: Icon.Circle,
-  CheckCircle: Icon.CheckCircle,
-  MinusCircle: Icon.MinusCircle,
   Warning: Icon.Warning,
-  Filter: Icon.Filter,
-  Hourglass: Icon.Hourglass,
-  MagnifyingGlass: Icon.MagnifyingGlass,
-  Gear: Icon.Gear,
-  Link: Icon.Link,
 };
 
 /** A tag color as Raycast's Color; undefined stays undefined, so the tag keeps its default look. */
@@ -49,7 +41,7 @@ export function iconImage(spec: IconSpec): Image.ImageLike {
     case "icon": {
       const source = icons[spec.name];
       if (!spec.tint) return source;
-      return { source, tintColor: spec.tint === "secondary" ? Color.SecondaryText : colors[spec.tint] };
+      return { source, tintColor: colors[spec.tint] };
     }
   }
 }

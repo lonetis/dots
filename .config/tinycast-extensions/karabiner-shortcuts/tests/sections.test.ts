@@ -29,6 +29,12 @@ function rowCount(model: Model, sectionId: string): number {
   return model.entries.filter((entry) => entry.sectionId === sectionId).length;
 }
 
+function bindingCount(model: Model, sectionId: string): number {
+  return model.entries
+    .filter((entry) => entry.sectionId === sectionId)
+    .reduce((count, entry) => count + (entry.kind === "single" ? 1 : entry.family.members.length), 0);
+}
+
 /** Unrelated descriptions and commands, which never form a family. */
 const unrelated = [
   ["lock the screen", "pmset displaysleepnow"],
@@ -105,7 +111,9 @@ describe("deriveSections on the fixture", () => {
   });
 
   it("counts the rows and bindings of each section", () => {
-    expect(model.sections.map((section) => `${rowCount(model, section.id)}/${section.bindingCount}`)).toEqual([
+    expect(
+      model.sections.map((section) => `${rowCount(model, section.id)}/${bindingCount(model, section.id)}`),
+    ).toEqual([
       "3/3",
       ...["2/2", "1/1", "4/64", "6/82", "2/20", "20/20", "4/4", "4/4"],
       "3/5",
@@ -228,14 +236,21 @@ describe("deriveSections on synthetic rules", () => {
   });
 
   it("pools rules without a separator and with 1–2 rows into General, where the first of them sits", () => {
-    const sections = sectionsOf([
-      rule("tools: clipboard", distinct("clip")),
-      rule("alpha", plain(1)),
-      rule("beta", plain(2, "4")),
-      rule("tools: windows", distinct("win")),
-      rule("delta", plain(1, "7")),
-    ]);
-    expect(sections.map((section) => [section.id, section.title, section.ruleIndexes, section.bindingCount])).toEqual([
+    const model = modelOf(
+      config(
+        profile([
+          rule("tools: clipboard", distinct("clip")),
+          rule("alpha", plain(1)),
+          rule("beta", plain(2, "4")),
+          rule("tools: windows", distinct("win")),
+          rule("delta", plain(1, "7")),
+        ]),
+      ),
+    );
+    const sections = model.sections;
+    expect(
+      sections.map((section) => [section.id, section.title, section.ruleIndexes, bindingCount(model, section.id)]),
+    ).toEqual([
       ["rule:0", "Tools › Clipboard", [0], 3],
       ["general", "General", [1, 2, 4], 4],
       ["rule:3", "Tools › Windows", [3], 3],
@@ -251,10 +266,12 @@ describe("deriveSections on synthetic rules", () => {
     }));
     const model = modelOf(config(profile([rule("bookmarks", bookmarks), rule("tools: a", distinct("a"))])));
     expect(model.entries.filter((entry) => entry.kind === "family")).toHaveLength(1);
-    expect(model.sections.map((section) => [section.id, section.ruleIndexes, section.bindingCount])).toEqual([
-      ["general", [0], 4],
-      ["rule:1", [1], 3],
-    ]);
+    expect(model.sections.map((section) => [section.id, section.ruleIndexes, bindingCount(model, section.id)])).toEqual(
+      [
+        ["general", [0], 4],
+        ["rule:1", [1], 3],
+      ],
+    );
   });
 
   it("gives a future rule without a separator and with 3 or more rows a section of its own in General", () => {
@@ -286,15 +303,16 @@ describe("deriveSections on synthetic rules", () => {
     }
 
     it("makes a rule with 5 of 6 bindings in one layer that layer's section", () => {
-      const [section] = sectionsOf([layerRuleWith(1)]);
+      const model = modelOf(config(profile([layerRuleWith(1)])));
+      const [section] = model.sections;
       expect(section).toMatchObject({
         id: "rule:0",
         kind: "layer",
         area: "Layers",
         areaId: "layers",
         title: "Nav layer · hold ⇥",
-        bindingCount: 6,
       });
+      expect(bindingCount(model, section.id)).toBe(6);
       expect(section.layer?.variable).toBe("nav");
     });
 
@@ -324,13 +342,16 @@ describe("deriveSections on synthetic rules", () => {
     it("counts a karabiner.ts layer() trigger kept for its tap toward its layer (stress G)", () => {
       const model = modelOf(stressVariant("G").config);
       const section = model.sections.find((s) => s.ruleIndexes.includes(rulesOf(stressVariant("G").config).length - 1));
-      expect(section).toMatchObject({ kind: "layer", title: "Nav layer · hold ⇥", bindingCount: 4 });
+      expect(section).toMatchObject({ kind: "layer", title: "Nav layer · hold ⇥" });
+      expect(bindingCount(model, section!.id)).toBe(4);
       expect(rowCount(model, section!.id)).toBe(2);
     });
 
     it("counts a layer() rule without a tap key the same way", () => {
-      const [section] = sectionsOf([layerRule("nav", "tab", specs.slice(0, 2))]);
-      expect(section).toMatchObject({ kind: "layer", title: "Nav layer · hold ⇥", bindingCount: 2 });
+      const model = modelOf(config(profile([layerRule("nav", "tab", specs.slice(0, 2))])));
+      const [section] = model.sections;
+      expect(section).toMatchObject({ kind: "layer", title: "Nav layer · hold ⇥" });
+      expect(bindingCount(model, section.id)).toBe(2);
     });
   });
 
@@ -341,8 +362,8 @@ describe("deriveSections on synthetic rules", () => {
       ["simple", "Simple modifications", "simple"],
     ]);
     const counts = (source: Binding["source"]) => model.bindings.filter((b) => b.source === source).length;
-    expect(model.sections.at(-2)!.bindingCount).toBe(counts("fn_function_keys"));
-    expect(model.sections.at(-1)!.bindingCount).toBe(counts("simple_modifications"));
+    expect(bindingCount(model, "fn")).toBe(counts("fn_function_keys"));
+    expect(bindingCount(model, "simple")).toBe(counts("simple_modifications"));
     expect(model.sections.at(-1)).toMatchObject({ areaId: "simple-modifications", title: "Simple modifications" });
   });
 

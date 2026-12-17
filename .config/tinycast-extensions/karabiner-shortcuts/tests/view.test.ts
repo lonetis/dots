@@ -3,7 +3,6 @@ import type { Binding, Row } from "../src/lib/types";
 import {
   bindingRow,
   bindingSection,
-  bindingsOnKeys,
   browseSections,
   countText,
   dropdownModel,
@@ -14,7 +13,6 @@ import {
   inFrontSectionId,
   keyAnswerOrder,
   parseFilter,
-  sameKeyElsewhere,
   searchPlaceholder,
   setSections,
 } from "../src/lib/view";
@@ -52,40 +50,40 @@ function rowKey(row: Row): string {
 describe("dropdownModel on the fixture", () => {
   const dropdown = dropdownModel(model, ctx);
 
-  it("starts with All Shortcuts and its count", () => {
+  it("starts with All Shortcuts, without counting them", () => {
     expect(dropdown[0]).toEqual({
-      items: [{ value: "all", title: "All Shortcuts · 296", icon: { kind: "icon", name: "Keyboard" } }],
+      items: [{ value: "all", title: "All Shortcuts", icon: { kind: "icon", name: "Keyboard" } }],
     });
     expect(dropdown.map((section) => section.title)).toEqual([undefined, "Categories", "Modifiers", "Status"]);
   });
 
-  it("lists every section in list order, with All items only for areas of two or more sections", () => {
+  it("lists every section in list order, with All items only for areas of two or more sections, and no counts", () => {
     const categories = dropdown[1].items;
     expect(categories.map((item) => item.title)).toEqual([
-      "General · 3",
-      "All OmniWM · 197",
-      "OmniWM › Search · 2",
-      "OmniWM › Quake terminal · 1",
-      "OmniWM › App management · 64",
-      "OmniWM › Workspace management · 82",
-      "OmniWM › Scratchpad management · 20",
-      "OmniWM › Window management · 20",
-      "OmniWM › Layout management · 4",
-      "OmniWM › Display management · 4",
-      "UTM › Qemu keyboard fix · 5",
-      "All Tinycast · 13",
-      "Tinycast › Launcher · 3",
-      "Tinycast › Search · 5",
-      "Tinycast › Reponizer · 3",
-      "Tinycast › Scripts · 1",
-      "Tinycast › Karabiner shortcuts · 1",
-      "All Layers · 77",
-      "Dotfiles layer · hold D · 2",
-      "Symbols layer · hold S · 15",
-      "Space fn layer · hold ␣ · 20",
-      "Settings layer · hold , (comma) · 6",
-      "Emoji layer · hold . (period) · 34",
-      "Function keys · 1",
+      "General",
+      "All OmniWM",
+      "OmniWM › Search",
+      "OmniWM › Quake terminal",
+      "OmniWM › App management",
+      "OmniWM › Workspace management",
+      "OmniWM › Scratchpad management",
+      "OmniWM › Window management",
+      "OmniWM › Layout management",
+      "OmniWM › Display management",
+      "UTM › Qemu keyboard fix",
+      "All Tinycast",
+      "Tinycast › Launcher",
+      "Tinycast › Search",
+      "Tinycast › Reponizer",
+      "Tinycast › Scripts",
+      "Tinycast › Karabiner shortcuts",
+      "All Layers",
+      "Dotfiles layer · hold D",
+      "Symbols layer · hold S",
+      "Space fn layer · hold ␣",
+      "Settings layer · hold , (comma)",
+      "Emoji layer · hold . (period)",
+      "Function keys",
     ]);
     expect(categories.find((item) => item.value === "area:omniwm")?.icon).toEqual({
       kind: "app",
@@ -105,25 +103,25 @@ describe("dropdownModel on the fixture", () => {
   it("lists the modifier sets in keyboard-map order, tinted by their tag color", () => {
     const modifiers = dropdown[2].items;
     expect(modifiers.map((item) => item.title)).toEqual([
-      "Hyper · 47",
-      "Hyper ⌃ · 10",
-      "Hyper ⌥ · 41",
-      "Hyper ⌘ · 36",
-      "Hyper ⌥⌘ · 39",
-      "Hyper ⇧⌘ · 4",
-      "⌃⌥ · 11",
-      "right ⌘ · 10",
-      "right ⌥⌘ · 10",
-      "⇧ · 2",
-      "⌘ · 1",
-      "⌥⌘ · 1",
-      "⇧⌘ · 1",
-      "hold D · 2",
-      "hold S · 15",
-      "hold ␣ · 20",
-      "hold , · 6",
-      "hold . · 34",
-      "No modifier · 6",
+      "Hyper",
+      "Hyper ⌃",
+      "Hyper ⌥",
+      "Hyper ⌘",
+      "Hyper ⌥⌘",
+      "Hyper ⇧⌘",
+      "⌃⌥",
+      "right ⌘",
+      "right ⌥⌘",
+      "⇧",
+      "⌘",
+      "⌥⌘",
+      "⇧⌘",
+      "hold D",
+      "hold S",
+      "hold ␣",
+      "hold ,",
+      "hold .",
+      "No modifier",
     ]);
     expect(modifiers.slice(0, 6).map((item) => item.icon)).toEqual(
       ["blue", "magenta", "green", "orange", "purple", "red"].map((tint) => ({ kind: "icon", name: "Circle", tint })),
@@ -138,19 +136,14 @@ describe("dropdownModel on the fixture", () => {
     });
   });
 
-  it("shows only the statuses some binding has", () => {
+  it("shows only the statuses some binding has, and none about what the extension can trigger", () => {
     expect(dropdown[3].items).toEqual([
-      { value: "status:conditional", title: "App-specific · 5", icon: { kind: "icon", name: "AppWindow" } },
-      {
-        value: "status:untriggerable",
-        title: "Can't be triggered · 2",
-        icon: { kind: "icon", name: "MinusCircle", tint: "secondary" },
-      },
+      { value: "status:conditional", title: "App-specific", icon: { kind: "icon", name: "AppWindow" } },
     ]);
     const shadowed = dropdownModel(modelOf(withDuplicate(loadFixture())), ctx).find((s) => s.title === "Status");
     expect(shadowed?.items.at(-1)).toEqual({
       value: "status:shadowed",
-      title: "Shadowed · 2",
+      title: "Shadowed",
       icon: { kind: "icon", name: "Warning", tint: "red" },
     });
   });
@@ -173,7 +166,16 @@ describe("parseFilter and filterTitle", () => {
   });
 
   it("falls back to all for anything the dropdown doesn't list", () => {
-    for (const value of ["", "bogus", "section:rule:99", "set:mods:fn", "status:shadowed", "status:nope", "area:x"]) {
+    for (const value of [
+      "",
+      "bogus",
+      "section:rule:99",
+      "set:mods:fn",
+      "status:shadowed",
+      "status:untriggerable",
+      "status:nope",
+      "area:x",
+    ]) {
       expect(parseFilter(value, model)).toEqual({ kind: "all" });
     }
   });
@@ -188,7 +190,6 @@ describe("parseFilter and filterTitle", () => {
     expect(filterTitle({ kind: "section", id: "rule:5" }, model)).toBe("OmniWM › App management");
     expect(filterTitle({ kind: "set", id: "mods:left_option+hyper" }, model)).toBe("Hyper ⌥");
     expect(filterTitle({ kind: "status", id: "conditional" }, model)).toBe("App-specific");
-    expect(filterTitle({ kind: "status", id: "untriggerable" }, model)).toBe("Can't be triggered");
   });
 
   it("calls the status Conditional once a condition isn't about the app in front", () => {
@@ -215,18 +216,13 @@ describe("parseFilter and filterTitle", () => {
 describe("filterPredicate", () => {
   const count = (value: string) => model.bindings.filter(filterPredicate(parseFilter(value, model), model)).length;
 
-  it("counts what the dropdown says", () => {
+  it("passes the bindings of each kind of filter", () => {
     expect(count("all")).toBe(296);
     expect(count("area:omniwm")).toBe(197);
     expect(count("area:layers")).toBe(77);
     expect(count("section:rule:21")).toBe(34);
     expect(count("set:mods:left_option+hyper")).toBe(41);
     expect(count("status:conditional")).toBe(5);
-  });
-
-  it("finds the bindings that can't be triggered", () => {
-    const passes = filterPredicate({ kind: "status", id: "untriggerable" }, model);
-    expect(model.bindings.filter(passes).map((binding) => binding.id)).toEqual(["r0.m0", "fn.0"]);
   });
 });
 
@@ -235,22 +231,22 @@ describe("browseSections", () => {
     const sections = browseSections(model, { kind: "all" }, { apps });
     expect(sections).toHaveLength(21);
     expect(sections.flatMap((section) => section.rows)).toHaveLength(75);
-    expect(sections[0]).toMatchObject({ id: "general", title: "General", subtitle: "3 shortcuts" });
+    expect(sections[0]).toMatchObject({ id: "general", title: "General" });
     const appManagement = sections.find((section) => section.id === "rule:5")!;
-    expect(appManagement.subtitle).toBe("64 shortcuts");
     expect(appManagement.rows.map((row) => row.id)).toEqual([
       "family:e144cf38",
       "family:876aa382",
       "family:464a9b1f",
       "single:r5.m63",
     ]);
-    expect(sections.find((section) => section.id === "rule:4")?.subtitle).toBe("1 shortcut");
+    // A section is a heading, not a statistic: none counts its shortcuts.
+    expect(sections.every((section) => section.subtitle === undefined)).toBe(true);
   });
 
   it("puts the app's bindings in front, the app-specific ones first, at most six", () => {
     const front = { name: "UTM", bundleId: "com.utmapp.UTM", path: "/Applications/UTM.app" };
     const sections = browseSections(model, { kind: "all" }, { front, apps });
-    expect(sections[0]).toMatchObject({ id: inFrontSectionId, title: "UTM (in front)", subtitle: "7 shortcuts" });
+    expect(sections[0]).toEqual({ id: inFrontSectionId, title: "UTM (in front)", rows: sections[0].rows });
     expect(sections[0].rows.map((row) => row.id)).toEqual([
       "front:member:r11.m0",
       "front:single:r11.m1",
@@ -307,7 +303,7 @@ describe("browseSections", () => {
   it("expands every family into member rows under a section filter", () => {
     const [emoji, ...rest] = browseSections(model, { kind: "section", id: "rule:21" }, { apps });
     expect(rest).toHaveLength(0);
-    expect(emoji).toMatchObject({ id: "rule:21", title: "Emoji layer · hold . (period)", subtitle: "34 shortcuts" });
+    expect(emoji).toEqual({ id: "rule:21", title: "Emoji layer · hold . (period)", rows: emoji.rows });
     expect(emoji.rows).toHaveLength(34);
     expect(emoji.rows.every((row) => row.kind === "member")).toBe(true);
     const heart = emoji.rows.find((row) => row.kind === "member" && row.member.value === "❤️ (heart)");
@@ -316,10 +312,8 @@ describe("browseSections", () => {
 
   it("expands only the passing members under a set filter, in their sections", () => {
     const sections = browseSections(model, { kind: "set", id: "mods:left_option+hyper" }, { apps });
-    expect(sections.map((section) => `${section.id} ${section.subtitle}`)).toEqual([
-      "rule:6 39 shortcuts",
-      "rule:10 2 shortcuts",
-    ]);
+    expect(sections.map((section) => `${section.id} ${section.rows.length}`)).toEqual(["rule:6 39", "rule:10 2"]);
+    expect(sections.every((section) => section.subtitle === undefined)).toBe(true);
     const rows = sections.flatMap((section) => section.rows);
     expect(rows.every((row) => row.kind !== "family")).toBe(true);
     expect(rows.map(rowKey).slice(-2)).toEqual(["r10.m2", "r10.m3"]);
@@ -344,10 +338,11 @@ describe("browseSections", () => {
 });
 
 describe("setSections", () => {
-  it("lists a set's bindings in keyboard order with a final Free keys row", () => {
+  it("lists a set's bindings in keyboard order with a final Free keys row, under the set's name", () => {
     const [section, ...rest] = setSections(model, "mods:left_control+hyper");
     expect(rest).toHaveLength(0);
-    expect(section.title).toBe("Hyper ⌃ · 10 shortcuts · 40 free");
+    expect(section.title).toBe("Hyper ⌃");
+    expect(section.subtitle).toBeUndefined();
     expect(section.rows.map(rowKey)).toEqual([
       "r8.m18",
       "r9.m1",
@@ -368,7 +363,7 @@ describe("setSections", () => {
 
   it("expands families into members", () => {
     const [section] = setSections(model, "layer:emoji");
-    expect(section.title).toBe("hold . · 34 shortcuts · 17 free");
+    expect(section.title).toBe("hold .");
     expect(section.rows.filter((row) => row.kind === "member")).toHaveLength(34);
     // The number row comes first: 1️⃣ is on 1.
     expect(section.rows[0].kind === "member" && section.rows[0].member.value).toBe("1️⃣");
@@ -382,55 +377,15 @@ describe("setSections", () => {
 describe("searchPlaceholder", () => {
   it("says what can be typed under All, and names the filter otherwise", () => {
     expect(searchPlaceholder(model, { kind: "all" })).toBe(
-      "Search 296 shortcuts: what they do, apps, or keys like “hyper f”",
+      "Search shortcuts: what they do, an app, or keys like “hyper f”",
     );
     expect(searchPlaceholder(model, { kind: "section", id: "rule:5" })).toBe("Search OmniWM › App management…");
     expect(searchPlaceholder(model, { kind: "set", id: "mods:left_option+hyper" })).toBe("Search Hyper ⌥…");
-    expect(searchPlaceholder(model, { kind: "set", id: "mods:nope" })).toMatch(/^Search 296 shortcuts/);
+    expect(searchPlaceholder(model, { kind: "set", id: "mods:nope" })).toMatch(/^Search shortcuts:/);
   });
 
   it("uses a plain modifier as the example without a Hyper", () => {
     expect(searchPlaceholder(modelOf(withoutHyper(loadFixture())), { kind: "all" })).toMatch(/like “cmd f”$/);
-  });
-});
-
-describe("sameKeyElsewhere", () => {
-  const titles = (bindings: Binding[]) => bindings.map((binding) => binding.id);
-
-  it("lists the other bindings on the key, fewer modifiers first, then section order", () => {
-    expect(titles(sameKeyElsewhere(model, byId("r5.m6"), 8))).toEqual([
-      "r5.m44",
-      "r6.m15",
-      "r8.m16",
-      "r13.m1",
-      "r6.m54",
-    ]);
-    expect(sameKeyElsewhere(model, byId("r5.m6"), 2)).toHaveLength(2);
-  });
-
-  it("puts layers last", () => {
-    const sevens = sameKeyElsewhere(model, byId("r5.m31"), 8);
-    expect(sevens.at(-1)?.setId).toBe("layer:emoji");
-    expect(sevens.map((binding) => binding.setId)).not.toContain("mods:hyper");
-  });
-
-  it("leaves out shadowed bindings", () => {
-    const duplicated = modelOf(withDuplicate(loadFixture()));
-    const pull = duplicated.bindings.find((binding) => binding.description.startsWith("pull a window of Firefox"))!;
-    const ids = sameKeyElsewhere(duplicated, pull, 8).map((binding) => binding.id);
-    const shadowed = duplicated.bindings.filter((binding) => binding.shadowedBy).map((binding) => binding.id);
-    expect(shadowed).toHaveLength(2);
-    expect(ids.some((id) => shadowed.includes(id))).toBe(false);
-  });
-
-  it("finds nothing for a key no other set uses", () => {
-    expect(sameKeyElsewhere(model, byId("fn.0"), 8)).toEqual([]);
-  });
-
-  it("lists every binding on the keys but those skipped, in key answer order", () => {
-    const onF = bindingsOnKeys(model, ["f"], (binding) => binding.id === "r5.m6");
-    expect(onF.map((binding) => binding.id)).toEqual(titles(sameKeyElsewhere(model, byId("r5.m6"), 8)));
-    expect(bindingsOnKeys(model, ["f", "f"], () => false)).toHaveLength(6);
   });
 });
 
@@ -487,7 +442,7 @@ describe("rows and lookups", () => {
     const sections = browseSections(small, { kind: "all" }, { apps });
     expect(sections.map((section) => section.title)).toEqual(["General"]);
     expect(dropdownModel(small, { layout: "de", hyper: small.hyper })[1].items.map((item) => item.title)).toEqual([
-      "General · 2",
+      "General",
     ]);
   });
 });

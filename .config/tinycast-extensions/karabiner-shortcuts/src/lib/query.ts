@@ -342,10 +342,10 @@ function foldsIntoHyper(modifiers: Modifier[], hyper: Hyper): boolean {
 }
 
 /**
- * The Combo a combo query stands for, as a binding would hold it, so it is written, colored, mapped
- * and turned into Karabiner JSON like one: Hyper's own modifiers, then the extra ones. A side-less
- * modifier that Hyper holds on one side gets the other side ("cmd hyper 1" is Hyper plus left ⌘, as
- * pressesFor reads it); any other side-less one stays side-less, which Karabiner reads as either side.
+ * The Combo a combo query stands for, as a binding would hold it, so it is written, colored and
+ * mapped like one: Hyper's own modifiers, then the extra ones. A side-less modifier that Hyper holds
+ * on one side gets the other side ("cmd hyper 1" is Hyper plus left ⌘, as pressesFor reads it); any
+ * other side-less one stays side-less, which Karabiner reads as either side.
  */
 export function queryCombo(q: Omit<ComboQuery, "canonical">, ctx: { hyper?: Hyper; layers: Layer[] }): Combo {
   const hyper = q.hyper ? ctx.hyper : undefined;

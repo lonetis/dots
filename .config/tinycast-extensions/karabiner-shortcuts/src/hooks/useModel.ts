@@ -6,7 +6,6 @@ import { expandHome, readConfigFile } from "../lib/config";
 import { buildModel, groupingCacheKey } from "../lib/model";
 import { errorMessage } from "../lib/text";
 import type { AppIndex, ConfigError, Layout, Model } from "../lib/types";
-import { countText } from "../lib/view";
 import { launchStateStore, startRefresh, type LaunchState } from "./useLaunch";
 import { readSettings } from "./preferences";
 import { cache, createStore, useStore, type Store } from "./store";
@@ -130,7 +129,7 @@ function build(launch: LaunchState, reason: "launch" | "refresh" | "reload", onl
     if (grouping !== cached) storeGrouping(key, grouping);
     modelStore.set({ status: "ready", model });
     if (reason === "reload") {
-      void showToast({ style: Toast.Style.Success, title: reloadedTitle(model) });
+      void showToast({ style: Toast.Style.Success, title: "Reloaded karabiner.json" });
     } else if (!warned && model.warnings.length > 0) {
       warned = true;
       // The first build can run during the first render; the toast waits until it is done.
@@ -177,11 +176,6 @@ function storeGrouping(key: string, grouping: string): void {
     // The cache only makes the next launch faster.
     console.error(`Couldn't cache the grouping: ${errorMessage(error)}`);
   }
-}
-
-/** The toast after ⌘R: "Reloaded: 296 shortcuts", "Reloaded: 1 shortcut". */
-export function reloadedTitle(model: Pick<Model, "bindings">): string {
-  return `Reloaded: ${countText(model.bindings.length, "shortcut")}`;
 }
 
 /** The headline of a config error or a failed build, as the error view shows it. */

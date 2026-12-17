@@ -867,14 +867,13 @@ describe("function keys and simple modifications", () => {
     expect(extras.every((b) => b.ruleIndex === -1 && b.synthesized && b.conditions.length === 0)).toBe(true);
   });
 
-  it("gives each one a synthetic manipulator the trigger engine can plan, which is also its original", () => {
+  it("gives each one a synthetic manipulator the trigger engine can plan", () => {
     const caps = byId(bindings, "dev0.simple.0");
     expect(caps.manipulator).toEqual({
       type: "basic",
       from: { key_code: "caps_lock", modifiers: { optional: ["any"] } },
       to: [{ key_code: "escape" }],
     });
-    expect(caps.original).toBe(caps.manipulator);
     expect(caps.combo).toEqual({ key: { type: "key_code", code: "caps_lock" }, mandatory: [], optional: ["any"] });
     expect(caps.run.ok).toBe(true);
     expect(caps.action).toBe("key escape");
@@ -1066,7 +1065,7 @@ describe("malformed but parseable manipulators", () => {
     expect(b.conditions).toEqual([{ type: "frontmost_application_if", bundle_identifiers: [] }]);
   });
 
-  it("keeps every manipulator as karabiner.json has it for copying, however it was normalized", () => {
+  it("normalizes a copy, leaving the manipulator in karabiner.json as it was", () => {
     const raw = {
       type: "basic",
       description: 7,
@@ -1074,19 +1073,10 @@ describe("malformed but parseable manipulators", () => {
       to: { shell_command: "echo b" },
       extra: [null],
     };
-    const [b, plain] = bindingsOf(raw, good);
-    expect(b.original).toBe(raw);
-    expect(JSON.stringify(b.original)).toBe(JSON.stringify(raw));
+    const before = JSON.stringify(raw);
+    const [b] = bindingsOf(raw, good);
     expect(b.manipulator).not.toBe(raw);
-    expect(plain.original).toBe(good);
-  });
-
-  it("keeps the first copy's original when copies in several apps merge", () => {
-    const copy = (app: string) => manipulator({ key: "a", shell: "echo a", description: "a", app });
-    const first = copy("com.apple.Safari");
-    const [merged] = extract(profile([rule("r", [first, copy("org.mozilla.firefox")])])).bindings;
-    expect(merged.contexts).toHaveLength(2);
-    expect(merged.original).toBe(first);
+    expect(JSON.stringify(raw)).toBe(before);
   });
 
   it("finds no layer in a set_variable without a name", () => {

@@ -201,6 +201,26 @@ describe("panelLayout", () => {
     expect(chordsOf("family", ["choose", "triggerLast"])).toEqual({ choose: enter, triggerLast: cmdEnter });
   });
 
+  it("lays out the shortcut panels with the actions that work on a shortcut, none on raw karabiner.json", () => {
+    const ids = (panel: PanelKind) => fullLayout(panel).map((section) => section.map((action) => action.id));
+    expect(ids("concrete")).toEqual([
+      ["showDetails", "trigger", "second", "triggerTwice", "triggerDelayed"],
+      ["toggleDetail", "copyShortcut", "copyCommand", "keyboardMap", "showInSection", "reload"],
+      ["openTriggerLog", "openPreferences"],
+    ]);
+    expect(ids("picker")).toEqual([
+      ["trigger", "second", "triggerTwice", "triggerDelayed"],
+      ["toggleDetail", "copyShortcut", "copyCommand", "keyboardMap", "reload"],
+      ["openTriggerLog", "openPreferences"],
+    ]);
+    expect(ids("family")).toEqual([
+      ["choose", "triggerLast"],
+      ["toggleDetail", "copyShortcut", "copyCommand", "keyboardMap", "showInSection", "reload"],
+      ["openPreferences"],
+    ]);
+    expect(ids("free")).toEqual([["showDetails", "copyShortcut", "keyboardMap", "toggleDetail", "reload"]]);
+  });
+
   it("leaves out what the row doesn't offer, and the sections that end up empty", () => {
     expect(panelLayout("concrete", (id) => id === "showDetails" || id === "reload")).toEqual([
       [{ id: "showDetails", shortcut: { modifiers: [], key: "return" } }],
@@ -366,6 +386,15 @@ describe("the panels as rendered", () => {
       const onCmdEnter = rendered(row, place).find((action) => action.chord === cmdEnter);
       expect(onCmdEnter?.title, row.id).toMatch(/Trigger/);
     }
+  });
+
+  it("copies the shortcut and the command, never the manipulator, the description or a free combo's JSON", () => {
+    const copies = new Set(
+      rows.flatMap(({ row, place }) =>
+        rendered(row, place).flatMap((action) => (action.title.startsWith("Copy") ? [action.title] : [])),
+      ),
+    );
+    expect([...copies].sort()).toEqual(["Copy Command", "Copy Free Keys", "Copy Shortcut"]);
   });
 
   it("gives a row that isn't selected only its first and ⌘↵ actions, on the same chords", () => {

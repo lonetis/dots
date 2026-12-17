@@ -48,15 +48,6 @@ describe("triggerability on the fixture", () => {
     expect(counts).toEqual({ shell: 327, keys: 38, "keys in UTM": 5, "tap/hold": 1, "not triggerable": 1 });
   });
 
-  it("has no notes, since the only conditions are variables and the frontmost app", () => {
-    expect(
-      manipulators.flatMap((m) => {
-        const run = triggerability(m);
-        return run.ok ? run.notes : [];
-      }),
-    ).toEqual([]);
-  });
-
   it("refuses only the Hyper key, which outputs modifiers", () => {
     const refused = manipulators.filter((m) => !triggerability(m).ok);
     expect(refused).toHaveLength(1);
@@ -225,7 +216,6 @@ describe("triggerability on synthetic manipulators", () => {
       ["press", ["shell"]],
       ["alone", ["keys"]],
     ]);
-    expect(run.ok && run.notes).toEqual(["to_delayed_action isn't run: only the immediate output is triggered"]);
   });
 
   it("names a pointing button's kind, as it can't post one", () => {
@@ -240,30 +230,27 @@ describe("triggerability on synthetic manipulators", () => {
     );
   });
 
-  it("notes conditions nobody checks, but not variables or the frontmost app", () => {
+  it("ignores conditions it can't check, such as a device", () => {
     const run = triggerability(
       basic({
         to: [{ key_code: "a" }],
         conditions: [
           { type: "variable_if", name: "layer", value: 1 },
-          { type: "frontmost_application_if", bundle_identifiers: ["^com\\.apple\\.Safari$"] },
           { type: "device_if", identifiers: [{ vendor_id: 1 }] },
-          { type: "device_if", identifiers: [{ vendor_id: 2 }] },
         ],
       }),
     );
-    expect(run.ok && run.notes).toEqual(["the device_if condition isn't checked"]);
+    expect(plansOf(run).map((plan) => plan.title)).toEqual(["Trigger"]);
   });
 
-  it("runs the immediate part of a delayed action and notes it", () => {
+  it("runs the immediate part of a delayed action", () => {
     const run = triggerability(
       basic({ to: [{ key_code: "a" }], to_delayed_action: { to_if_invoked: [{ key_code: "b" }] } }),
     );
-    expect(plansOf(run)).toHaveLength(1);
-    expect(run.ok && run.notes).toEqual(["to_delayed_action isn't run: only the immediate output is triggered"]);
+    expect(plansOf(run).map((plan) => plan.steps.map((step) => step.kind))).toEqual([["keys"]]);
   });
 
-  it("offers the tap of a dual-role key and notes that its modifier part isn't triggered", () => {
+  it("offers the tap of a dual-role key, without its modifier part", () => {
     const run = triggerability(
       basic({
         from: { key_code: "caps_lock" },
@@ -272,9 +259,6 @@ describe("triggerability on synthetic manipulators", () => {
       }),
     );
     expect(plansOf(run).map((plan) => plan.title)).toEqual(["Trigger Tap"]);
-    expect(run.ok && run.notes).toEqual([
-      "to isn't triggered: turns a key into modifiers, which do nothing on their own",
-    ]);
   });
 
   it("names a key-up plan apart from a tap plan", () => {

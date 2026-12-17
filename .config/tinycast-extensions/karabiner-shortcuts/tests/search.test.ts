@@ -38,7 +38,7 @@ function line(row: Row): string {
     case "family":
       return `${row.entry.text.title} [${familyComboParts(row.entry.family, format).text}]`;
     case "free":
-      return `free: ${row.combo.canonical}${row.where ? ` ${row.where.free}` : ""}`;
+      return `free: ${row.combo.canonical}${row.where ? ` ${row.where}` : ""}`;
     case "free-keys":
       return `free keys: ${row.keys.join(" ")}`;
     case "layer":
@@ -109,14 +109,14 @@ describe("search: the expected results on the fixture", () => {
 
   it("f: Key F with its six bindings, fewer modifiers first, then section order", () => {
     const answer = section(run("f"), "key");
-    expect(answer).toMatchObject({ title: "Key F", subtitle: "6 shortcuts" });
+    expect(answer.title).toBe("Key F");
+    expect(answer.subtitle).toBeUndefined();
     expect(answer.rows.map(shortcut)).toEqual(["Hyper F", "Hyper ⌘ F", "Hyper ⌥ F", "Hyper ⌃ F", "⌃⌥ F", "Hyper ⌥⌘ F"]);
     expect(line(answer.rows[3])).toBe("Toggle OmniWM's own fullscreen for the focused window [Hyper ⌃ F]");
   });
 
   it("s: Key S with layers last, then the symbols layer it turns on", () => {
     const answer = section(run("s"), "key");
-    expect(answer.subtitle).toBe("8 shortcuts");
     expect(answer.rows.map(line)).toEqual([
       "Focus the Slack window focused last [Hyper S]",
       "Pull a window of Slack to the workspace on the display under the pointer and focus it [Hyper ⌘ S]",
@@ -130,30 +130,24 @@ describe("search: the expected results on the fixture", () => {
     ]);
   });
 
-  it("hyper f: the Firefox member, then five bindings on F elsewhere", () => {
+  it("hyper f: the Firefox member alone, without the other bindings on F", () => {
     const sections = run("hyper f");
-    expect(section(sections, "combo")).toMatchObject({ title: "Hyper F" });
+    expect(section(sections, "combo")).toEqual({ id: "combo", title: "Hyper F", rows: sections[0].rows });
     expect(lines(sections, "combo")).toEqual(["Focus the Firefox window focused last [Hyper F]"]);
-    expect(section(sections, "same-key")).toMatchObject({ title: "Same key elsewhere", subtitle: "5" });
-    expect(sections.map((s) => s.id)).toEqual(["combo", "same-key"]);
+    expect(sections.map((s) => s.id)).toEqual(["combo"]);
   });
 
-  it("cmd hyper 1: a Free row, then the seven bindings on 1", () => {
+  it("cmd hyper 1: a Free row", () => {
     const sections = run("cmd hyper 1");
     expect(section(sections, "combo").title).toBe("Hyper ⌘ 1");
     expect(lines(sections, "combo")).toEqual(["free: Hyper ⌘ 1"]);
-    const elsewhere = section(sections, "same-key");
-    expect(elsewhere.subtitle).toBe("7");
-    expect(elsewhere.rows.map(shortcut).sort()).toEqual(
-      ["Hyper 1", "Hyper ⌥ 1", "Hyper ⌥⌘ 1", "right ⌘ 1", "right ⌥⌘ 1", "hold S 1", "hold . 1"].sort(),
-    );
-    expect(elsewhere.rows.map(line)).toContain("Paste ⌘ [hold S 1]");
-    expect(elsewhere.rows.map(line)).toContain("Paste 1️⃣ [hold . 1]");
+    expect(sections.map((s) => s.id)).not.toContain("same-key");
   });
 
   it("hyper ctrl: the ten Hyper ⌃ bindings in keyboard order, then the 40 free keys", () => {
     const answer = section(run("hyper ctrl"), "mods");
-    expect(answer).toMatchObject({ title: "Hyper ⌃", subtitle: "10 shortcuts" });
+    expect(answer.title).toBe("Hyper ⌃");
+    expect(answer.subtitle).toBeUndefined();
     const keys = answer.rows.slice(0, -1).map((row) => shortcut(row).replace("Hyper ⌃ ", ""));
     expect(keys).toEqual(["W", "R", "T", "F", "L", "C", "B", "M", "␣", "⌫"]);
     const free = answer.rows.at(-1)!;
@@ -170,13 +164,12 @@ describe("search: the expected results on the fixture", () => {
     expect(lines(sections, "best")).toEqual(["Focus the Firefox window focused last [Hyper F]"]);
   });
 
-  it("space w, . h, s 6: layer presses, and a free one with Same key elsewhere", () => {
+  it("space w, . h, s 6: layer presses, and a free one", () => {
     expect(section(run("space w"), "combo")).toMatchObject({ title: "hold ␣ W" });
     expect(lines(run("space w"), "combo")).toEqual(["Press ↑ [hold ␣ W]"]);
     expect(lines(run(". h"), "combo")).toEqual(["Paste ❤️ (heart) [hold . H]"]);
     const free = run("s 6");
     expect(lines(free, "combo")).toEqual(["free: hold S 6"]);
-    expect(section(free, "same-key").rows.length).toBeGreaterThan(0);
   });
 
   it("rcmd 1, hyper ä: right ⌘ and the German Ä", () => {
@@ -207,12 +200,11 @@ describe("search: answers", () => {
 
   it("keeps a family whose members all have the set as one row in a modifiers-only answer", () => {
     const hold = section(run("hold s"), "mods");
-    expect(hold).toMatchObject({ title: "hold S", subtitle: "15 shortcuts" });
+    expect(hold.title).toBe("hold S");
     expect(hold.rows.map((row) => row.kind)).toEqual(["family", "free-keys"]);
     expect(hold.rows[1].kind === "free-keys" && hold.rows[1].keys).toHaveLength(42);
 
     const hyper = section(run("hyper"), "mods");
-    expect(hyper.subtitle).toBe("47 shortcuts");
     expect(hyper.rows.filter((row) => row.kind === "family")).toHaveLength(2);
     const free = hyper.rows.at(-1)!;
     expect(free.kind === "free-keys" && free.keys).toEqual(["ß", "´", "+", "#", "<", ",", ".", "-"]);
@@ -220,7 +212,7 @@ describe("search: answers", () => {
 
   it("lists every free key for a set nothing uses", () => {
     const answer = section(run("hyper shift"), "mods");
-    expect(answer).toMatchObject({ title: "Hyper ⇧", subtitle: "0 shortcuts" });
+    expect(answer.title).toBe("Hyper ⇧");
     expect(answer.rows).toHaveLength(1);
     expect(answer.rows[0]).toMatchObject({ kind: "free-keys", setId: "mods:left_shift+hyper" });
   });
@@ -294,9 +286,7 @@ describe("search: answers", () => {
       lines(run(raw, { kind: "all" }, conditional, buildIndex(conditional, apps)), "combo");
     expect(answer("hyper x")).toEqual(["Clear the line except in Finder [Hyper X]", "free: Hyper X only in Finder"]);
     const finder = section(run("hyper x", { kind: "all" }, conditional, buildIndex(conditional, apps)), "combo");
-    expect(finder.rows[1]).toMatchObject({
-      where: { free: "only in Finder", taken: "everywhere but in Finder" },
-    });
+    expect(finder.rows[1]).toMatchObject({ where: "only in Finder" });
     expect(answer("hyper v")).toEqual(["Paste in vim mode [Hyper V]", "free: Hyper V while vim ≠ 1"]);
     expect(answer("hyper n")).toEqual(["New line outside vim mode [Hyper N]", "free: Hyper N while vim = 1"]);
     // Together, the variable_if binding and its variable_unless twin take every value: nothing is free.
@@ -318,7 +308,6 @@ describe("search: answers", () => {
     expect(lines(sections, "combo")).toEqual(["Open a new note [⌃⇧ N]"]);
     expect(section(sections, "shadowed").title).toBe("Shadowed for ⌃⇧ N");
     expect(lines(sections, "shadowed")).toEqual(["Open Notes [⌃ N]"]);
-    expect(sections.some((candidate) => candidate.id === "same-key")).toBe(false);
   });
 
   it("shows the layer a combo turns on instead of a Free row, and leaves its key out of the free keys", () => {
@@ -452,7 +441,7 @@ describe("search: answers", () => {
   });
 
   it("keeps a free layer press first when Best Matches holds nothing of that layer: space 9, d d", () => {
-    expect(run("space 9").map((candidate) => candidate.id)).toEqual(["combo", "same-key"]);
+    expect(run("space 9").map((candidate) => candidate.id)).toEqual(["combo", "best"]);
     expect(lines(run("space 9"), "combo")).toEqual(["free: hold ␣ 9"]);
     expect(run("space r")[0].id).toBe("combo");
     expect(run("d d")[0].id).toBe("combo");
@@ -470,19 +459,15 @@ describe("search: answers", () => {
     expect(run("space w")[0].id).toBe("combo");
   });
 
-  it("counts Best Matches and Same key elsewhere by the rows they show: space u, space space", () => {
-    // The free press goes first, and Same key elsewhere shows the workspace U members Best Matches matched too.
+  it("orders a free layer press and Best Matches by what Best Matches holds: space u, space space", () => {
+    // The free press goes first, and Best Matches shows the workspace U members, without counting them.
     const u = run("space u");
-    expect(u.map((candidate) => candidate.id)).toEqual(["combo", "same-key", "best"]);
-    expect(section(u, "best").subtitle).toBe("2");
-    expect(section(u, "best").rows).toHaveLength(2);
-    // Best Matches holds the space layer's bindings, so it goes first and Same key elsewhere leaves its rows out.
+    expect(u.map((candidate) => candidate.id)).toEqual(["combo", "best"]);
+    expect(section(u, "best").subtitle).toBeUndefined();
+    expect(section(u, "best").rows).toHaveLength(6);
+    // Best Matches holds the space layer's bindings, so it goes first.
     const space = run("space space");
-    expect(space.map((candidate) => candidate.id)).toEqual(["best", "combo", "same-key"]);
-    for (const sections of [u, space]) {
-      const sameKey = section(sections, "same-key");
-      expect(sameKey.subtitle).toBe(String(sameKey.rows.length));
-    }
+    expect(space.map((candidate) => candidate.id)).toEqual(["best", "combo"]);
   });
 
   it("puts a binding a trigger without a tap output takes first under Shadowed, with only the layer above", () => {
@@ -687,8 +672,8 @@ describe("search: filters", () => {
   it("ignores the filter in combo, key and modifiers-only answers", () => {
     const tinycast: Filter = { kind: "section", id: "rule:13" };
     expect(lines(run("hyper f", tinycast), "combo")).toEqual(["Focus the Firefox window focused last [Hyper F]"]);
-    expect(section(run("f", tinycast), "key").subtitle).toBe("6 shortcuts");
-    expect(section(run("hyper ctrl", tinycast), "mods").subtitle).toBe("10 shortcuts");
+    expect(section(run("f", tinycast), "key").rows).toHaveLength(6);
+    expect(section(run("hyper ctrl", tinycast), "mods").rows).toHaveLength(11);
   });
 
   it("narrows the mixed answer and counts a row both answers hid once", () => {

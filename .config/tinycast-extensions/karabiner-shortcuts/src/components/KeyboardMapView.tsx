@@ -2,7 +2,7 @@ import { Icon, List } from "@raycast/api";
 import { useMemo } from "react";
 import { sortModifiers } from "../lib/format";
 import { parseModifier } from "../lib/keys";
-import { keymapMarkdown, setTitle, usageBySet, usageCounts } from "../lib/keymap";
+import { keymapMarkdown, setTitle, usageBySet } from "../lib/keymap";
 import type { ModifierKind, ModifierSet, SetUsage } from "../lib/types";
 import { useOnTop } from "../hooks/store";
 import { useModel } from "../hooks/useModel";
@@ -39,25 +39,22 @@ export function KeyboardMapView(props: { firstSetId?: string }) {
         <List.EmptyView icon={Icon.Keyboard} title="No modifier combinations" description={model.path} />
       )}
       {model &&
-        usages.map((usage) => {
-          const counts = usageCounts(usage, model.layout);
-          return (
-            <List.Item
-              key={usage.set.id}
-              id={`set:${usage.set.id}`}
-              icon={iconImage(
-                usage.set.layer
-                  ? { kind: "icon", name: "Layers" }
-                  : { kind: "icon", name: "Circle", ...(usage.set.color ? { tint: usage.set.color } : {}) },
-              )}
-              title={setTitle(usage.set, model)}
-              keywords={setKeywords(usage.set, model.hyper?.name)}
-              accessories={[{ text: `${counts.used} used` }, { tag: `${counts.free} free` }]}
-              detail={onTop ? <List.Item.Detail markdown={keymapMarkdown(usage, model)} /> : undefined}
-              actions={onTop ? <SetActions usage={usage} reload={reload} /> : undefined}
-            />
-          );
-        })}
+        usages.map((usage) => (
+          <List.Item
+            key={usage.set.id}
+            id={`set:${usage.set.id}`}
+            icon={iconImage(
+              usage.set.layer
+                ? { kind: "icon", name: "Layers" }
+                : { kind: "icon", name: "Circle", ...(usage.set.color ? { tint: usage.set.color } : {}) },
+            )}
+            title={setTitle(usage.set, model)}
+            keywords={setKeywords(usage.set, model.hyper?.name)}
+            accessories={[{ tag: `${usage.free.length} free` }]}
+            detail={onTop ? <List.Item.Detail markdown={keymapMarkdown(usage, model)} /> : undefined}
+            actions={onTop ? <SetActions usage={usage} reload={reload} /> : undefined}
+          />
+        ))}
     </List>
   );
 }

@@ -259,8 +259,7 @@ function variableKey(name: unknown, value: unknown, key: string): string {
  * and, when earlier bindings take every press it has, the id of the first of them in `shadowedBy`.
  */
 export function extractBindings(profile: Profile, ctx: ExtractContext): Extraction {
-  const rawRules = profile.complex_modifications?.rules;
-  const rules = normalizeRules(rawRules);
+  const rules = normalizeRules(profile.complex_modifications?.rules);
   const parameters = numbersOf(profile.complex_modifications?.parameters);
   const layers = detectLayers(rules);
   const layerByVariable = new Map(layers.map((layer) => [layer.variable, layer]));
@@ -286,8 +285,6 @@ export function extractBindings(profile: Profile, ctx: ExtractContext): Extracti
       return;
     }
     const ruleName = ruleTitle(rule, ruleIndex);
-    // normalizeRules keeps every index, so the raw rule holds each manipulator at the same place.
-    const originals = rawRules?.[ruleIndex]?.manipulators ?? [];
     (rule.manipulators ?? []).forEach((m, manipulatorIndex) => {
       counts.manipulators++;
       const id = manipulatorId({ ruleIndex, manipulatorIndex });
@@ -307,7 +304,7 @@ export function extractBindings(profile: Profile, ctx: ExtractContext): Extracti
         counts.layerTriggers++;
         return;
       }
-      const place = { id, ruleIndex, manipulatorIndex, ruleName, original: originals[manipulatorIndex] };
+      const place = { id, ruleIndex, manipulatorIndex, ruleName };
       drafts.push(ruleDraft(m, place, layerByVariable, trigger, ctx));
     });
   });
@@ -428,13 +425,12 @@ function cleanConditions(value: unknown): Condition[] {
 /** A binding before its modifier set and trigger plans are worked out. */
 type Draft = Omit<Binding, "setId" | "run" | "shadowedBy">;
 
-/** Where a manipulator sits, and the object karabiner.json has there. */
+/** Where a manipulator sits. */
 interface Place {
   id: string;
   ruleIndex: number;
   manipulatorIndex: number;
   ruleName: string;
-  original: Manipulator;
 }
 
 function ruleDraft(
@@ -844,7 +840,6 @@ function extraDraft(
     conditions: [],
     contexts: [[]],
     manipulator,
-    original: manipulator,
     action: actionText(events),
     actionSig: actionSignature(events),
   };

@@ -1,4 +1,4 @@
-import { describeCommand } from "./describe";
+import { commandSummary } from "./describe";
 import { shellCommands } from "./events";
 import {
   bundleRegexApp,
@@ -17,15 +17,12 @@ import { glyphNames, shortTitle, splitEmojiLabel } from "./text";
 import { appRequirement } from "./trigger/safety";
 import {
   bindingRow,
-  bindingsOnKeys,
-  countText,
   entryRow,
   familyEntry,
   filterPredicate,
   filterTitle,
   keyAnswerOrder,
   keyboardOrder,
-  maxElsewhere,
   memberRow,
 } from "./view";
 import type {
@@ -38,7 +35,6 @@ import type {
   Family,
   Filter,
   FormatContext,
-  FreeWhere,
   Layer,
   Member,
   Model,
@@ -214,15 +210,14 @@ export function buildIndex(model: Model, apps: AppIndex): SearchIndex {
 /**
  * The result sections for a query, in order: the families whose copied shortcut the query is, the
  * combo answer (the bindings Karabiner runs, the layer whose trigger it is, or a Free row; then the
- * bindings an earlier one or a trigger takes the press from, and Same key elsewhere), the
- * modifiers-only answer (that set's bindings in keyboard order and its free keys), the key answer
- * (every binding on the key, and the layer it turns on), the mixed answer (omitted when empty), Best
- * Matches (at most 50 rows, the total in the subtitle), partial matches when nothing else was found,
- * and a `more` row when the filter hid text matches. A layer press nothing is bound to comes after
- * Best Matches when those hold a binding of that layer. Combo, key and modifiers-only answers ignore
- * the filter, since whether a key is free doesn't depend on it. A row appears only in the first
- * section that has it, and a section counts and caps only the rows it shows. `apps` names the apps
- * of conditions.
+ * bindings an earlier one or a trigger takes the press from), the modifiers-only answer (that set's
+ * bindings in keyboard order and its free keys), the key answer (every binding on the key, and the
+ * layer it turns on), the mixed answer (omitted when empty), Best Matches (at most 50 rows, saying so
+ * in the subtitle when there are more), partial matches when nothing else was found, and a `more`
+ * row when the filter hid text matches. A layer press nothing is bound to comes after Best Matches
+ * when those hold a binding of that layer. Combo, key and modifiers-only answers ignore the filter,
+ * since whether a key is free doesn't depend on it. A row appears only in the first section that has
+ * it, and a section caps only the rows it shows. `apps` names the apps of conditions.
  */
 export function search(
   model: Model,
@@ -247,9 +242,8 @@ export function search(
   const combo = q.combo;
   let answer: ViewSection | undefined;
   let shadowed: ViewSection | undefined;
-  let elsewhere: Binding[] = [];
   if (combo && (q.kind === "combo" || q.kind === "chord" || (q.kind === "layer" && combo.key !== undefined))) {
-    ({ answer, shadowed, elsewhere } = comboAnswer(model, combo, apps));
+    ({ answer, shadowed } = comboAnswer(model, combo, apps));
   } else if (combo && (q.kind === "mods" || q.kind === "layer")) {
     answer = setAnswer(model, combo);
   } else if (combo && q.kind === "key") {
@@ -258,9 +252,6 @@ export function search(
   const addAnswer = () => {
     answered = add(answer) || answered;
     add(shadowed);
-    // Same key elsewhere is assembled only now, without the rows shown above it, so that its count
-    // and its cap hold when the answer or Best Matches already shows some of its bindings.
-    add(sameKeySection(model, elsewhere, shown));
   };
   // A layer press nothing is bound to waits for Best Matches, which decide whether it goes first.
   const freeLayerKey =
@@ -296,8 +287,8 @@ export function search(
   const deferred = freeLayerKey !== undefined && best.some((row) => rowInLayer(row, freeLayerKey));
   if (freeLayerKey !== undefined && !deferred) {
     addAnswer();
-    // The answer's rows are shown now, so Best Matches is assembled again without them: its count,
-    // its five member rows per family and its family rows have to be those of the rows it shows.
+    // The answer's rows are shown now, so Best Matches is assembled again without them: its cap, its
+    // five member rows per family and its family rows have to be those of the rows it shows.
     best = assembleRows(model, ranked, passes, shown);
   }
   let last = textSection("best", "Best Matches", best);
@@ -367,14 +358,9 @@ function familyComboAnswer(model: Model, raw: string): ViewSection | undefined {
  * The combo answer: the bindings Karabiner runs for the combo, in rule order, and the layers whose
  * trigger it is; a Free row when it reaches neither, or when it reaches only bindings that work
  * under some conditions, saying where it is free. Then the bindings it matches that never run for
- * it, because an earlier binding or a layer's trigger takes the press, and the other bindings on
- * the same key, for sameKeySection.
+ * it, because an earlier binding or a layer's trigger takes the press.
  */
-function comboAnswer(
-  model: Model,
-  combo: ComboQuery,
-  apps: AppIndex,
-): { answer: ViewSection; shadowed?: ViewSection; elsewhere: Binding[] } {
+function comboAnswer(model: Model, combo: ComboQuery, apps: AppIndex): { answer: ViewSection; shadowed?: ViewSection } {
   const { applied, overridden, layers } = comboMatches(combo, model);
   const rows: Row[] = [
     ...applied.map((binding) => bindingRow(model, binding)),
@@ -397,29 +383,13 @@ function comboAnswer(
           rows: overridden.map((binding) => bindingRow(model, binding)),
         }
       : undefined;
-
-  const reached = new Set([...applied, ...overridden]);
-  const codes = combo.chord ?? (combo.key !== undefined ? [combo.key] : []);
-  return { answer, shadowed, elsewhere: bindingsOnKeys(model, codes, (binding) => reached.has(binding)) };
-}
-
-/** Same key elsewhere: at most 8 of the other bindings on the combo's key that no section above shows. */
-function sameKeySection(model: Model, bindings: Binding[], shown: Set<string>): ViewSection | undefined {
-  const rows = bindings.map((binding) => bindingRow(model, binding)).filter((row) => !shown.has(row.id));
-  if (rows.length === 0) return undefined;
-  const listed = rows.slice(0, maxElsewhere);
-  return {
-    id: "same-key",
-    title: "Same key elsewhere",
-    subtitle: listed.length < rows.length ? `${listed.length} of ${rows.length}` : `${rows.length}`,
-    rows: listed,
-  };
+  return { answer, shadowed };
 }
 
 /**
- * Where a combo is still free when the bindings it reaches work only under conditions, read from
- * the conditions of every context (a context holds when all its conditions do, the combo is taken
- * when any context holds):
+ * Where a combo is still free when the bindings it reaches work only under conditions, as the text
+ * after "is free" ("outside UTM"), read from the conditions of every context (a context holds when
+ * all its conditions do, the combo is taken when any context holds):
  * - only `frontmost_application_if`: free outside the apps they name;
  * - only `frontmost_application_unless`: free only in the apps every context excludes;
  * - one variable condition per context, all on one variable: free while it has none of the values
@@ -427,13 +397,13 @@ function sameKeySection(model: Model, bindings: Binding[], shown: Set<string>): 
  * Undefined when some context has no condition, mixes kinds or names devices or input sources, or
  * when the contexts together cover every case (a variable_if binding and its variable_unless twin).
  */
-function freeWhere(bindings: Binding[], apps: AppIndex): FreeWhere | undefined {
+function freeWhere(bindings: Binding[], apps: AppIndex): string | undefined {
   const contexts = bindings.flatMap((binding) => binding.contexts);
   if (contexts.length === 0 || contexts.some((conditions) => conditions.length === 0)) return undefined;
   const types = new Set(contexts.flat().map((condition) => condition.type));
   if (types.size === 1 && types.has("frontmost_application_if")) {
     const name = appRequirement(contexts, apps)?.name;
-    return name ? { free: `outside ${name}`, taken: `in ${name}` } : undefined;
+    return name ? `outside ${name}` : undefined;
   }
   if (types.size === 1 && types.has("frontmost_application_unless")) return freeOnlyIn(contexts, apps);
   if ([...types].every((type) => type === "variable_if" || type === "variable_unless")) return freeWhile(contexts);
@@ -444,7 +414,7 @@ function freeWhere(bindings: Binding[], apps: AppIndex): FreeWhere | undefined {
  * Where `frontmost_application_unless` contexts leave a combo free: each context works outside the
  * apps its conditions name, so the combo is free only in the apps every context names.
  */
-function freeOnlyIn(contexts: Condition[][], apps: AppIndex): FreeWhere | undefined {
+function freeOnlyIn(contexts: Condition[][], apps: AppIndex): string | undefined {
   const named = contexts.map(
     (conditions) =>
       new Set(
@@ -458,8 +428,7 @@ function freeOnlyIn(contexts: Condition[][], apps: AppIndex): FreeWhere | undefi
       ? pathNameOfRegex(regex)
       : bundleRegexApp(regex, apps).name,
   );
-  const list = listShort([...new Set(names)]);
-  return { free: `only in ${list}`, taken: `everywhere but in ${list}` };
+  return `only in ${listShort([...new Set(names)])}`;
 }
 
 /**
@@ -467,19 +436,17 @@ function freeOnlyIn(contexts: Condition[][], apps: AppIndex): FreeWhere | undefi
  * the values `variable_if` needs, or has the one value every `variable_unless` excludes. Mixed or
  * several `_unless` values together hold for every value, so nothing is free then.
  */
-function freeWhile(contexts: Condition[][]): FreeWhere | undefined {
+function freeWhile(contexts: Condition[][]): string | undefined {
   if (contexts.some((conditions) => conditions.length !== 1)) return undefined;
   const conditions = contexts.map((context) => context[0]);
   const name = String(conditions[0].name);
   if (conditions.some((condition) => String(condition.name) !== name)) return undefined;
   const values = [...new Set(conditions.map((condition) => JSON.stringify(condition.value) ?? "null"))];
   if (conditions.every((condition) => condition.type === "variable_if")) {
-    return values.length === 1
-      ? { free: `while ${name} ≠ ${values[0]}`, taken: `while ${name} = ${values[0]}` }
-      : { free: `while ${name} is none of ${values.join(", ")}`, taken: `while ${name} is ${values.join(" or ")}` };
+    return values.length === 1 ? `while ${name} ≠ ${values[0]}` : `while ${name} is none of ${values.join(", ")}`;
   }
   if (conditions.every((condition) => condition.type === "variable_unless") && values.length === 1) {
-    return { free: `while ${name} = ${values[0]}`, taken: `while ${name} ≠ ${values[0]}` };
+    return `while ${name} = ${values[0]}`;
   }
   return undefined;
 }
@@ -514,7 +481,7 @@ function setAnswer(model: Model, combo: ComboQuery): ViewSection {
   const keys = free.filter((label) => others.every((list) => list.includes(label)));
   const setId = sets[0].id;
   if (keys.length > 0) rows.push({ kind: "free-keys", id: `free-keys:${setId}`, setId, keys });
-  return { id: "mods", title: combo.canonical, subtitle: countText(bindings.length, "shortcut"), rows };
+  return { id: "mods", title: combo.canonical, rows };
 }
 
 /**
@@ -529,7 +496,7 @@ function keyAnswer(model: Model, combo: ComboQuery): ViewSection {
   for (const layer of model.layers) {
     if (layer.keys.includes(code) && layer.takenBy === undefined) rows.push(...layerRows(model, layer));
   }
-  return { id: "key", title: `Key ${combo.canonical}`, subtitle: countText(bindings.length, "shortcut"), rows };
+  return { id: "key", title: `Key ${combo.canonical}`, rows };
 }
 
 /**
@@ -852,13 +819,14 @@ function assembleRows(model: Model, matches: UnitMatch[], allow: (b: Binding) =>
   return rows;
 }
 
+/** A text section of at most maxTextRows rows; when it matched more, its subtitle asks for a narrower query. */
 function textSection(id: string, title: string, rows: Row[]): ViewSection | undefined {
   if (rows.length === 0) return undefined;
-  const subtitle =
-    rows.length > maxTextRows
-      ? `Showing ${maxTextRows} of ${rows.length}: type more to narrow it down`
-      : `${rows.length}`;
-  return { id, title, subtitle, rows: rows.slice(0, maxTextRows) };
+  const section: ViewSection = { id, title, rows: rows.slice(0, maxTextRows) };
+  if (rows.length > maxTextRows) {
+    section.subtitle = `Showing ${maxTextRows} of ${rows.length}: type more to narrow it down`;
+  }
+  return section;
 }
 
 /** Adds the rows the unfiltered search finds that the filtered one doesn't and no section shows. */
@@ -915,9 +883,9 @@ function aliasText(binding: Binding, text: TitleParts, apps: AppIndex): string {
   ].join(" ");
 }
 
-/** Every output as text (shell commands verbatim) with the summaries describeCommand gives the commands. */
+/** Every output as text (shell commands verbatim) with the summaries commandSummary gives the commands. */
 function commandText(binding: Binding, apps: AppIndex): string {
-  const summaries = shellCommands(binding.manipulator).map((command) => describeCommand(command, apps).summary ?? "");
+  const summaries = shellCommands(binding.manipulator).map((command) => commandSummary(command, apps) ?? "");
   return [binding.action, ...summaries].join(" ");
 }
 

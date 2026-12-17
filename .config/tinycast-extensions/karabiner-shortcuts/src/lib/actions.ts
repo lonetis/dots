@@ -36,11 +36,8 @@ export type ActionId =
   | "keyboardMap"
   | "showInSection"
   | "reload"
-  | "copyDescription"
-  | "copyManipulator"
   | "openTriggerLog"
   | "openPreferences"
-  | "copyFrom"
   | "copyFreeKeys"
   | "showKeyboardMap"
   | "showLayer"
@@ -96,11 +93,8 @@ export const actions: Readonly<Record<ActionId, ActionSpec>> = {
   keyboardMap: { id: "keyboardMap", title: "Show Keyboard Map", shortcut: { modifiers: ["cmd"], key: "g" } },
   showInSection: { id: "showInSection", title: "Show in Section", shortcut: { modifiers: ["cmd"], key: "l" } },
   reload: { id: "reload", title: "Reload karabiner.json", shortcut: { modifiers: ["cmd"], key: "r" } },
-  copyDescription: { id: "copyDescription", title: "Copy Description" },
-  copyManipulator: { id: "copyManipulator", title: "Copy Manipulator JSON" },
   openTriggerLog: { id: "openTriggerLog", title: "Open Trigger Log" },
   openPreferences: { id: "openPreferences", title: "Open Extension Preferences" },
-  copyFrom: { id: "copyFrom", title: "Copy Karabiner JSON", shortcut: { modifiers: ["cmd", "shift"], key: "." } },
   copyFreeKeys: { id: "copyFreeKeys", title: "Copy Free Keys", shortcut: { modifiers: ["opt", "cmd"], key: "c" } },
   showKeyboardMap: { id: "showKeyboardMap", title: "Show Keyboard Map" },
   showLayer: { id: "showLayer", title: "Show Layer" },
@@ -138,20 +132,20 @@ const definitions: Readonly<Record<PanelKind, readonly (readonly (ActionId | Slo
       "triggerDelayed",
     ],
     ["toggleDetail", "copyShortcut", "copyCommand", "keyboardMap", "showInSection", "reload"],
-    ["copyDescription", "copyManipulator", "openTriggerLog", "openPreferences"],
+    ["openTriggerLog", "openPreferences"],
   ],
   // The concrete panel where picking is the point: ↵ triggers, and there is no filter for Show in Section.
   picker: [
     [at(enter, "trigger"), at(cmdEnter, "second"), "triggerTwice", "triggerDelayed"],
     ["toggleDetail", "copyShortcut", "copyCommand", "keyboardMap", "reload"],
-    ["copyDescription", "copyManipulator", "openTriggerLog", "openPreferences"],
+    ["openTriggerLog", "openPreferences"],
   ],
   family: [
     [at(enter, "choose"), at(cmdEnter, "triggerLast")],
     ["toggleDetail", "copyShortcut", "copyCommand", "keyboardMap", "showInSection", "reload"],
-    ["copyDescription", "openPreferences"],
+    ["openPreferences"],
   ],
-  free: [[at(enter, "showDetails"), "copyShortcut", "copyFrom", "keyboardMap", "toggleDetail", "reload"]],
+  free: [[at(enter, "showDetails"), "copyShortcut", "keyboardMap", "toggleDetail", "reload"]],
   freeKeys: [[at(enter, "showKeyboardMap"), "copyFreeKeys", "toggleDetail", "reload"]],
   // A layer without bindings has no section to show, so ↵ shows its details instead.
   layer: [[at(enter, "showLayer", "showDetails"), "toggleDetail", "reload"]],

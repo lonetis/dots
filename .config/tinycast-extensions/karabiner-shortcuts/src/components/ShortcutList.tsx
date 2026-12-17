@@ -49,8 +49,8 @@ export function ShortcutList(props: { initialSet?: string }) {
   const index = useMemo(() => (model ? buildIndex(model, launch.apps) : undefined), [model, launch.apps]);
   const filter: Filter = useMemo(() => (model ? parseFilter(rawFilter, model) : { kind: "all" }), [model, rawFilter]);
   const dropdown = useMemo(() => (model && ctx ? dropdownModel(model, ctx) : []), [model, ctx]);
-  // Looks and details depend on the apps (icons), the front app (In front, Only in) and the last values (⌘↵ hints).
-  const cache = useMemo(newRowCache, [model, launch, stored.lastValues]);
+  // Looks and details depend on the apps (icons) and the front app (Only in).
+  const cache = useMemo(newRowCache, [model, launch]);
   const searching = query.trim() !== "";
 
   const sections: ViewSection[] = useMemo(() => {

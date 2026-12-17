@@ -1,6 +1,6 @@
 import { foldHypers, setColor } from "./format";
 import { sectionIcon } from "./icons";
-import { keyRank, setUsage, triggerCodes } from "./keymap";
+import { keyRank, setUsage } from "./keymap";
 import { pluralize, shortTitle } from "./text";
 import { appRequirement, checkFront } from "./trigger/safety";
 import { tinycastBundleId } from "./trigger/script";
@@ -42,10 +42,7 @@ export const frontRowPrefix = "front:";
 /** In front lists at most this many rows: it is a shortcut to the app's bindings, not their list. */
 const maxInFront = 6;
 
-/** Same key elsewhere lists at most this many bindings. */
-export const maxElsewhere = 8;
-
-const statusIds: readonly StatusFilter[] = ["conditional", "untriggerable", "shadowed"];
+const statusIds: readonly StatusFilter[] = ["conditional", "shadowed"];
 
 const keyboardIcon: IconSpec = { kind: "icon", name: "Keyboard" };
 const layersIcon: IconSpec = { kind: "icon", name: "Layers" };
@@ -180,12 +177,10 @@ export function filterPredicate(filter: Filter, model: Model): (b: Binding) => b
  * The filter dropdown: All Shortcuts; Categories, one item per section in list order with an
  * "All <Area>" item before the first section of each area that has two or more; Modifiers, the sets
  * in keyboard-map order with a circle in their tag color (layers get the Layers icon); Status, only
- * the statuses some binding has. Every title ends in its binding count.
+ * the statuses some binding has.
  */
 export function dropdownModel(model: Model, ctx: FormatContext): DropdownSection[] {
-  const dropdown: DropdownSection[] = [
-    { items: [{ value: "all", title: `All Shortcuts · ${model.bindings.length}`, icon: keyboardIcon }] },
-  ];
+  const dropdown: DropdownSection[] = [{ items: [{ value: "all", title: "All Shortcuts", icon: keyboardIcon }] }];
 
   const categories: DropdownItem[] = [];
   const seenAreas = new Set<string>();
@@ -194,35 +189,25 @@ export function dropdownModel(model: Model, ctx: FormatContext): DropdownSection
       seenAreas.add(section.areaId);
       const area = model.sections.filter((other) => other.areaId === section.areaId);
       if (area.length >= 2) {
-        const count = area.reduce((sum, other) => sum + other.bindingCount, 0);
-        categories.push({
-          value: `area:${section.areaId}`,
-          title: `All ${section.area} · ${count}`,
-          icon: areaIcon(area),
-        });
+        categories.push({ value: `area:${section.areaId}`, title: `All ${section.area}`, icon: areaIcon(area) });
       }
     }
-    categories.push({
-      value: `section:${section.id}`,
-      title: `${section.title} · ${section.bindingCount}`,
-      icon: sectionIcon(section),
-    });
+    categories.push({ value: `section:${section.id}`, title: section.title, icon: sectionIcon(section) });
   }
   if (categories.length > 0) dropdown.push({ title: "Categories", items: categories });
 
   const modifiers = model.sets.map((set): DropdownItem => {
     const color = setColor(set.id, ctx);
     const icon: IconSpec = set.layer ? layersIcon : { kind: "icon", name: "Circle", ...(color ? { tint: color } : {}) };
-    return { value: `set:${set.id}`, title: `${set.label} · ${set.count}`, icon };
+    return { value: `set:${set.id}`, title: set.label, icon };
   });
   if (modifiers.length > 0) dropdown.push({ title: "Modifiers", items: modifiers });
 
-  const status = statusIds.flatMap((id): DropdownItem[] => {
-    const count = model.bindings.filter(statusPredicate(id)).length;
-    return count > 0
-      ? [{ value: `status:${id}`, title: `${statusTitle(id, model)} · ${count}`, icon: statusIcons[id] }]
-      : [];
-  });
+  const status = statusIds.flatMap((id): DropdownItem[] =>
+    model.bindings.some(statusPredicate(id))
+      ? [{ value: `status:${id}`, title: statusTitle(id, model), icon: statusIcons[id] }]
+      : [],
+  );
   if (status.length > 0) dropdown.push({ title: "Status", items: status });
   return dropdown;
 }
@@ -250,7 +235,7 @@ export function browseSections(model: Model, filter: Filter, launch: LaunchInfo)
     for (const section of model.sections) {
       if (valid.kind === "area" && section.areaId !== valid.id) continue;
       const rows = (index.entriesOf.get(section.id) ?? []).map(entryRow);
-      if (rows.length > 0) sections.push(viewSection(section, rows, section.bindingCount));
+      if (rows.length > 0) sections.push(viewSection(section, rows));
     }
     return sections;
   }
@@ -263,7 +248,7 @@ export function browseSections(model: Model, filter: Filter, launch: LaunchInfo)
         .filter((member) => passes(member.binding))
         .map((member) => memberRow(model, entry.family, member));
     });
-    if (rows.length > 0) sections.push(viewSection(section, rows, rows.length));
+    if (rows.length > 0) sections.push(viewSection(section, rows));
   }
   return sections;
 }
@@ -271,7 +256,7 @@ export function browseSections(model: Model, filter: Filter, launch: LaunchInfo)
 /**
  * The list the keyboard map's Show These Shortcuts pushes: one section of the set's bindings with
  * families expanded, in keyboard order (number row, top, home, bottom, then the keys outside the
- * block), titled "Hyper ⌥ · 41 shortcuts · 7 free", and a final Free keys row when any key is free.
+ * block), titled with the set ("Hyper ⌥"), and a final Free keys row when any key is free.
  */
 export function setSections(model: Model, setId: string): ViewSection[] {
   const set = model.sets.find((candidate) => candidate.id === setId);
@@ -280,43 +265,18 @@ export function setSections(model: Model, setId: string): ViewSection[] {
   const rows: Row[] = bindings.map((binding) => bindingRow(model, binding));
   const free = setUsage(model, set).free;
   if (free.length > 0) rows.push({ kind: "free-keys", id: `free-keys:${setId}`, setId, keys: free });
-  const title = `${set.label} · ${countText(bindings.length, "shortcut")} · ${free.length} free`;
-  return [{ id: `set:${setId}`, title, rows }];
+  return [{ id: `set:${setId}`, title: set.label, rows }];
 }
 
 /**
- * The search field's placeholder: what can be typed under All ("Search 296 shortcuts: what they
- * do, apps, or keys like “hyper f”"), else the filter's name ("Search OmniWM › App management…").
+ * The search field's placeholder: what can be typed under All ("Search shortcuts: what they do, an
+ * app, or keys like “hyper f”"), else the filter's name ("Search OmniWM › App management…").
  */
 export function searchPlaceholder(model: Model, filter: Filter): string {
   const valid = parseFilter(filterValue(filter), model);
   if (valid.kind !== "all") return `Search ${filterTitle(valid, model)}…`;
   const example = model.hyper ? `${model.hyper.name.toLowerCase()} f` : "cmd f";
-  return `Search ${countText(model.bindings.length, "shortcut")}: what they do, apps, or keys like “${example}”`;
-}
-
-/**
- * Up to `limit` other bindings on the same trigger key under other modifiers or layers, for the
- * detail pane, as bindingsOnKeys lists them.
- */
-export function sameKeyElsewhere(model: Model, binding: Binding, limit: number): Binding[] {
-  const skip = (other: Binding) => other.id === binding.id || other.setId === binding.setId;
-  return bindingsOnKeys(model, triggerCodes(binding), skip).slice(0, limit);
-}
-
-/**
- * The bindings on any of these key codes but those `skip` names, for the Same key elsewhere lists.
- * Shadowed bindings are left out, since Karabiner never runs them. They come in the order of a key
- * answer: fewer modifiers first (Hyper counts as one, layers last), then section order.
- */
-export function bindingsOnKeys(model: Model, codes: string[], skip: (binding: Binding) => boolean): Binding[] {
-  const found = new Set<Binding>();
-  for (const code of codes) {
-    for (const binding of model.byKey.get(code) ?? []) {
-      if (binding.shadowedBy === undefined && !skip(binding)) found.add(binding);
-    }
-  }
-  return [...found].sort(keyAnswerOrder(model));
+  return `Search shortcuts: what they do, an app, or keys like “${example}”`;
 }
 
 /**
@@ -412,12 +372,7 @@ function inFrontSection(model: Model, launch: LaunchInfo): ViewSection | undefin
     const row = bindingRow(model, binding);
     return { ...row, id: `${frontRowPrefix}${row.id}` };
   });
-  return {
-    id: inFrontSectionId,
-    title: `${front.name} (in front)`,
-    subtitle: countText(matching.length, "shortcut"),
-    rows,
-  };
+  return { id: inFrontSectionId, title: `${front.name} (in front)`, rows };
 }
 
 function isTinycast(front: FrontApp): boolean {
@@ -447,8 +402,8 @@ function memberIsApp(model: Model, binding: Binding, front: FrontApp, app: AppIn
 // Helpers
 // ---------------------------------------------------------------------------------------------
 
-function viewSection(section: Section, rows: Row[], count: number): ViewSection {
-  return { id: section.id, title: section.title, subtitle: countText(count, "shortcut"), rows };
+function viewSection(section: Section, rows: Row[]): ViewSection {
+  return { id: section.id, title: section.title, rows };
 }
 
 function isStatus(id: string): id is StatusFilter {
@@ -459,8 +414,6 @@ function statusPredicate(id: StatusFilter): (b: Binding) => boolean {
   switch (id) {
     case "conditional":
       return (b) => b.conditions.length > 0;
-    case "untriggerable":
-      return (b) => !b.run.ok;
     case "shadowed":
       return (b) => b.shadowedBy !== undefined;
   }
@@ -471,7 +424,6 @@ function statusPredicate(id: StatusFilter): (b: Binding) => boolean {
  * "Conditional" once other conditions (a variable, a device) are among them.
  */
 function statusTitle(id: StatusFilter, model: Model): string {
-  if (id === "untriggerable") return "Can't be triggered";
   if (id === "shadowed") return "Shadowed";
   const conditional = model.bindings.filter(statusPredicate("conditional"));
   const appOnly = conditional.every((binding) =>
@@ -482,7 +434,6 @@ function statusTitle(id: StatusFilter, model: Model): string {
 
 const statusIcons: Record<StatusFilter, IconSpec> = {
   conditional: { kind: "icon", name: "AppWindow" },
-  untriggerable: { kind: "icon", name: "MinusCircle", tint: "secondary" },
   shadowed: { kind: "icon", name: "Warning", tint: "red" },
 };
 

@@ -104,7 +104,6 @@ function binding(m: Manipulator, overrides: Partial<Binding> = {}): Binding {
     action: "",
     actionSig: "",
     run: triggerability(m),
-    original: m,
     ...overrides,
   };
 }

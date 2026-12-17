@@ -83,13 +83,13 @@ export function splitRuleName(name: string): { area?: string; topic: string } {
  */
 export function deriveSections(input: SectionInput): SectionLayout {
   const byRule = new Map<number, Binding[]>();
-  let fnCount = 0;
-  let simpleCount = 0;
+  let hasFn = false;
+  let hasSimple = false;
   for (const binding of input.bindings) {
     if (binding.source === "fn_function_keys") {
-      fnCount++;
+      hasFn = true;
     } else if (binding.source === "simple_modifications") {
-      simpleCount++;
+      hasSimple = true;
     } else {
       const list = byRule.get(binding.ruleIndex);
       if (list) list.push(binding);
@@ -111,7 +111,7 @@ export function deriveSections(input: SectionInput): SectionLayout {
     const rows = input.rowsPerRule.get(ruleIndex) ?? bindings.length;
 
     if (layer) {
-      const section = layerSection(ruleIndex, layer, split, bindings.length, ctx);
+      const section = layerSection(ruleIndex, layer, split, ctx);
       // Two rules of one layer without separators would both be titled after the layer's variable.
       if (sections.some((other) => other.title === section.title)) {
         section.title = `${capitalize(name)} · hold ${layerKeysTitle(layer, ctx)}`;
@@ -127,7 +127,6 @@ export function deriveSections(input: SectionInput): SectionLayout {
         title: `${area} › ${capitalize(split.topic)}`,
         kind: "rule",
         ruleIndexes: [ruleIndex],
-        bindingCount: bindings.length,
       });
     } else if (rows <= maxPooledRows) {
       if (!general) {
@@ -135,7 +134,6 @@ export function deriveSections(input: SectionInput): SectionLayout {
         sections.push(general);
       }
       general.ruleIndexes.push(ruleIndex);
-      general.bindingCount += bindings.length;
       sectionOfRule.set(ruleIndex, general.id);
       continue;
     } else {
@@ -146,16 +144,13 @@ export function deriveSections(input: SectionInput): SectionLayout {
         title: capitalize(name),
         kind: "rule",
         ruleIndexes: [ruleIndex],
-        bindingCount: bindings.length,
       });
     }
     sectionOfRule.set(ruleIndex, sections[sections.length - 1].id);
   }
 
-  if (fnCount > 0) sections.push({ ...syntheticSection(fnSectionId, fnArea, "fn"), bindingCount: fnCount });
-  if (simpleCount > 0) {
-    sections.push({ ...syntheticSection(simpleSectionId, simpleArea, "simple"), bindingCount: simpleCount });
-  }
+  if (hasFn) sections.push(syntheticSection(fnSectionId, fnArea, "fn"));
+  if (hasSimple) sections.push(syntheticSection(simpleSectionId, simpleArea, "simple"));
   return { sections, sectionOfRule };
 }
 
@@ -238,7 +233,6 @@ function layerSection(
   ruleIndex: number,
   layer: Layer,
   split: { area?: string; topic: string },
-  bindingCount: number,
   ctx: FormatContext,
 ): Section {
   // Without a separator the rule name may say anything; the layer's variable names the layer.
@@ -250,7 +244,6 @@ function layerSection(
     kind: "layer",
     ruleIndexes: [ruleIndex],
     layer,
-    bindingCount,
   };
 }
 
@@ -262,7 +255,6 @@ function syntheticSection(id: string, area: string, kind: Section["kind"]): Sect
     title: area,
     kind,
     ruleIndexes: [],
-    bindingCount: 0,
   };
 }
 

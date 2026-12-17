@@ -10,7 +10,6 @@ import {
   formatContextOf,
   keyEventText,
   layerLabel,
-  optionalText,
   setColor,
   setIdOf,
   setLabel,
@@ -469,7 +468,6 @@ describe("shadowingTrigger", () => {
       kind: "layer",
       ruleIndexes: [0],
       layer: layerM,
-      bindingCount: 1,
     };
     expect(shadowingTrigger({ shadowedBy: "r0.m0" }, { layers: [layerM], sections: [section] })).toBe(
       "the Layer-m layer's trigger",
@@ -478,17 +476,6 @@ describe("shadowingTrigger", () => {
     expect(shadowingTrigger({ shadowedBy: "r0.m0" }, { layers: [layerM], sections: [] })).toBe(
       "the Layer m layer's trigger",
     );
-  });
-});
-
-describe("optionalText", () => {
-  it("describes optional modifiers", () => {
-    expect(
-      optionalText(key("caps_lock", [], undefined, ["left_command", "left_option", "left_control", "left_shift"])),
-    ).toBe("also with ⌃⌥⇧⌘");
-    expect(optionalText(key("grave_accent_and_tilde", [], undefined, ["shift"]))).toBe("also with ⇧");
-    expect(optionalText(key("1", [], "symbols", ["any"]))).toBe("any modifiers may be held");
-    expect(optionalText(key("1"))).toBeUndefined();
   });
 });
 
@@ -544,13 +531,14 @@ describe("familyComboParts", () => {
 });
 
 describe("valuePreview", () => {
-  it("compresses values that are the keys, with the variants", () => {
+  it("compresses values that are the keys, without saying which variants differ", () => {
     const summon = fixtureFamily("omniwm: workspace management", /^(?:show|switch to) workspace (\S+) /, {
       keyRelation: "identical",
       variants: /^switch to/,
     });
     expect(summon.members).toHaveLength(39);
-    expect(valuePreview(summon, ctx)).toBe("1–9, 0, A–Z, Ä, Ö, Ü · 7, 8, 9 differ");
+    expect(summon.members.filter((member) => member.variant).map((member) => member.value)).toEqual(["7", "8", "9"]);
+    expect(valuePreview(summon, ctx)).toBe("1–9, 0, A–Z, Ä, Ö, Ü");
 
     const send = fixtureFamily("omniwm: workspace management", /^send the focused window to workspace (\S+) /, {
       keyRelation: "identical",
@@ -561,7 +549,7 @@ describe("valuePreview", () => {
       keyRelation: "identical",
       variants: /pinned/,
     });
-    expect(valuePreview(switches, ctx)).toBe("1–9, 0, H, J, Q · 7, 8, 9 differ");
+    expect(valuePreview(switches, ctx)).toBe("1–9, 0, H, J, Q");
   });
 
   it("adds the exceptions when most values are the keys", () => {

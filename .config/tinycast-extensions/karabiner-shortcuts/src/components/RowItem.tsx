@@ -1,13 +1,12 @@
 import { Color, Icon, List, type Image } from "@raycast/api";
 import { rowDetail } from "../lib/detail";
-import { outputLists } from "../lib/events";
 import {
   comboParts,
   conditionText,
   familyComboParts,
   setLabel,
   shadowedPress,
-  shadowingTrigger,
+  shadowerTitle,
   valuePreview,
 } from "../lib/format";
 import { bindingIcon, memberRowIcon } from "../lib/icons";
@@ -33,7 +32,7 @@ export interface RowLook {
   /** The subtitle while browsing and while searching; search rows say which section they come from. */
   browseSubtitle?: string;
   searchSubtitle?: string;
-  /** Left to right. `keep` ones stay while the detail pane shows: status, modifier tag and key. */
+  /** Left to right. `keep` ones stay while the detail pane shows: the ⚠, the modifier tag and the key. */
   accessories: { accessory: List.Item.Accessory; keep: boolean }[];
 }
 
@@ -43,7 +42,7 @@ export interface RowCache {
   details: Map<string, DetailView>;
 }
 
-/** An empty cache, made anew whenever the model, the launch info or the last values change. */
+/** An empty cache, made anew whenever the model or the launch info change. */
 export function newRowCache(): RowCache {
   return { looks: new Map(), details: new Map() };
 }
@@ -105,7 +104,7 @@ export function RowItem(props: {
  * The items that pass their detail while the pane shows, from the item ids in display order: the
  * selected one, or the first while none is reported or the selected one is gone, and the items before
  * and after it, so an arrow key lands on a filled pane; and the first item, which Tinycast selects
- * by itself when the rows change. A pane costs about 1.5 KB of the JSON sent on every update.
+ * by itself when the rows change. A pane costs about half a kilobyte of the JSON sent on every update.
  */
 export function detailRowIds(ids: string[], selectedId: string | null | undefined): Set<string> {
   const found = selectedId == null ? -1 : ids.indexOf(selectedId);
@@ -128,17 +127,8 @@ function DetailMetadata({ items }: { items: MetadataItem[] }) {
     <List.Item.Detail.Metadata>
       {items.map((item, index) => {
         switch (item.kind) {
-          case "separator":
-            return <List.Item.Detail.Metadata.Separator key={index} />;
           case "label":
-            return (
-              <List.Item.Detail.Metadata.Label
-                key={index}
-                title={item.title}
-                text={item.color ? { value: item.text, color: tagColor(item.color) } : item.text}
-                icon={item.icon ? iconImage(item.icon) : undefined}
-              />
-            );
+            return <List.Item.Detail.Metadata.Label key={index} title={item.title} text={item.text} />;
           case "tags":
             return (
               <List.Item.Detail.Metadata.TagList key={index} title={item.title}>
@@ -171,12 +161,7 @@ function cachedDetail(row: Row, view: ViewContext, cache: RowCache): DetailView 
   const key = cacheKey(row);
   const cached = key ? cache.details.get(key) : undefined;
   if (cached) return cached;
-  const detail = rowDetail(row, view.model, view.launch, {
-    ...view.ctx,
-    apps: view.launch.apps,
-    confirm: view.confirm,
-    lastValues: view.stored.lastValues,
-  });
+  const detail = rowDetail(row, view.model, view.launch, { ...view.ctx, apps: view.launch.apps });
   if (key) cache.details.set(key, detail);
   return detail;
 }
@@ -191,7 +176,7 @@ function rowLook(row: Row, view: ViewContext): RowLook {
         icon: iconImage(bindingIcon(binding, text.title, launch.apps)),
         title: text.title,
         tooltip: tooltipOf(text.title, text.full),
-        browseSubtitle: text.rest || (binding.synthesized ? "no description in karabiner.json" : undefined),
+        browseSubtitle: text.rest || undefined,
         searchSubtitle: sectionTitle(model, row.entry.sectionId),
         accessories: [
           ...(text.qualifier
@@ -199,8 +184,7 @@ function rowLook(row: Row, view: ViewContext): RowLook {
             : []),
           ...conditionAccessory(binding.contexts, view),
           ...deviceAccessory(binding),
-          ...statusAccessory(binding, view),
-          ...(isTapHold(binding) ? [{ accessory: { text: "tap · hold" }, keep: false }] : []),
+          ...shadowedAccessory(binding, view),
           ...comboAccessories(comboParts(binding.combo, ctx)),
         ],
       };
@@ -217,7 +201,6 @@ function rowLook(row: Row, view: ViewContext): RowLook {
         accessories: [
           ...familyCondition(family, view),
           ...deviceAccessory(family.members[0].binding),
-          { accessory: { text: `${family.members.length} ${family.plural}` }, keep: false },
           ...comboAccessories(familyComboParts(family, ctx)),
         ],
       };
@@ -233,8 +216,7 @@ function rowLook(row: Row, view: ViewContext): RowLook {
         accessories: [
           ...conditionAccessory(member.binding.contexts, view),
           ...deviceAccessory(member.binding),
-          ...differsAccessory(member),
-          ...statusAccessory(member.binding, view),
+          ...shadowedAccessory(member.binding, view),
           ...comboAccessories(comboParts(member.binding.combo, ctx)),
         ],
       };
@@ -243,7 +225,7 @@ function rowLook(row: Row, view: ViewContext): RowLook {
       const parts = comboParts(queryCombo(row.combo, model), ctx);
       return {
         icon: { source: Icon.CheckCircle, tintColor: Color.Green },
-        title: `${row.combo.canonical || parts.text} is free${row.where ? ` ${row.where.free}` : ""}`,
+        title: `${row.combo.canonical || parts.text} is free${row.where ? ` ${row.where}` : ""}`,
         browseSubtitle: "not bound in Karabiner; macOS or apps may still use it",
         searchSubtitle: "not bound in Karabiner; macOS or apps may still use it",
         accessories: comboAccessories(parts),
@@ -257,19 +239,11 @@ function rowLook(row: Row, view: ViewContext): RowLook {
         title: `Free with ${label}`,
         browseSubtitle: keys,
         searchSubtitle: keys,
-        accessories: [{ accessory: { text: countText(row.keys.length, "key") }, keep: true }],
-      };
-    }
-    case "layer": {
-      const count = countText(row.section?.bindingCount ?? 0, "shortcut");
-      return {
-        icon: Icon.Layers,
-        title: row.section?.title ?? layerTitle(row.layer, ctx),
-        browseSubtitle: count,
-        searchSubtitle: count,
         accessories: [],
       };
     }
+    case "layer":
+      return { icon: Icon.Layers, title: row.section?.title ?? layerTitle(row.layer, ctx), accessories: [] };
     case "more":
       return {
         icon: Icon.MagnifyingGlass,
@@ -323,61 +297,29 @@ function familyCondition(family: Family, view: ViewContext): RowLook["accessorie
   return text ? [{ accessory: { tag: { value: text, color: Color.Orange } }, keep: false }] : [];
 }
 
-/** The ⚠ of a binding Karabiner never reaches, or the ⊘ of one that can't be triggered, with the reason. */
-export function statusAccessory(binding: Binding, view: ViewContext): RowLook["accessories"] {
-  if (binding.shadowedBy) {
-    const other = view.model.byId.get(binding.shadowedBy);
-    const press = shadowedPress(binding, view.ctx);
-    const by = other ? `“${other.description}”` : (shadowingTrigger(binding, view.model) ?? "another shortcut");
-    return [
-      {
-        accessory: {
-          icon: { source: Icon.Warning, tintColor: Color.Red },
-          tooltip: `Karabiner never runs this: ${by} takes ${press} first`,
-        },
-        keep: true,
-      },
-    ];
-  }
-  if (!binding.run.ok) {
-    return [
-      {
-        accessory: {
-          icon: { source: Icon.MinusCircle, tintColor: Color.SecondaryText },
-          tooltip: `Can't be triggered: ${binding.run.reason}`,
-        },
-        keep: true,
-      },
-    ];
-  }
-  return [];
-}
-
-/** The orange "differs" tag of a variant whose description doesn't fit its family's template. */
-export function differsAccessory(member: Member): RowLook["accessories"] {
-  if (member.note?.kind !== "differs") return [];
+/** The red ⚠ of a binding Karabiner never runs, with the binding that takes its press as tooltip. */
+export function shadowedAccessory(binding: Binding, view: ViewContext): RowLook["accessories"] {
+  if (!binding.shadowedBy) return [];
+  const press = shadowedPress(binding, view.ctx);
+  const by = shadowerTitle(binding, view.model) ?? "another shortcut";
   return [
     {
-      accessory: { tag: { value: "differs", color: Color.Orange }, tooltip: member.note.description },
+      accessory: {
+        icon: { source: Icon.Warning, tintColor: Color.Red },
+        tooltip: `Karabiner never runs this: ${by} takes ${press} first`,
+      },
       keep: true,
     },
   ];
 }
 
-/** A key that does one thing when tapped and another when held, like ⇥ for Mission Control. */
-function isTapHold(binding: Binding): boolean {
-  const filled = new Set(
-    outputLists(binding.manipulator).flatMap((list) => (list.events.length > 0 ? [list.slot] : [])),
-  );
-  const tap = filled.has("to_if_alone") || (filled.has("to_after_key_up") && filled.has("to_if_held_down"));
-  const hold = filled.has("to_if_held_down") || (filled.has("to_if_alone") && filled.has("to"));
-  return tap && hold;
-}
-
-/** "12 match: Google Chrome, Google Chrome Canary, …": what a search matched in a family. */
+/**
+ * "Matches: Google Chrome, Google Chrome Canary, …": what a search matched in a family, the first
+ * three values and "…" when there are more, which ↵ lists in the picker.
+ */
 function matchesText(matches: Member[]): string {
   const shown = matches.slice(0, 3).map((member) => member.value);
-  return `${matches.length} match: ${shown.join(", ")}${matches.length > shown.length ? ", …" : ""}`;
+  return `Matches: ${shown.join(", ")}${matches.length > shown.length ? ", …" : ""}`;
 }
 
 function sectionTitle(model: Model, sectionId: string): string | undefined {
