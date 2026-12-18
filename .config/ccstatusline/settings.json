@@ -3,6 +3,16 @@
   "lines": [
     [
       {
+        "id": "6eaac131-a07f-4c06-9c7a-66992f2e15fa",
+        "type": "custom-command",
+        "color": "hex:74C7EC",
+        "commandPath": "[ -n \"$NDS_CLAUDE_CODE_OAUTH_TOKEN\" ] && echo 💼 || echo 🏠"
+      },
+      {
+        "id": "ebb9a4b5-d215-4fdc-9709-3985b206c57e",
+        "type": "separator"
+      },
+      {
         "id": "model",
         "type": "model",
         "color": "hex:b4befe",
@@ -26,21 +36,21 @@
         "type": "separator"
       },
       {
-        "id": "mode",
+        "id": "ultracode",
         "type": "custom-command",
-        "color": "hex:f38ba8",
-        "commandPath": "f=$(jq -r '.transcript_path // empty'); [ -r \"$f\" ] && LC_ALL=C grep -ao '\"permissionMode\":\"[A-Za-z]*\"' \"$f\" | tail -n 1 | cut -d '\"' -f 4 | sed -e 's/^bypassPermissions$/bypass/' -e 's/^acceptEdits$/accept edits/' -e 's/^dontAsk$/dont ask/' -e 's/^/Mode: /'; true"
+        "color": "hex:f5c2e7",
+        "bold": true,
+        "commandPath": "f=$(jq -r '.transcript_path // empty'); if [ -r \"$f\" ] && LC_ALL=C grep -ao '\"type\":\"ultra_effort_e[a-z]*\"' \"$f\" | tail -n 1 | grep -q enter; then echo 'Ultracode: on'; else echo 'Ultracode: off'; fi"
       },
       {
         "id": "sep-3",
         "type": "separator"
       },
       {
-        "id": "ultracode",
+        "id": "mode",
         "type": "custom-command",
-        "color": "hex:f5c2e7",
-        "bold": true,
-        "commandPath": "f=$(jq -r '.transcript_path // empty'); [ -r \"$f\" ] && LC_ALL=C grep -ao '\"type\":\"ultra_effort_e[a-z]*\"' \"$f\" | tail -n 1 | grep -q enter && echo ultracode; true"
+        "color": "hex:f38ba8",
+        "commandPath": "f=$(jq -r '.transcript_path // empty'); [ -r \"$f\" ] && LC_ALL=C grep -ao '\"permissionMode\":\"[A-Za-z]*\"' \"$f\" | tail -n 1 | cut -d '\"' -f 4 | sed -e 's/^bypassPermissions$/bypass/' -e 's/^acceptEdits$/accept edits/' -e 's/^dontAsk$/dont ask/' -e 's/^/Mode: /'; true"
       },
       {
         "id": "sep-4",
@@ -125,6 +135,19 @@
         "type": "separator"
       },
       {
+        "id": "7ea8f0e1-03cf-44e4-8894-3d2bd287015b",
+        "type": "current-working-dir",
+        "color": "hex:89B4FA",
+        "rawValue": true,
+        "metadata": {
+          "abbreviateHome": "true"
+        }
+      },
+      {
+        "id": "9a9d3b23-cf0a-4b7b-96f4-7c93545aef49",
+        "type": "separator"
+      },
+      {
         "id": "git-branch",
         "type": "git-branch",
         "color": "hex:eba0ac",
@@ -150,15 +173,30 @@
   "defaultPaddingSide": "both",
   "inheritSeparatorColors": false,
   "globalBold": false,
-  "gitCacheTtlSeconds": 5,
-  "minimalistMode": false,
-  "installation": {
-    "method": "self-managed",
-    "packageManager": "npm"
-  },
   "numberFormat": {
     "percent": {
       "style": "whole"
     }
+  },
+  "gitCacheTtlSeconds": 5,
+  "terminalWidthCacheTtlSeconds": 5,
+  "customCommandCacheTtlSeconds": 0,
+  "minimalistMode": false,
+  "powerline": {
+    "enabled": false,
+    "separators": [
+      ""
+    ],
+    "separatorInvertBackground": [
+      false
+    ],
+    "startCaps": [],
+    "endCaps": [],
+    "autoAlign": false,
+    "continueThemeAcrossLines": false
+  },
+  "installation": {
+    "method": "self-managed",
+    "packageManager": "npm"
   }
 }
