@@ -14,6 +14,7 @@ Sets up a Mac from scratch, or brings an existing one up to date: Homebrew, yadm
 | `/Library/Application Support/org.pqrs/config/karabiner_environment` | no | bootstrap | PATH for Karabiner's shell commands, written by step `002` ([karabiner.md](karabiner.md)) |
 | `NSWindowShouldDragOnGesture`, `NSAutomaticWindowAnimationsEnabled` (`defaults read -g`) | no | bootstrap | Global defaults written by step `003` |
 | The Dock's preferences (`defaults read com.apple.dock`) | no | bootstrap | Rewritten by step `020`; changes made in the Dock last until the next run |
+| `~/.codex/config.toml` | no | Codex | Step `021` merges the [Codex defaults](codex.md) into the local config |
 | Tinycast's custom extensions and step `031`'s working folders | no | bootstrap | Listed in [tinycast.md](tinycast.md) |
 
 | Step | Does |
@@ -26,6 +27,7 @@ Sets up a Mac from scratch, or brings an existing one up to date: Homebrew, yadm
 | `012-brew-bundle.sh` | `brew bundle install --global`, then `brew bundle cleanup --global --force`, which **uninstalls everything not in `.Brewfile`** |
 | `013-brew-cleanup.sh` | `brew cleanup --prune=all`, `brew autoremove` |
 | `020-dock.sh` | Rebuilds the Dock with `dockutil`, leaving out (with a warning) apps that aren't installed and the Downloads folder until iCloud Drive has synced it |
+| `021-codex.sh` | Applies GPT-6.3 Astra, `xhigh`, YOLO mode and the [Codex status line](codex.md) through the Codex app server |
 | `030-omniwm-helper.sh` | Runs `npm ci` in `karabiner-config`, then builds the OmniWM helper, which isn't tracked, see [omniwm.md](omniwm.md#helper) |
 | `031-tinycast-extensions.sh` | Builds and installs the custom Raycast extensions into Tinycast: the local ones in `~/.config/tinycast-extensions` and the repos in its `repos.txt`, syncing forks with their upstream; uninstalls removed ones and restarts Tinycast, see [tinycast.md](tinycast.md) |
 
@@ -35,7 +37,7 @@ Sets up a Mac from scratch, or brings an existing one up to date: Homebrew, yadm
 - `bootstrap` asks for the admin password once, validates it and exports a `SUDO_ASKPASS` helper that reads it from a private temporary file. Homebrew and the steps (`sudo -A`) authenticate through the helper, so they don't prompt even right after brew has reset the sudo timestamp, which it does before it first needs sudo. A background loop also refreshes the timestamp every minute, for programs that call plain `sudo`.
 - It puts Homebrew's directories on PATH, so the steps after `000` find a Homebrew installed there, then runs every `bootstrap.d/*.sh` in sort order and stops at the first failing step, including one that isn't executable or whose name doesn't start with a number.
 - Steps from `020` on get no sudo: before the first of them, `bootstrap` stops the refresh loop, deletes the password file and the helper, unsets `SUDO_ASKPASS` and clears the sudo timestamp (`sudo -K`). Some of them run third-party code (npm install scripts), which must not get the password.
-- Prefix ranges: `000–009` prerequisites (Homebrew and git-crypt first) and system settings, `010–019` Homebrew packages, `020–029` Dock, `030–039` apps built from source.
+- Steps `000–009` cover prerequisites and system settings, `010–019` Homebrew packages, `020–029` the Dock and app settings, and `030–039` apps built from source.
 - `002-path.sh` holds the one PATH for GUI contexts. launchd's user PATH (`launchctl config user path`) applies after a reboot; Karabiner reads its file at once.
 - `020-dock.sh` checks each app and the iCloud Drive Downloads folder before adding it, because `dockutil` adds a missing one as a dead `?` icon.
 - `030` runs before `031` because `031` needs 1Password's SSH agent for private repos, which a fresh machine doesn't have on the first run. `030` doesn't need the agent, so the helper is built even when `031` fails.

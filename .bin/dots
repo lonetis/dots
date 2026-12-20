@@ -18,7 +18,8 @@ Usage:
   dots status        Show yadm working-tree status
   dots diff          Review all changes in hunk (terminal diff viewer)
   dots check         Lint shell scripts and zsh files, check executable bits, the
-                     Karabiner build, the local Tinycast extensions and git-crypt
+                     Codex status line, Karabiner build, local Tinycast extensions
+                     and git-crypt
   dots edit          Open the dotfiles workspace (~ with git) in VS Code
   dots add <path>... Stage files into yadm (bypasses gitignore via -f)
   dots commit        Commit staged changes with message "update"
@@ -89,6 +90,10 @@ check_executable_bits() {
   return "$failed"
 }
 
+check_codex() {
+  python3 -IB -m unittest discover -s "$HOME/.config/codex"
+}
+
 check_karabiner() {
   local dir="$HOME/.config/karabiner-config"
   if [[ ! -d "$dir/node_modules" ]]; then
@@ -157,6 +162,7 @@ cmd_check() {
   run_check "shell scripts (shellcheck)" check_shell_scripts || failed=1
   run_check "zsh files (zsh -n)" check_zsh || failed=1
   run_check "executable bits" check_executable_bits || failed=1
+  run_check "codex config and status line" check_codex || failed=1
   run_check "karabiner config, omniwm helper and generated files" check_karabiner || failed=1
   run_check "local tinycast extensions" check_tinycast_extensions || failed=1
   run_check "git-crypt encryption" check_encryption || failed=1

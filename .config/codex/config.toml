@@ -1,0 +1,20 @@
+model = "gpt-6.3-astra"
+model_reasoning_effort = "xhigh"
+
+# Equivalent to --yolo. Commands run without approval or a sandbox.
+approval_policy = "never"
+default_permissions = ":danger-full-access"
+
+[tui]
+status_line_provider = { server = "dots-statusline", tool = "statusline" }
+# Native layout for "Default status line" in /statusline.
+status_line = [
+    "profile", "model-with-reasoning", "permissions", "context-used",
+    "estimated-thread-cost", "five-hour-limit", "weekly-limit",
+    "current-dir", "git-branch", "branch-changes",
+]
+
+[mcp_servers.dots-statusline]
+command = "python3"
+args = ["-I", "~/.config/codex/statusline.py"]
+omit_tools_from = ["direct", "deferred", "code_mode"]
