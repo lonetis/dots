@@ -5,6 +5,8 @@ tap "openpubkey/opkssh"
 brew "ansible"
 # Checks ansible playbooks for practices and behaviour
 brew "ansible-lint"
+# Download with resuming and segmented downloading
+brew "aria2"
 # Automatic configure script builder
 brew "autoconf"
 # Bourne-Again SHell, a UNIX command interpreter
@@ -181,6 +183,8 @@ cask "1password-cli@beta"
 cask "adobe-acrobat-reader"
 # Terminal interface for Antigravity agents
 cask "antigravity-cli"
+# 3D creation suite
+cask "blender"
 # Web browser focusing on privacy
 cask "brave-browser"
 # Web security testing toolkit
@@ -225,6 +229,8 @@ cask "google-chrome@beta"
 cask "google-chrome@canary"
 # Web browser
 cask "google-chrome@dev"
+# Graphically shows disk usage within a file system
+cask "grandperspective"
 # Desktop app for terminals and coding agents
 cask "herdr-app"
 # Homebrew's official GUI
