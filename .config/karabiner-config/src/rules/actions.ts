@@ -46,7 +46,7 @@ export const actionRules: RuleBuilder[] = [
           'focus stays on this workspace',
       ),
 
-    map(deKey('k'), lCtrlHyper)
+    map(deKey('ß'), lCtrlHyper)
       .to$(omniwmShell('toggle shortcuts'))
       .description('show or hide this sheet of all shortcuts, an OmniWM drawer generated from these descriptions'),
   ]),

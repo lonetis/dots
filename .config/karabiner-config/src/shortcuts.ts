@@ -43,7 +43,7 @@ const arrows = ['←', '↑', '↓', '→']
 /** What the modifiers are called when typed into the filter. */
 const modifierWords: Record<string, string> = { '⌃': 'ctrl control', '⌥': 'alt option', '⇧': 'shift', '⌘': 'cmd command', '✦': 'hyper', '>': 'right' }
 /** Names in rule descriptions, which are lower case. */
-const properNames = ['macOS', 'OmniWM', 'QEMU', 'Tinycast', 'UTM']
+const properNames = ['macOS', 'OmniWM', 'Tinycast']
 
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)

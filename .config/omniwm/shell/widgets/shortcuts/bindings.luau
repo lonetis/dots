@@ -1133,8 +1133,8 @@ return {
                     tooltip = "Move every window to its app's workspace from apps.json (Q for unlisted apps), on every workspace and display, except scratchpad windows; focus stays on this workspace",
                 },
                 {
-                    keys = "K",
-                    labels = " k ⌃ ✦ ",
+                    keys = "ß",
+                    labels = " ß ⌃ ✦ ",
                     modifiers = "⌃✦",
                     text = "actions ctrl control hyper show or hide this sheet of all shortcuts, an omniwm drawer generated from these descriptions",
                     title = "Show or hide this sheet of all shortcuts",
@@ -1163,27 +1163,6 @@ return {
                 },
             },
             title = "Scratchpads",
-        },
-        {
-            rows = {
-                {
-                    keys = "^ < ´",
-                    labels = " ^ < ´ ",
-                    modifiers = "",
-                    text = "utm: qemu keyboard fix  type ^ in the guest; the space completes the dead key type < in the guest, > with ⇧ type ´ in the guest; the space completes the dead key",
-                    title = "Type ^/</´ in the guest",
-                    tooltip = "^  Type ^ in the guest; the space completes the dead key\n<  Type < in the guest, > with ⇧\n´  Type ´ in the guest; the space completes the dead key",
-                },
-                {
-                    keys = "^ ´",
-                    labels = " ^ ´ ⇧ ",
-                    modifiers = "⇧",
-                    text = "utm: qemu keyboard fix shift type ° in the guest type ` in the guest; the space completes the dead key",
-                    title = "Type °/` in the guest",
-                    tooltip = "^  Type ° in the guest\n´  Type ` in the guest; the space completes the dead key",
-                },
-            },
-            title = "UTM: QEMU keyboard fix",
         },
         {
             rows = {
