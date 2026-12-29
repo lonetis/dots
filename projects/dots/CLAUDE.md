@@ -22,7 +22,7 @@ The docs are in `~/.docs`.
 |---|---|
 | [yadm.md](../../.docs/yadm.md) | The repo, this folder: staging, commands, git-crypt secrets |
 | [bootstrap.md](../../.docs/bootstrap.md) | `.init.sh`, `yadm bootstrap` and its steps, macOS defaults, Dock, PATH for GUI apps |
-| [homebrew.md](../../.docs/homebrew.md) | `.Brewfile`: all installed software |
+| [homebrew.md](../../.docs/homebrew.md) | `.Brewfile`: all installed software; `.Appsfile`: apps to install by hand |
 | [zsh.md](../../.docs/zsh.md) | `.zprofile`, `.zshrc` |
 | [bin.md](../../.docs/bin.md) | `~/.bin`: `dots` (including `dots check`), `model` |
 | [git.md](../../.docs/git.md) | `.gitconfig`, commit signing, git-get and `.git-repos` |

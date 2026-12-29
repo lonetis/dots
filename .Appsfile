@@ -1,0 +1,7 @@
+# Apps that neither Homebrew nor mas can install. Nothing reads this file: install them by hand.
+# 3D Blu-ray to Apple Vision Pro converter
+app "3D Blu-ray to Vision Pro", "https://github.com/cbusillo/BD_to_AVP/releases/latest"
+# IPTV player; an iPad app, and mas only installs Mac apps
+app "AerioTV", "https://apps.apple.com/app/aeriotv/id6760727974"
+# Launcher for Windows games
+app "Silvex", "https://github.com/zidhuship/silvex/releases/latest"

@@ -54,5 +54,5 @@ Sets up a Mac from scratch, or brings an existing one up to date: Homebrew, yadm
 - Sign in to the App Store before `brew bundle` installs the `mas` apps.
 - Sign in to iCloud Drive: the Dock's Downloads stack is iCloud Drive's `Downloads` folder, which step `020` leaves out until it exists.
 - Step `031` fetches the private repos in `repos.txt` over SSH through 1Password's agent, and 1Password is installed only by step `012`, so on the first run `031` fails. Sign in to 1Password and turn on Settings → Developer → SSH agent ([ssh.md](ssh.md)). Then open a new terminal window, which puts Homebrew and `dots` on PATH (the shell that ran the installer has neither), and run `gh auth login` (syncing forks with their upstream needs it) and `dots init`.
-- Install Rex (`/Applications/Rex.app`, Hyper + d) by hand: Homebrew has no cask for it. Step `020` leaves it out of the Dock until it's there.
+- Install the apps in `.Appsfile` by hand: neither Homebrew nor mas has them ([homebrew.md](homebrew.md)).
 - Everything else that bootstrap can't do is listed in the doc of each component.

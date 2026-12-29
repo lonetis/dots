@@ -187,6 +187,8 @@ cask "antigravity-cli"
 cask "blender"
 # Web browser focusing on privacy
 cask "brave-browser"
+# Open source IDE for exploring and testing APIs
+cask "bruno"
 # Web security testing toolkit
 cask "burp-suite"
 # Web debugging Proxy application
@@ -205,6 +207,8 @@ cask "discord"
 cask "docker-desktop"
 # Online diagram software
 cask "drawio"
+# Matrix collaboration client
+cask "element"
 # Tool to flash OS images to SD cards & USB drives
 cask "etcher"
 # Web browser
@@ -237,10 +241,14 @@ cask "herdr-app"
 cask "homebrew-app"
 # Keyboard customiser
 cask "karabiner-elements"
+# Privacy-first, open-source platform for knowledge sharing and management
+cask "logseq"
 # File system integration
 cask "macfuse"
 # Multi-platform web browser
 cask "microsoft-edge"
+# GUI including a set of tools to create, alter and inspect Matroska files (MKV)
+cask "mkvtoolnix-app"
 # Interactive tool for analyzing MongoDB data
 cask "mongodb-compass"
 # Web browser focused on privacy and on minimizing tracking and fingerprinting
@@ -249,6 +257,16 @@ cask "mullvad-browser"
 cask "mullvad-vpn"
 # Reverse proxy, secure introspectable tunnels to localhost
 cask "ngrok"
+# Cloud gaming platform
+cask "nvidia-geforce-now"
+# Open-source software for live streaming and screen recording
+cask "obs"
+# Knowledge base that works on top of a local folder of plain text Markdown files
+cask "obsidian"
+# Get up and running with large language models locally
+cask "ollama-app"
+# LLM inference server for Apple silicon
+cask "omlx"
 # Tiling window manager
 cask "omniwm"
 # Local-first alternative to Logitech Options+ for HID++ devices
@@ -261,14 +279,22 @@ cask "prusaslicer"
 cask "qflipper"
 # All-in-one bookmark manager
 cask "raindropio"
+# Imaging utility to install operating systems to a microSD card
+cask "raspberry-pi-imager"
 # Remote desktop application focusing on security
 cask "realvnc-connect-viewer"
+# Terminal multiplexer with persistent sessions
+cask "rex-app"
 # Tool that provides consistent, highly configurable symbols for apps
 cask "sf-symbols"
 # Instant messaging application focusing on security
 cask "signal"
+# Subversion client
+cask "smartsvn"
 # Lightweight CSV editor
 cask "tablecruncher"
+# Remote access and connectivity software focused on security
+cask "teamviewer"
 # Application launcher and productivity tool
 cask "tinycast"
 # Open-source BitTorrent client
@@ -298,6 +324,7 @@ mas "Microsoft Excel", id: 462058435
 mas "Microsoft Outlook", id: 985367838
 mas "Microsoft PowerPoint", id: 462062816
 mas "Microsoft Word", id: 462054704
+mas "Notability", id: 360593530
 mas "Numbers", id: 409203825
 mas "Pages", id: 409201541
 mas "Portal", id: 1436994560
