@@ -12,13 +12,6 @@ export const systemRules: RuleBuilder[] = [
       .description('caps lock becomes hyper, right ⌘⌥⌃⇧; left modifiers held with it add to it'),
   ]),
 
-  rule('mission control').manipulators([
-    map(deKey('⇥'))
-      .toAfterKeyUp(deKey('⇥'))
-      .toIfHeldDown({ key_code: 'mission_control', halt: true })
-      .description('tap for ⇥, typed when the key comes up; hold it for half a second for mission control instead'),
-  ]),
-
   rule('macos shortcuts').manipulators([
     map(deKey('4'), lCmdShift)
       .to$(openApp('com.apple.screenshot.launcher'))

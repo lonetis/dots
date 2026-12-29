@@ -32,37 +32,13 @@
   },
   "extraKnownMarketplaces": {},
   "effortLevel": "xhigh",
-  "pluginConfigs": {
-    "cc-plugin-agents-md@builtin": {
-      "options": {
-        "instructionFiles": "claude-md-and-agents-md"
-      }
-    }
-  },
-  "tui": "fullscreen",
-  "voice": {
-    "enabled": true
-  },
-  "skipDangerousModePermissionPrompt": true,
-  "skipWorkflowUsageWarning": true,
-  "claudeMdExcludes": [
-    "/Users/*/CLAUDE.md"
-  ],
-  "editorMode": "normal",
-  "preferredNotifChannel": "ghostty",
-  "autoCompactEnabled": true,
-  "switchModelsOnFlag": true,
-  "teammateMode": "auto",
-  "remoteControlAtStartup": true,
-  "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true,
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "xhigh",
       "autoCompactWindow": 1000000
     },
     "claude-fable-5-2": {
-      "effortLevel": "medium",
+      "effortLevel": "xhigh",
       "autoCompactWindow": 1000000
     },
     "claude-sonnet-5-5": {
@@ -90,13 +66,42 @@
       "autoCompactWindow": 1000000
     },
     "claude-mythos-5-2": {
+      "effortLevel": "xhigh",
       "autoCompactWindow": 1000000
     },
     "claude-mythos-5-1": {
       "autoCompactWindow": 1000000
+    },
+    "claude-opus-5-6": {
+      "effortLevel": "xhigh"
     }
   },
   "askUserQuestionTimeout": "never",
+  "pluginConfigs": {
+    "cc-plugin-agents-md@builtin": {
+      "options": {
+        "instructionFiles": "claude-md-and-agents-md"
+      }
+    }
+  },
+  "tui": "fullscreen",
+  "voice": {
+    "enabled": true
+  },
   "timeFormat": "auto",
-  "idleCompaction": false
+  "autoMemoryEnabled": true,
+  "skipDangerousModePermissionPrompt": true,
+  "skipWorkflowUsageWarning": true,
+  "claudeMdExcludes": [
+    "/Users/*/CLAUDE.md"
+  ],
+  "editorMode": "normal",
+  "preferredNotifChannel": "ghostty",
+  "autoCompactEnabled": true,
+  "idleCompaction": false,
+  "switchModelsOnFlag": true,
+  "teammateMode": "auto",
+  "remoteControlAtStartup": true,
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true
 }

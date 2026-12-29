@@ -21,7 +21,7 @@ return {
                 fullWidth = true,
                 position = "bottom",
                 transparentBackground = true,
-                windowLevel = "floating",
+                windowLevel = "normal",
                 notificationBadges = "dot",
                 showLabels = true,
                 showFloatingWindows = true,

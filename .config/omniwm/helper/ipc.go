@@ -20,7 +20,7 @@ import (
 // the installed one is website/src/content/docs/reference/cli/ at its tag in
 // github.com/OmniNull/OmniWM. OmniWM refuses requests of any other version with
 // protocol_mismatch, and npm run check compares this one with the running OmniWM's.
-const protocolVersion = 25
+const protocolVersion = 26
 
 // requestTimeout bounds a request, so a hung OmniWM fails the action instead of blocking it
 // and every press waiting behind it; requests normally take a few milliseconds.

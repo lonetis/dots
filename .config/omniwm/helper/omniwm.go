@@ -124,11 +124,13 @@ func (c *client) workspaces() ([]workspace, error) {
 	return result.Workspaces, err
 }
 
+// displays returns the displays OmniWM manages. Without the selector the query also lists
+// those another tool holds through External Claims, which show no workspace.
 func (c *client) displays() ([]display, error) {
 	var result struct {
 		Displays []display `json:"displays"`
 	}
-	err := c.query("displays", displayFields, map[string]any{}, &result)
+	err := c.query("displays", displayFields, map[string]any{"managed": true}, &result)
 	return result.Displays, err
 }
 
