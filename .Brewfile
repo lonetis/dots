@@ -241,8 +241,6 @@ cask "herdr-app"
 cask "homebrew-app"
 # Keyboard customiser
 cask "karabiner-elements"
-# Privacy-first, open-source platform for knowledge sharing and management
-cask "logseq"
 # File system integration
 cask "macfuse"
 # Multi-platform web browser
