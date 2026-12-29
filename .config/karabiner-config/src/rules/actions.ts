@@ -1,9 +1,10 @@
 import { map, rule, type RuleBuilder } from 'karabiner.ts'
-import { omniwm, omniwmHelper } from '../commands.ts'
+import { omniwm, omniwmHelper, omniwmShell } from '../commands.ts'
 import { fallbackLabel } from '../helper.ts'
 import { deKey, lCmd, lCtrlHyper } from '../keys.ts'
 
 // Left ⌃ + Hyper runs one-off actions: on the focused window, on floating windows, on the layout of the workspace and on every window at once.
+// It also opens the shortcuts sheet.
 // Unlike the other OmniWM layers (rules/index.ts) they don't reuse the focus keys, so most of them sit on a key named after them.
 
 export const actionRules: RuleBuilder[] = [
@@ -41,8 +42,12 @@ export const actionRules: RuleBuilder[] = [
     map(deKey('␣'), lCtrlHyper)
       .to$(omniwmHelper('move-all-to-default'))
       .description(
-        `move every window except scratchpad windows, on every workspace and display, to its app's workspace from apps.json (${fallbackLabel} for unlisted apps); ` +
+        `move every window to its app's workspace from apps.json (${fallbackLabel} for unlisted apps), on every workspace and display, except scratchpad windows; ` +
           'focus stays on this workspace',
       ),
+
+    map(deKey('k'), lCtrlHyper)
+      .to$(omniwmShell('toggle shortcuts'))
+      .description('show or hide this sheet of all shortcuts, an OmniWM drawer generated from these descriptions'),
   ]),
 ]

@@ -32,6 +32,36 @@ export function deKey<K extends Key>(key: K): K extends GermanKey ? (typeof germ
   return keyCode as K extends GermanKey ? (typeof germanKeyCodes)[K] : K
 }
 
+const keyLabels: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(germanKeyCodes).map(([label, keyCode]) => [keyCode, label.length === 1 && label !== 'ß' ? label.toUpperCase() : label])),
+  spacebar: '␣',
+  return_or_enter: '⏎',
+  tab: '⇥',
+  escape: '⎋',
+  delete_or_backspace: '⌫',
+  delete_forward: '⌦',
+  caps_lock: '⇪',
+  left_arrow: '←',
+  up_arrow: '↑',
+  down_arrow: '↓',
+  right_arrow: '→',
+}
+
+/** The label of a key code on the German keyboard, letters in upper case: the way back from deKey(). */
+export function keyLabel(keyCode: string | number): string {
+  return keyLabels[keyCode] ?? String(keyCode).toUpperCase().replaceAll('_', ' ')
+}
+
+/** The modifiers in Apple's order, right ones after a > and Hyper as ✦: "⌘✦", ">⌥⌘". */
+export function modifierLabel(modifiers: readonly string[] | undefined): string {
+  const symbols = { control: '⌃', option: '⌥', shift: '⇧', command: '⌘' }
+  const held = (...prefixes: string[]) =>
+    Object.entries(symbols).flatMap(([kind, symbol]) => (prefixes.some((prefix) => modifiers?.includes(prefix + kind)) ? [symbol] : []))
+  const [left, right] = [held('', 'left_'), held('right_')]
+  if (right.length === 0) return left.join('')
+  return left.join('') + (right.length === 4 ? '✦' : `>${right.join('')}`)
+}
+
 // Rules tell left and right modifiers apart: Hyper holds all four right modifiers, so a left modifier on top of it gives a separate set of bindings.
 // Reuse these constants instead of writing modifiers inline.
 

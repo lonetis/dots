@@ -14,6 +14,11 @@ export function omniwm(command: string): string {
   return `omniwmctl command ${command}`
 }
 
+/** Controls OmniWM's shell, the bar and its drawers, e.g. `omniwmShell('toggle shortcuts')`. */
+export function omniwmShell(command: string): string {
+  return `omniwmctl shell ${command}`
+}
+
 /** Runs an action of the OmniWM helper, built from ~/.config/omniwm/helper, e.g. `omniwmHelper('cycle', bundleId)`. */
 export function omniwmHelper(action: string, ...args: string[]): string {
   return [omniwmHelperCommand, action, ...args].join(' ')

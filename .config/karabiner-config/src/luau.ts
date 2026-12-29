@@ -289,6 +289,11 @@ function formatValue(value: LuauValue, depth: number): string {
   return `{\n${entries.map((entry) => `${inner}${entry},\n`).join('')}${indent.repeat(depth)}}`
 }
 
+/** Formats a value on its own, for a Luau module that returns it. */
+export function formatLuau(value: LuauValue): string {
+  return formatValue(value, 0)
+}
+
 function isTable(value: LuauValue | undefined): value is LuauTable {
   return typeof value === 'object' && !Array.isArray(value)
 }

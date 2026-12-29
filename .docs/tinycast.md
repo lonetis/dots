@@ -7,7 +7,7 @@
 | Path | Tracked | Managed by | Purpose |
 |---|---|---|---|
 | `.config/tinycast/settings.json` | yes | app | Tinycast's "Sync settings file": preferences, aliases of apps, commands and system actions, window management |
-| `.config/tinycast-extensions/<name>/` | yes | manual | A local custom extension: one folder with a `package.json` each, Tinycast Scripts ([tinycast-scripts.md](tinycast-scripts.md)) and Karabiner Shortcuts ([karabiner-shortcuts.md](karabiner-shortcuts.md)) |
+| `.config/tinycast-extensions/<name>/` | yes | manual | A local custom extension: one folder with a `package.json` each, at the moment only Tinycast Scripts ([tinycast-scripts.md](tinycast-scripts.md)) |
 | `.config/tinycast-extensions/<name>/node_modules/` | no | npm | A local extension's dependencies, installed by step `031` or `npm ci`; `dots check` needs them |
 | `.config/tinycast-extensions/repos.txt` | yes | manual | The remote custom extensions: one git URL per line |
 | `.config/yadm/bootstrap.d/031-tinycast-extensions.sh` | yes | manual | Builds, installs and uninstalls the custom extensions, then restarts Tinycast |
@@ -21,7 +21,7 @@
 
 - `settings.json` is turned on in Settings → Backup → Settings File. Tinycast rewrites it whenever a setting changes, and applies edits to it at once. It can't turn on features that need consent (Extensions, Snippets, Calendar, …).
 - Deeplinks: `tinycast://` opens the launcher (a second link doesn't close it, unlike a hotkey), `tinycast://command/<id>` runs a built-in command and `tinycast://extensions/<author>/<name>/<command>` an extension command, by the `author` and `name` of the extension's manifest. "Copy Deeplink" (⇧⌘C) in the launcher shows any row's link. Karabiner opens them with `open -g` ([karabiner.md](karabiner.md)). Tinycast asks once before it runs a link that carries text (`fallbackText`), and it also claims `raycast://` links.
-- Shortcuts are Karabiner bindings in `rules/tinycast.ts` that open deeplinks ([karabiner.md](karabiner.md)): ⌃⌥ plus `d` folders, `f` files, `m` menu items, `s` screenshots, `z` Zotero, `e` emoji, `r`, `p` and `c` Reponizer, `t` scripts, `k` Karabiner shortcuts, and left ⌘⌥Space clipboard history. The launcher is the exception, because only a hotkey also closes it: Tinycast's Show Launcher (Settings → General) is ⌃⌥⇧⌘F19, a combo no keyboard has, and Karabiner sends it for left ⌘Space. Tinycast binds no other hotkeys.
+- Shortcuts are Karabiner bindings in `rules/tinycast.ts` that open deeplinks ([karabiner.md](karabiner.md)): ⌃⌥ plus `d` folders, `f` files, `m` menu items, `s` screenshots, `z` Zotero, `e` emoji, `r`, `p` and `c` Reponizer, `t` scripts, and left ⌘⌥Space clipboard history. The launcher is the exception, because only a hotkey also closes it: Tinycast's Show Launcher (Settings → General) is ⌃⌥⇧⌘F19, a combo no keyboard has, and Karabiner sends it for left ⌘Space. Tinycast binds no other hotkeys.
 - Store extensions are installed in Settings → Extensions, which searches the Raycast Store. Bindings use Folder Search (`GastroGeek/folder-search`), Zotero (`reckoning-dev/zotero`) and Downloads Manager (`thomas/downloads-manager`) for screenshots: Tinycast's file search lists a folder but doesn't show its images, and Downloads Manager's grid layout does, so its folder is set to the screenshots folder.
 - Commands and extensions run with launchd's PATH, which [bootstrap](bootstrap.md) step `002` sets to include Homebrew (bash 5, `node`, `gh`, …).
 
@@ -32,7 +32,6 @@ Bootstrap step `031` builds and installs them, because Tinycast's own Install fr
 | Extension (manifest name) | Source | Commands | Binding |
 |---|---|---|---|
 | Tinycast Scripts (`tinycast-scripts`) | Local: `.config/tinycast-extensions/tinycast-scripts` ([tinycast-scripts.md](tinycast-scripts.md)) | Run Script | ⌃⌥T |
-| Karabiner Shortcuts (`karabiner-shortcuts`) | Local: `.config/tinycast-extensions/karabiner-shortcuts` ([karabiner-shortcuts.md](karabiner-shortcuts.md)) | Search Shortcuts, Keyboard Map | ⌃⌥K Search Shortcuts |
 | Reponizer (`reponizer`) | Remote: `lonetis/reponizer`, public | Search Repositories, Search Projects, Clone Repository, Create Repository, Create Project, Fetch All Repositories, Pull All Repositories (also daily), Export and Import Repository List, Repository Health (menu bar) | ⌃⌥R Search Repositories, ⌃⌥P Search Projects, ⌃⌥C Create Repository |
 | Tiling Window Management (`raycast-extension-pull-window`) | Remote: `lonetis/raycast-extension-pull-window`, a private fork | Search Windows, Search Workspaces | None |
 
@@ -42,7 +41,7 @@ Bootstrap step `031` builds and installs them, because Tinycast's own Install fr
 - Each extension is built with `npm ci --ignore-scripts` (the dependencies' install scripts are third-party code that `ray build` doesn't need) and `ray build`, into a temporary folder. Only a successful build replaces the installed one in `~/Library/Application Support/com.abueammar.tinycast/extensions/<manifest name>` (with `/` turned into `-`, as Tinycast's own "Add from folder" does), together with a store install of that name and the extension's build under an earlier manifest name. The step writes the extension's source, its repo URL or local folder, into the build's `.dots-source`, which tells its extensions apart from store ones. When two sources build the same manifest name, the second fails.
 - A run builds the local extensions first, because they need no SSH agent, which a fresh machine doesn't have yet, then the remote ones. It then uninstalls every installed folder whose `.dots-source` is neither a listed URL nor an existing local folder (only the folder: its preferences and data stay), and deletes the checkouts of repos no longer listed. One failing extension doesn't stop the others; the step still fails at the end, and uninstalls nothing in that run (unused checkouts still go): a failed build leaves the old one installed, whose source may no longer be listed (a URL changed from SSH to HTTPS), and removing it would leave none.
 - Tinycast loads extensions only at launch and when Settings → Extensions opens, so the step then quits a running Tinycast and opens it again in the background.
-- With arguments, each the name of a local folder or of a listed repo (`tinycast-scripts`, `karabiner-shortcuts`, `reponizer`), the step installs only those and uninstalls nothing. An unknown name is an error.
+- With arguments, each the name of a local folder or of a listed repo (`tinycast-scripts`, `reponizer`), the step installs only those and uninstalls nothing. An unknown name is an error.
 
 ### Tinycast's runtime
 

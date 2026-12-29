@@ -28,10 +28,9 @@ The docs are in `~/.docs`.
 | [git.md](../../.docs/git.md) | `.gitconfig`, commit signing, git-get and `.git-repos` |
 | [ssh.md](../../.docs/ssh.md) | `.ssh/config`, 1Password SSH agent |
 | [karabiner.md](../../.docs/karabiner.md) | Karabiner-Elements: every keybinding, written in TypeScript |
-| [omniwm.md](../../.docs/omniwm.md) | OmniWM window manager, workspaces and the app mapping, the Go helper |
+| [omniwm.md](../../.docs/omniwm.md) | OmniWM window manager, workspaces and the app mapping, the Go helper, the bar widgets and the shortcuts sheet |
 | [tinycast.md](../../.docs/tinycast.md) | Tinycast launcher: settings, store and custom extensions, `.config/tinycast-extensions` |
 | [tinycast-scripts.md](../../.docs/tinycast-scripts.md) | The Tinycast Scripts extension and the scripts it runs, `.config/tinycast-scripts` |
-| [karabiner-shortcuts.md](../../.docs/karabiner-shortcuts.md) | The Karabiner Shortcuts extension: every Karabiner binding searchable, grouped and triggerable in Tinycast |
 | [claude-code.md](../../.docs/claude-code.md) | Claude Code settings and the ccstatusline status line |
 | [codex.md](../../.docs/codex.md) | Codex defaults, local settings and terminal status line |
 | [vscode.md](../../.docs/vscode.md) | The VS Code workspace for editing `~` (`dots edit`) |

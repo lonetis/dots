@@ -52,10 +52,10 @@ export const moveWindowRules: RuleBuilder[] = [
       .description('niri only: move the bottom window of the focused column out into a new column after it'),
     map(deKey('←'), lCmdShiftHyper)
       .to$(omniwm('consume-or-expel-window-left'))
-      .description('niri only: when the focused window is alone in its column, move it into the column on the left, or swap the two columns when minimum window sizes leave too little room for it there; otherwise move it out of its column to the left'),
+      .description('niri only: move the focused window into or out of a column to the left: when it is alone in its column, into the column on the left, or swap the two columns when minimum window sizes leave too little room for it there; otherwise out of its column'),
     map(deKey('→'), lCmdShiftHyper)
       .to$(omniwm('consume-or-expel-window-right'))
-      .description('niri only: when the focused window is alone in its column, move it into the column on the right, or swap the two columns when minimum window sizes leave too little room for it there; otherwise move it out of its column to the right'),
+      .description('niri only: move the focused window into or out of a column to the right: when it is alone in its column, into the column on the right, or swap the two columns when minimum window sizes leave too little room for it there; otherwise out of its column'),
 
     map(deKey('+'), lCmdHyper)
       .to$(orElse(omniwm('set-container-primary-span +10%'), omniwm('resize-focused grow')))

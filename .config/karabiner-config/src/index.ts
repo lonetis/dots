@@ -8,6 +8,7 @@ import { layers } from './layers/index.ts'
 import { omniwmSettingsOutput } from './omniwm-settings.ts'
 import { checkOutput, writeOutput } from './output.ts'
 import { rules } from './rules/index.ts'
+import { shortcutsOutput } from './shortcuts.ts'
 
 // Builds the Karabiner-Elements rules and the OmniWM workspaces and app rules they rely on.
 // Run `npm run build`.
@@ -25,7 +26,8 @@ import { rules } from './rules/index.ts'
 //   conflicts.ts        build-time check for duplicate bindings
 //   karabiner-json.ts   puts the rules into karabiner.json
 //   omniwm-settings.ts  generates the workspaces and app rules in OmniWM's settings.luau
-//   luau.ts             reads and writes the table literals in settings.luau
+//   shortcuts.ts        generates the data of the shortcuts sheet, OmniWM's drawer that lists every binding
+//   luau.ts             reads and writes Luau table literals
 //   output.ts           writes each output when it changed, or only checks it
 //   config.ts           output paths and check mode, set through the environment
 
@@ -39,7 +41,11 @@ describeSimlayerTriggers(karabinerRules.rules)
 assertNoConflicts(karabinerRules.rules)
 assertDescribed(karabinerRules.rules)
 
-const outputs = [omniwmSettingsOutput(), karabinerJsonOutput(config.karabinerJson, config.karabinerProfile, karabinerRules)]
+const outputs = [
+  omniwmSettingsOutput(),
+  karabinerJsonOutput(config.karabinerJson, config.karabinerProfile, karabinerRules),
+  shortcutsOutput(karabinerRules.rules),
+]
 if (config.checkOnly) {
   // Every check runs, so one run reports everything that is out of date.
   const results = [...outputs.map(checkOutput), checkHelperBuild(), checkHelperProtocol()]

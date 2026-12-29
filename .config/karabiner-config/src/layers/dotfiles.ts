@@ -11,5 +11,5 @@ export const dotfilesLayer = simlayer(deKey('d'), 'dotfiles').manipulators([
   // The output is lost, so run `npm run build` in a terminal to see why a build failed.
   map(deKey('k'))
     .to$(`cd ${karabinerConfigDir} && npm run update && npm run build && ${notify('reloaded karabiner config')} || ${notify('karabiner config build failed')}`)
-    .description("update the Karabiner config's npm packages within their version ranges, rebuild karabiner.json, OmniWM's settings.luau and the OmniWM helper, and notify whether it worked"),
+    .description("update and rebuild the Karabiner config: its npm packages within their version ranges, karabiner.json, OmniWM's settings.luau and shortcuts sheet, and the OmniWM helper; notifies whether it worked"),
 ])

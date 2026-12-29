@@ -4,6 +4,15 @@ return {
             center = {
                 "active-window",
             },
+            drawer = {
+                shortcuts = {
+                    chrome = false,
+                    edge = "top",
+                    widgets = {
+                        "shortcuts",
+                    },
+                },
+            },
             hiddenBar = {
                 enabled = false,
             },
@@ -16,6 +25,7 @@ return {
                 "meters",
                 "ai-usage-provider",
                 "ai-usage",
+                "shortcuts",
             },
             workspaceBar = {
                 fullWidth = true,
