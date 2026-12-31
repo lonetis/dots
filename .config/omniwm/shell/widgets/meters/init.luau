@@ -6,6 +6,7 @@
 local look = require("../lib/look")
 
 local HOT = 90
+local BIT_UNITS = { "Kb/s", "Mb/s", "Gb/s" }
 
 local function usage(ctx: Context, symbol: string, value: number?)
     return ui.row{ gap = 4 * look.scale(ctx),
@@ -15,11 +16,20 @@ local function usage(ctx: Context, symbol: string, value: number?)
             reserve = ctx.format.percent(1) } }
 end
 
+-- `ctx.format.bytes` can't write bits, and it writes small counts without a prefix. The limits
+-- are where rounding would give "1000" or "100.0".
+local function bitrate(ctx: Context, bytes: number): string
+    local value, unit = bytes * 8 / 1000, 1
+    while value >= 999.5 and unit < #BIT_UNITS do
+        value, unit = value / 1000, unit + 1
+    end
+    return ctx.format.number(value, if unit > 1 and value < 99.95 then 1 else 0) .. " " .. BIT_UNITS[unit]
+end
+
 local function rate(ctx: Context, symbol: string, bytes: number?)
     return ui.row{ gap = 2 * look.scale(ctx),
         look.glyph{ name = symbol, size = look.px(ctx, "small") },
-        look.text{ text = ctx.format.bytes(bytes or 0, "file") .. "/s", size = look.px(ctx, "text"),
-            reserve = "00.0 MB/s" } }
+        look.text{ text = bitrate(ctx, bytes or 0), size = look.px(ctx, "text"), reserve = "00.0 Mb/s" } }
 end
 
 function render(ctx: Context)
